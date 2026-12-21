@@ -81,6 +81,22 @@ Protected files `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `ASSETS.md` are present
 - **Recommended action:** Treat product naming/identity migration as a separate, explicitly approved release task with a migration plan; do not change it in Phase 4B cleanup.
 - **Regression risk:** High for identity changes; low for leaving it unchanged in Phase 4A.
 
+
+#### B-06 — P1 — In-app updates and release tooling still target the upstream DSH Go repository
+
+- **Evidence:** `app/lib/update/update_config.dart:19` hardcodes `updateRepo = 'ccch1mneyyy/dsh-go'`; the API, release page, and asset URLs at `:23-34` derive from it. `app/lib/state/app_info.dart:33-36` exposes the same repository as the official repository. `tooling/release_assets.py:47,152,456` and `tooling/release/scripts/publish-release.sh:75-76,379,401` hardcode the upstream repository for release downloads, manifests, and GitHub publishing. Tests encode the upstream value (`tooling/test_release_assets.py:45`, `tooling/release/test/publish-fakes/gh:17,23`). The legacy download origin `dl.chimneys.ai` is also still configured (`update_config.dart:39`; `tooling/release/wrangler.jsonc:14`).
+- **Impact:** A Lite build checks the upstream release feed and links to upstream APK assets. If the upstream asset is signed with the same key, an in-app update can replace Lite with upstream; if keys differ, updates fail at install. Release tooling would publish to or query the upstream repository instead of `zhenwang1998/dsh-go-lite`. This directly conflicts with the product's release/update identity and must not be changed in Phase 4A.
+- **Recommended action:** In Phase 4B, introduce one configurable Lite release identity/feed source (for example `GITHUB_REPOSITORY` or an explicit Lite repository/feed configuration), update update checks, release scripts, manifests, tests, and README, and add a dry-run/CI assertion that all generated URLs point at the Lite repository/feed. Verify signing continuity before enabling update replacement.
+- **Regression risk:** High for update and release behavior; requires dry-run and non-production feed testing, plus a release signing decision.
+
+
+#### B-07 — P2 — 16 KB page-size native alignment is not checked
+
+- **Evidence:** The audit found no `readelf`/`zipalign` 16 KB alignment check in `tooling/` or `runtime/lib/`; `tooling/check_runtime_bundle.py` checks manifest hashes and sizes only. Bundled native executables/libraries include proot, Node/engine assets, ONNX Runtime, Sherpa, tawcroot, and dsh-pty.
+- **Impact:** On Android 15+ devices configured for 16 KB memory pages, a misaligned ELF/APK native segment can prevent native startup even when the APK installs. This is an unverified compatibility risk, not a confirmed current failure.
+- **Recommended action:** In Phase 4B/4D, add a build-time check for ELF segment alignment and APK 16 KB alignment, then test on a 16 KB-page Android 15 device/emulator. Do not alter the bundled native binaries without that verification.
+- **Regression risk:** Medium; packaging changes affect all native startup paths.
+
 ### Build assessment
 
 The Android JVM job passes in the current main CI, which confirms the checked-in Kotlin/Gradle configuration compiles under the CI toolchain. No actual APK, release build, or signed release artifact was produced or verified in this audit. No local Flutter/Dart/Java/Gradle/Android SDK/ADB is installed in the audit environment.
@@ -281,7 +297,7 @@ The manifest declares the following active permissions (`AndroidManifest.xml:4-6
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | Required | `DshService`, `RemoteBackgroundService`, `PetOverlayService` foreground types. |
 | `FOREGROUND_SERVICE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` | Possibly required | Optional background protection / remote location; code checks/gates them (`AndroidBackgroundResources.kt:70-72`, `RuntimePlugin.kt:423-440`). |
 | `FOREGROUND_SERVICE_MICROPHONE`, `RECORD_AUDIO` | Required | Voice call/voice input; runtime permission flow exists (`NativeMediaPlugin.kt:242-265`). |
-| `POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS` | Required | Notifications/live activity; permission flow exists. |
+| `POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS` | Required | Notifications/live activity. No explicit Android runtime request was found; with targetSdk 28 the system may auto-prompt on first notification channel, but Android 13+ behavior is unverified. |
 | `WAKE_LOCK`, `VIBRATE` | Required | Runtime keepalive and feel/haptics. |
 | `WRITE_SECURE_SETTINGS` | Required for privileged accessibility keeper | Only usable when granted via Shizuku/ADB; `A11yKeeper.kt`. |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Required for background protection | `RuntimePlugin.kt:341`. |
@@ -450,22 +466,24 @@ None confirmed. No crash, data-corruption, or security regression was proven by 
 
 1. **B-01 / D-01 — Release signing fail-open.** A release build without `key.properties` is debug-signed; this can break upgrades and distribution.
 2. **B-02 — Release APK workflow not clean-room reproducible.** Self-hosted runner assumptions, no Gradle/Flutter/JDK setup, and no tracked `gradlew`.
-3. **P-01 — `calendar_list` permission has no request path and its error points to removed UI.**
-4. **P-02 — Residual companion-session channel can whitelist sessions and bypass the F038 master switch (latent; no current Dart caller).**
+3. **B-06 — In-app updates and release tooling still target the upstream DSH Go repository and legacy feed.**
+4. **P-01 — `calendar_list` permission has no request path and its error points to removed UI.**
+5. **P-02 — Residual companion-session channel can whitelist sessions and bypass the F038 master switch (latent; no current Dart caller).**
 
 ### P2
 
 1. **B-03** — README `--no-companion` command fails.
 2. **B-04** — SDK/NDK/Flutter versions not pinned in release path.
 3. **B-05** — Product label/application ID still legacy `DSH Go`; requires separate migration.
-4. **S-01** — Native auto-start can start the local engine before Flutter onboarding/host selection.
-5. **S-02** — Foreground-service/background-start behavior is device/OS dependent and unverified.
-6. **P-03** — Dead companion screen sampler allocated on every accessibility connection.
-7. **P-04** — F038 real-device behavior unverified.
-8. **U-01** — Dead companion AskBar/OverlayViews branches.
-9. **U-02** — Remote-only pet process retention is best-effort and needs device testing.
-10. **V-01** — Retained companion runtime patches require an explicit future F060 scope decision.
-11. **D-03** — Orphan companion data remains on devices with no migration/cleanup path.
+4. **B-07** — 16 KB page-size native ELF/APK alignment is unchecked.
+5. **S-01** — Native auto-start can start the local engine before Flutter onboarding/host selection.
+6. **S-02** — Foreground-service/background-start behavior is device/OS dependent and unverified.
+7. **P-03** — Dead companion screen sampler allocated on every accessibility connection.
+8. **P-04** — F038 real-device behavior unverified.
+9. **U-01** — Dead companion AskBar/OverlayViews branches.
+10. **U-02** — Remote-only pet process retention is best-effort and needs device testing.
+11. **V-01** — Retained companion runtime patches require an explicit future F060 scope decision.
+12. **D-03** — Orphan companion data remains on devices with no migration/cleanup path.
 
 ### P3
 
@@ -483,7 +501,9 @@ None confirmed. No crash, data-corruption, or security regression was proven by 
 1. Make release signing fail closed when the complete release key is absent; keep debug fallback only for debug.
 2. Make the release APK path reproducible: track a Gradle wrapper or install/pin Flutter, JDK, Gradle, Android SDK, and NDK explicitly; document the runner.
 3. Add a non-publishing release smoke check and remove `--no-companion` from both READMEs.
-4. Pin/document SDK/NDK/Flutter versions; do not change application ID, app label, or update repository in this phase.
+4. Pin/document SDK/NDK/Flutter versions; do not change application ID or app label in this phase.
+5. Introduce a configurable Lite update/release repository and feed, update the app update config, release scripts/manifests/tests/README, and verify URLs with a dry run before publishing.
+6. Add 16 KB page-size/ELF alignment checks and a device/emulator verification target.
 
 ### Phase 4C — F038 permission and residual-bypass cleanup
 
@@ -511,6 +531,8 @@ None confirmed. No crash, data-corruption, or security regression was proven by 
 The following were **not** executed or proven:
 
 - Actual APK build, release APK build, signed release artifact, or `release-apk.yml` execution.
+- Update/release feed identity and URL generation against the Lite repository (B-06); no update check or release dry run was executed.
+- 16 KB page-size ELF/APK alignment and Android 15+ native startup (B-07).
 - Local Flutter/Dart/Java/Gradle/Android SDK/ADB execution (toolchain absent).
 - Any physical Android device test.
 - Accessibility service behavior, overlay geometry, Shizuku permission/binder, self-ADB pairing, ML Kit OCR, or vendor background policies.
