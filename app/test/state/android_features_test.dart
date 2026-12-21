@@ -160,13 +160,13 @@ void main() {
       }
     });
 
-    test('HarmonyOS\'s own are 系统操作 and Linux 环境', () {
+    test('HarmonyOS\'s own page is 系统操作', () {
       expect(
         {
           for (final spot in SettingsIndex.spots)
             if (spot.ohosOnly) spot.id,
         },
-        {'page:systemActions', 'page:linuxEnvironment'},
+        {'page:systemActions'},
       );
       expect(SettingsIndex.ohosOnlyLink('system-actions'), isTrue);
       expect(SettingsIndex.ohosOnlyLink('phone'), isFalse);

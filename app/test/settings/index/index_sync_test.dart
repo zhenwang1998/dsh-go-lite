@@ -229,8 +229,8 @@ void main() {
           ),
         ],
       ),
-      // HarmonyOS's own pages: 系统操作 stands in for 手机操控, Linux 环境 is extra.
-      absent: {'page:systemActions', 'page:linuxEnvironment'},
+      // HarmonyOS's own page: 系统操作 stands in for 手机操控.
+      absent: {'page:systemActions'},
     );
   });
 

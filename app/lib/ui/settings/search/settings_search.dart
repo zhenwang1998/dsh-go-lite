@@ -164,7 +164,6 @@ const _desktopHiddenPages = <SettingsPageId>{
   SettingsPageId.phoneSkills,
   SettingsPageId.phoneUnlocks,
   SettingsPageId.systemActions,
-  SettingsPageId.linuxEnvironment,
   SettingsPageId.notifications,
   SettingsPageId.voice,
   SettingsPageId.voiceReading,
