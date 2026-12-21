@@ -12,7 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/artifacts.dart' show saveWindowDismissed;
-import '../../share_code/share_code_state.dart';
 import '../../share_code/share_codec.dart';
 import '../../share_code/share_link.dart';
 import '../../share_code/share_models.dart';
