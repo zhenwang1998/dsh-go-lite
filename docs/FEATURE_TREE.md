@@ -86,7 +86,7 @@
 | F049 | 酒馆 Tavern | SillyTavern 兼容角色卡、世界书、宏、正则、酒馆模式与独立运行时 | `app/lib/ui/tavern/`、`app/lib/tavern/`、`packages/dsh_tavern/`、`docs/design/roleplay.md` | 纯 Dart 酒馆引擎；可选 DSH 宿主 | 否 | 否 | 是 | 中：酒馆模式/角色卡/世界书不可用；可脱离 DSH 独立运行 |
 | F050 | 分享、分享码与本地回放 | 分享码、脱敏导出、本地回放；端到端加密托管链接已移除 | `app/lib/ui/share/`、`app/lib/ui/share_code/`、`app/lib/share_code/`、`app/lib/state/session_export.dart`、`site/share/`、`docs/design/sharing.md` | 本地分享码、回放查看器 | 否 | 否 | 是 | 中：托管链接不可用；本地分享/回放保留 |
 | F051 | 论坛与社区 | 论坛（Discourse）入口、登录、社区页、官方社区链接 | `app/lib/ui/forum/`、`app/lib/ui/community/`、`app/lib/forum/`、`app/lib/state/community_state.dart`、`infra/forum/`、`docs/forum/` | Discourse（`forum.chimneys.ai`）、原社区、RSA 登录 | 否 | 否 | 是 | 低：论坛/社区入口失效；与原品牌/社区入口强相关 |
-| F052 | 匿名使用统计与用量 | 匿名统计日账本、用量查询、上报开关 | `app/lib/usage/`、`app/lib/state/usage_state.dart`、`runtime/bridge/dsh-go-bridge/lib/usage.js`、`services/share-worker/`、`app/android/.../usage/`、`docs/design/usage-metrics.md` | share-worker、Bridge、引擎用量数据、隐私设置 | 否 | 否 | 是 | 低：统计上报失效；可在设置关闭；需评估隐私与数据保留 |
+| F052 | 本地用量查询（匿名上报已移除） | 保留本地 token 用量页；匿名统计日账本、上报与开关已移除 | `app/lib/state/usage_state.dart`、`app/lib/ui/chat/usage_sheet.dart` | 引擎/酒馆用量数据 | 否 | 否 | 是 | 低：匿名统计不再上报；本地用量查询保留 |
 | F053 | 星标提示、纪念与彩蛋 | 求 Star 弹窗、GitHub star 状态、纪念贴纸、访问/对话天数、彩蛋 | `app/lib/ui/star/`、`app/lib/state/star_prompt.dart`、`github_stars_state.dart`、`stargazer_verify_state.dart`、`easter_egg_state.dart`、`visit_days_state.dart`、`talk_days_state.dart`、`app/assets/star/`、`tooling/star-prompt-on.json` | GitHub API、原品牌素材、本地偏好 | 否 | 否 | 是 | 低：求 Star 弹窗/纪念/彩蛋失效；属于品牌与推广清理候选 |
 
 ## F. 工程、多平台与文档

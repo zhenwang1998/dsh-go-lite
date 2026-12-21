@@ -16,7 +16,6 @@ import '../../../state/streaming_pcm_state.dart';
 import '../../../state/voice_model_state.dart';
 import '../../../state/voice_settings.dart';
 import '../../../state/voice_state.dart';
-import '../../../usage/usage_stats.dart';
 import '../../../voice/live_words.dart';
 import '../../../voice/live_words_model.dart';
 import '../../../voice/streaming_pcm.dart';
@@ -63,7 +62,6 @@ VoiceInputController chatVoiceInput(WidgetRef ref, TextEditingController input, 
     client: () => mounted() ? ref.read(passiveActiveConnectionProvider)?.client : null,
     inputOwner: () => mounted() ? ref.read(activeHostProvider) : null,
     onRecognized: () {
-      if (mounted()) ref.read(usageStatsProvider.notifier).count(UsageCount.voice);
     },
   );
   // A download or deletion changes capabilities without replacing the host.

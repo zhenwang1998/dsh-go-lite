@@ -15,6 +15,7 @@
 import 'dart:convert';
 
 import 'package:dsh_app/l10n/l10n.dart';
+import 'package:dsh_app/phone/phone_channel.dart';
 import 'package:dsh_app/pets/pet_mood.dart';
 import 'package:dsh_app/pets/pet_signals.dart';
 import 'package:dsh_app/runtime/runtime_bridge.dart' show RuntimePhase, RuntimeStatus;
@@ -45,7 +46,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../phone/support.dart' show FixedActiveHost;
 import '../shell/golden_harness.dart';
 import '../support/test_fonts.dart';
-import '../usage/support.dart' show NoPhone;
 
 // ── Fakes ────────────────────────────────────────────────────────────────────
 
@@ -285,6 +285,11 @@ Future<_Bench> _pumpDialog(
 
 Finder get _dialog => find.byType(StarPromptDialog);
 Finder _key(String key) => find.byKey(ValueKey(key));
+
+class NoPhone extends PhoneChannel {
+  @override
+  Future<PhoneStatus> status() async => const PhoneStatus.notReady();
+}
 
 void main() {
   setUp(() {

@@ -92,11 +92,10 @@ dsh-go-lite/
 | `themes/` | 10 | 主题包与强调色 |
 | `update/` | 10 | 应用更新 |
 | `forum/` | 10 | 论坛（Discourse）客户端 |
-| `share_code/` / `share_hosted/` | 19 / 5 | 分享码脱敏导出、端到端加密托管链接 |
+| `share_code/` | 19 | 分享码脱敏导出与本地回放 |
 | `launch/` / `notify/` / `wallpaper/` | 8 / 6 / 7 | 启动入口、通知、壁纸 |
 | `whale_island/` | 4 | 鲸屿 3D 盒庭 |
 | `workshop/` | 8 | 创意工坊 |
-| `usage/` | 4 | 匿名使用统计 |
 | `feel/` / `performance/` / `media/` / `secrets/` / `clipboard/` | 2 / 3 / 4 / 1 / 3 | 触感、性能、媒体、安全存储、剪贴板 |
 | `root/` | 2 | Root 门控终端 Dart 层 |
 | 顶层文件 | — | `main.dart`、`app.dart` |
