@@ -166,7 +166,7 @@
 - 分享码网页落地页已从 Worker 切到 GitHub Pages，并保留旧 `go.chimneys.ai`/`go.dshtui.com` 链接解析。
 - 本机验证：`check_docs_hygiene`、`guide_sync --check`、`l10n_merge --check`、`test_build_apk_runtime.py`（20）、`test_release_assets.py`（23）、`tooling/release` `npm test`（16）通过。
 - 已知基线失败仍为 Runtime 4 个单测/replay BLOCKED_SCOPE 与 gateway P2P 偶发；golden 更新后需以最新 CI 为准。
-- 尚未完成：F025 互动统计客户端（`market_stats.dart` 仍引用 `go.chimneys.ai` 统计/点赞端点）、F053 访问/对话天数、F059 站点/市场目录部署清理。后续需继续移除统计客户端并复验。
+- 后续追加：`4d9d06296`/`5a373099d` 删除 F025 互动统计客户端（`market_stats.dart`、`engagement_widgets.dart`、统计/点赞 UI 与测试），保留本地排序与社区目录。F053 访问/对话天数按既定决定暂留，F059 站点/市场目录部署清理留待后续。
 - 最终验证 CI run `50797923352`（`1678f0ef8`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy`、除 `Flutter 3` 外全部 Flutter 分片通过；仅余已知基线 `Runtime` 4 个单测/replay BLOCKED_SCOPE 与 `Flutter 3` 的 gateway P2P relay→p2p 偶发用例。
 - Golden 更新：经 `goldens.yml` 分两轮生成并提交 36 张图（settings/shell/pets/landscape/onboarding/share_code/icons），均已包含在 `1678f0ef8`。
-- 仍需后续：移除 `market_stats.dart` 的 `go.chimneys.ai` 统计/点赞客户端（F025 剩余互动部分）、F053 访问/对话天数、F059 站点/市场目录部署清理。
+- 最终验证 CI run `50801465025`（`5a373099d`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy` 与除 `Flutter 2` 外全部 Flutter 分片通过；仅剩已知基线 `Runtime` 与 `Flutter 2` 的 gateway P2P 偶发。F053 访问/对话天数暂留，F059 站点/市场目录部署清理留待后续。
