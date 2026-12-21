@@ -180,7 +180,7 @@ class DocsHygieneTest(_TempRepoMixin, unittest.TestCase):
             "See DEVICE_TEST_PROGRESS.md.\n"
         ))
         # Hash-locked file must be exempted.
-        self.write(root, "docs/design/harmonyos/speech-pcm.md", "这台开发机是手机\n")
+        self.write(root, "tooling/ohos/embedding-fixes/LICENSE.flutter_har_zip.md", "这台开发机是手机\n")
 
         vs = hygiene.check_private_residue(root)
         self.assertTrue(all(v.path == "docs/architecture.md" for v in vs))
