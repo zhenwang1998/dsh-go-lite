@@ -81,8 +81,6 @@ const _rows = {
   'pet-outside-app',
   'pet-display-when',
   'pet-overlay-fade',
-  'pet-overlay-shows',
-  'pet-overlay-framing',
   'auto-safe',
   'saf-workspace-share',
   'saf-root-maintenance',

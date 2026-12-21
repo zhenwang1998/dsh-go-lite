@@ -148,23 +148,24 @@ class ModeSheet extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  SheetGroup(
-                    margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
-                    children: [
-                      SettingsSegmentTile<AppMode>(
-                        key: const ValueKey('mode-startup'),
-                        title: l10n.modeStartup,
-                        tinted: false,
-                        segments: [for (final mode in modes) PillSegment(mode, appModeShortLabel(l10n, mode))],
-                        selected: modes.contains(startup) ? startup : AppMode.work,
-                        // 工作 stands in for a mode put away: tapping it makes it the choice.
-                        onReselect: modes.contains(startup)
-                            ? null
-                            : (m) => unawaited(ref.read(appModeProvider.notifier).setStartup(m)),
-                        onChanged: (mode) => unawaited(ref.read(appModeProvider.notifier).setStartup(mode)),
-                      ),
-                    ],
-                  ),
+                  if (modes.length > 1)
+                    SheetGroup(
+                      margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
+                      children: [
+                        SettingsSegmentTile<AppMode>(
+                          key: const ValueKey('mode-startup'),
+                          title: l10n.modeStartup,
+                          tinted: false,
+                          segments: [for (final mode in modes) PillSegment(mode, appModeShortLabel(l10n, mode))],
+                          selected: modes.contains(startup) ? startup : AppMode.work,
+                          // 工作 stands in for a mode put away: tapping it makes it the choice.
+                          onReselect: modes.contains(startup)
+                              ? null
+                              : (m) => unawaited(ref.read(appModeProvider.notifier).setStartup(m)),
+                          onChanged: (mode) => unawaited(ref.read(appModeProvider.notifier).setStartup(mode)),
+                        ),
+                      ],
+                    ),
                   const SizedBox(height: 4),
                 ],
               ),

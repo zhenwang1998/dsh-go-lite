@@ -559,6 +559,7 @@ class HostAlertTracker {
 
   final Map<String, _AlertSession> _sessions = {};
   final Map<String, bool> _running = {};
+  final Map<String, MuxGeneration> _liveRunning = {};
   final Map<String, DateTime> _lastUpdatedAt = {};
   bool _seeded = false;
   /// Pre-existing external cold sessions discovered at initial seed that have
@@ -683,6 +684,7 @@ class HostAlertTracker {
       case HostReadyEvent():
         _cancelRetryTimers();
         _generation++;
+        _liveRunning.clear();
         _readyProvenance = provenance;
         _requestScopes.clear();
         _phoneApprovals.clear();
@@ -725,6 +727,9 @@ class HostAlertTracker {
         if (session != null) onWithdraw(host, session, eventId);
       case SessionStatusEvent(:final sessionId, :final running):
         final was = _running[sessionId];
+        final wasLive = provenance != null && identical(_liveRunning[sessionId], provenance.generation);
+        if (running && provenance != null) _liveRunning[sessionId] = provenance.generation;
+        if (!running) _liveRunning.remove(sessionId);
         _running[sessionId] = running;
         final awaiting = !running && _awaitingTurn.remove(sessionId);
         if (running) {
@@ -735,7 +740,7 @@ class HostAlertTracker {
         if (running) _pendingIdle.remove(sessionId);
         if (!running && (was != false || awaiting)) {
           _pendingIdle.add(sessionId);
-          unawaited(_onIdle(sessionId, provenance: provenance));
+          unawaited(_onIdle(sessionId, provenance: provenance, freshness: wasLive ? 'live' : 'reconciled'));
         }
       case SessionAddedEvent(:final summary):
         _sessions[summary.sessionId] = _alertSession(summary);
@@ -743,6 +748,7 @@ class HostAlertTracker {
       case SessionRemovedEvent(:final sessionId):
         _sessions.remove(sessionId);
         _running.remove(sessionId);
+        _liveRunning.remove(sessionId);
         _lastUpdatedAt.remove(sessionId);
         _unseededHistoricalExternal.remove(sessionId);
         _awaitingTurn.remove(sessionId);
