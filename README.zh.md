@@ -10,15 +10,11 @@
 </p>
 
 <p align="center">
-  基于 DeepSeek Harness 的社区客户端，也支持接入其他编码 Agent，覆盖 <b>Android · iOS · 鸿蒙 · Windows · Linux</b>（<a href="docs/guide/README.md">使用指南</a> · <a href="docs/architecture.md">架构地图</a>）。
+  基于 DeepSeek Harness 的社区客户端，也支持接入其他编码 Agent，覆盖 <b>Android</b>（<a href="docs/guide/README.md">使用指南</a> · <a href="docs/architecture.md">架构地图</a>）。
 </p>
 
 <p align="center">
   <a href="https://github.com/ccch1mneyyy/dsh-go/releases/latest"><img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-4B67B4?style=flat-square&logo=android&logoColor=white&labelColor=2B3245"></a>
-  <a href="app/ios/README.md"><img alt="iOS 15+" src="https://img.shields.io/badge/iOS-15%2B-4B67B4?style=flat-square&logo=apple&logoColor=white&labelColor=2B3245"></a>
-  <a href="app/ohos/README.md"><img alt="HarmonyOS 7+" src="https://img.shields.io/badge/HarmonyOS-7%2B-4B67B4?style=flat-square&labelColor=2B3245"></a>
-  <a href="docs/design/desktop.md"><img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-4B67B4?style=flat-square&logo=windows&logoColor=white&labelColor=2B3245"></a>
-  <a href="docs/design/desktop.md"><img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-4B67B4?style=flat-square&logo=linux&logoColor=white&labelColor=2B3245"></a>
   <a href="LICENSE"><img alt="许可证 AGPL-3.0" src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-AGPL--3.0-4B67B4?style=flat-square&labelColor=2B3245"></a>
   <a href="https://forum.chimneys.ai"><img alt="论坛" src="https://img.shields.io/badge/%E8%AE%BA%E5%9D%9B-forum.chimneys.ai-4B67B4?style=flat-square&labelColor=2B3245"></a>
   <a href="https://qm.qq.com/q/OEy2RqZnqY"><img alt="QQ 群 1132118290" src="https://img.shields.io/badge/QQ%20%E7%BE%A4-1132118290-4B67B4?style=flat-square&logo=tencentqq&logoColor=white&labelColor=2B3245"></a>
@@ -34,7 +30,7 @@
 </p>
 
 <p align="center">
-  <sub>Android arm64 APK（支持应用内更新） · iOS 未签名 IPA · 鸿蒙 未签名 HAP · Windows x64 安装包与便携包 · Linux x64 一键运行 AppImage 与 tar.gz。</sub>
+  <sub>Android arm64 APK.</sub>
 </p>
 
 <br>
@@ -118,10 +114,6 @@
 ## 安装
 
 - **Android（8.0+）**：在 [GitHub Releases](https://github.com/ccch1mneyyy/dsh-go/releases/latest) 或[官网下载页](https://go.chimneys.ai/download)下 `arm64` APK（支持应用内更新）。
-- **iOS（15.0+）**：在 Releases 下 `*-ios-unsigned.ipa` 自签安装，或按 [app/ios/README.md](app/ios/README.md) 自己编。
-- **鸿蒙（7.0 / API 26+）**：在 Releases 下 `*-ohos-unsigned.hap` 签名旁加载（[首次上机指南](docs/design/harmonyos/first-device.md) · [app/ohos/README.md](app/ohos/README.md)）。
-- **Windows（x64）**：在 Releases 下 `dsh-go-windows-x64-*.zip`，解压就能跑（自带 Node 22 和 VC++ 运行库，手机扫码即可局域网配对）。
-- **Linux（x64）**：下载单文件一键运行包 `dsh-go-linux-x64-*.AppImage`（赋予可执行权限后双击或直接运行，自带 Node 22 与托盘/密钥运行库，无需 `libfuse2`）；或解压 `dsh-go-linux-x64-*.tar.gz` 运行 `./dsh_go`（可选 `./install-linux.sh` 安装应用菜单启动器与图标）。
 
 首次打开可以选**本机运行**、**连远程主机**或**只用酒馆**，后两种不用装本机环境。
 
@@ -138,10 +130,6 @@ bash runtime/build-runtime.sh arm64-v8a
 bash tooling/build-apk.sh -f arm64 --no-companion
 ```
 
-- **iOS**（macOS + Xcode）：先跑 `tooling/ios/prepare-engine.sh`，再到 `app/` 下构建（[app/ios/README.md](app/ios/README.md)）。
-- **鸿蒙**：见 [app/ohos/README.md](app/ohos/README.md) 和[首次上机指南](docs/design/harmonyos/first-device.md)。
-- **Windows 桌面端**：见 `tooling/build-desktop.ps1` 和 [docs/design/desktop.md](docs/design/desktop.md)。
-- **Linux 桌面端（x64）**：按 [CONTRIBUTING.md](CONTRIBUTING.md) 安装 GTK3 等构建依赖后运行 `tooling/build-desktop-linux.sh --out dist`，直接运行 `dsh-go-linux-x64-*.AppImage`（或解压 `.tar.gz` 运行 `./dsh_go`；详见 [docs/design/desktop.md](docs/design/desktop.md)）。
 
 </details>
 

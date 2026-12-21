@@ -10,15 +10,11 @@
 </p>
 
 <p align="center">
-  Cliente comunitario para DeepSeek Harness y otros agentes de programación en <b>Android · iOS · HarmonyOS · Windows · Linux</b> (<a href="docs/guide/README.md">guía de uso</a> · <a href="docs/architecture.md">arquitectura</a>).
+  Cliente comunitario para DeepSeek Harness y otros agentes de programación en <b>Android</b> (<a href="docs/guide/README.md">guía de uso</a> · <a href="docs/architecture.md">arquitectura</a>).
 </p>
 
 <p align="center">
   <a href="https://github.com/ccch1mneyyy/dsh-go/releases/latest"><img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-4B67B4?style=flat-square&logo=android&logoColor=white&labelColor=2B3245"></a>
-  <a href="app/ios/README.md"><img alt="iOS 15+" src="https://img.shields.io/badge/iOS-15%2B-4B67B4?style=flat-square&logo=apple&logoColor=white&labelColor=2B3245"></a>
-  <a href="app/ohos/README.md"><img alt="HarmonyOS 7+" src="https://img.shields.io/badge/HarmonyOS-7%2B-4B67B4?style=flat-square&labelColor=2B3245"></a>
-  <a href="docs/design/desktop.md"><img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-4B67B4?style=flat-square&logo=windows&logoColor=white&labelColor=2B3245"></a>
-  <a href="docs/design/desktop.md"><img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-4B67B4?style=flat-square&logo=linux&logoColor=white&labelColor=2B3245"></a>
   <a href="LICENSE"><img alt="Licencia AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-4B67B4?style=flat-square&labelColor=2B3245"></a>
   <a href="https://forum.chimneys.ai"><img alt="Foro" src="https://img.shields.io/badge/forum-forum.chimneys.ai-4B67B4?style=flat-square&labelColor=2B3245"></a>
   <a href="https://qm.qq.com/q/OEy2RqZnqY"><img alt="Grupo QQ 1132118290" src="https://img.shields.io/badge/QQ%20group-1132118290-4B67B4?style=flat-square&logo=tencentqq&logoColor=white&labelColor=2B3245"></a>
@@ -34,7 +30,7 @@
 </p>
 
 <p align="center">
-  <sub>Android arm64 APK (actualización en la app) · iOS IPA sin firmar · HarmonyOS HAP sin firmar · instalador y zip Windows x64 · AppImage y tar.gz Linux x64.</sub>
+  <sub>Android arm64 APK.</sub>
 </p>
 
 <br>
@@ -118,10 +114,6 @@
 ## Instalación
 
 - **Android (8.0+):** descarga el APK `arm64` en [GitHub Releases](https://github.com/ccch1mneyyy/dsh-go/releases/latest) o [go.chimneys.ai](https://go.chimneys.ai/download) (actualización integrada).
-- **iOS (15.0+):** descarga `*-ios-unsigned.ipa` y fírmalo por tu cuenta, o compila siguiendo [app/ios/README.md](app/ios/README.md).
-- **HarmonyOS (7.0 / API 26+):** descarga `*-ohos-unsigned.hap` e instálalo manualmente ([guía inicial](docs/design/harmonyos/first-device.md) · [app/ohos/README.md](app/ohos/README.md)).
-- **Windows (x64):** descomprime `dsh-go-windows-x64-*.zip` y ejecútalo (trae Node 22 y el runtime de VC++; escanea el QR desde el móvil para emparejar en red local).
-- **Linux (x64):** descarga el ejecutable único `dsh-go-linux-x64-*.AppImage` (`chmod +x` o permitir ejecución y abrir directamente — incluye Node 22 y bibliotecas de bandeja/llavero, sin `libfuse2`) o descomprime `dsh-go-linux-x64-*.tar.gz` y ejecuta `./dsh_go` (opcional `./install-linux.sh` para lanzador e icono).
 
 Al abrirla por primera vez puedes elegir **Este teléfono**, **Host remoto** o **Solo Taberna**; las dos últimas opciones no instalan el entorno local.
 
@@ -138,10 +130,6 @@ bash runtime/build-runtime.sh arm64-v8a
 bash tooling/build-apk.sh -f arm64 --no-companion
 ```
 
-- **iOS** (macOS + Xcode): ejecuta `tooling/ios/prepare-engine.sh` y compila en `app/` ([app/ios/README.md](app/ios/README.md)).
-- **HarmonyOS**: consulta [app/ohos/README.md](app/ohos/README.md) y la [guía inicial](docs/design/harmonyos/first-device.md).
-- **Windows Escritorio**: consulta `tooling/build-desktop.ps1` y [docs/design/desktop.md](docs/design/desktop.md).
-- **Linux Escritorio (x64)**: instala las dependencias GTK3 indicadas en [CONTRIBUTING.en.md](CONTRIBUTING.en.md), ejecuta `tooling/build-desktop-linux.sh --out dist` y abre `dsh-go-linux-x64-*.AppImage` directamente (o descomprime el `.tar.gz` y ejecuta `./dsh_go`; ver [docs/design/desktop.md](docs/design/desktop.md)).
 
 </details>
 

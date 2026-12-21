@@ -10,15 +10,11 @@
 </p>
 
 <p align="center">
-  Клиент сообщества для DeepSeek Harness и других агентов разработки на <b>Android · iOS · HarmonyOS · Windows · Linux</b> (<a href="docs/guide/README.md">руководство</a> · <a href="docs/architecture.md">архитектура</a>).
+  Клиент сообщества для DeepSeek Harness и других агентов разработки на <b>Android</b> (<a href="docs/guide/README.md">руководство</a> · <a href="docs/architecture.md">архитектура</a>).
 </p>
 
 <p align="center">
   <a href="https://github.com/ccch1mneyyy/dsh-go/releases/latest"><img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-4B67B4?style=flat-square&logo=android&logoColor=white&labelColor=2B3245"></a>
-  <a href="app/ios/README.md"><img alt="iOS 15+" src="https://img.shields.io/badge/iOS-15%2B-4B67B4?style=flat-square&logo=apple&logoColor=white&labelColor=2B3245"></a>
-  <a href="app/ohos/README.md"><img alt="HarmonyOS 7+" src="https://img.shields.io/badge/HarmonyOS-7%2B-4B67B4?style=flat-square&labelColor=2B3245"></a>
-  <a href="docs/design/desktop.md"><img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-4B67B4?style=flat-square&logo=windows&logoColor=white&labelColor=2B3245"></a>
-  <a href="docs/design/desktop.md"><img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-4B67B4?style=flat-square&logo=linux&logoColor=white&labelColor=2B3245"></a>
   <a href="LICENSE"><img alt="Лицензия AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-4B67B4?style=flat-square&labelColor=2B3245"></a>
   <a href="https://forum.chimneys.ai"><img alt="Форум" src="https://img.shields.io/badge/forum-forum.chimneys.ai-4B67B4?style=flat-square&labelColor=2B3245"></a>
   <a href="https://qm.qq.com/q/OEy2RqZnqY"><img alt="Группа QQ 1132118290" src="https://img.shields.io/badge/QQ%20group-1132118290-4B67B4?style=flat-square&logo=tencentqq&logoColor=white&labelColor=2B3245"></a>
@@ -34,7 +30,7 @@
 </p>
 
 <p align="center">
-  <sub>Android arm64 APK (обновление внутри приложения) · iOS неподписанный IPA · HarmonyOS неподписанный HAP · установщик и zip для Windows x64 · AppImage и tar.gz для Linux x64.</sub>
+  <sub>Android arm64 APK.</sub>
 </p>
 
 <br>
@@ -118,10 +114,6 @@
 ## Установка
 
 - **Android (8.0+):** скачайте `arm64` APK с [GitHub Releases](https://github.com/ccch1mneyyy/dsh-go/releases/latest) или [go.chimneys.ai](https://go.chimneys.ai/download) (обновляется внутри приложения).
-- **iOS (15.0+):** скачайте `*-ios-unsigned.ipa` и подпишите самостоятельно, либо соберите по [app/ios/README.md](app/ios/README.md).
-- **HarmonyOS (7.0 / API 26+):** скачайте `*-ohos-unsigned.hap` и установите вручную ([первый запуск](docs/design/harmonyos/first-device.md) · [app/ohos/README.md](app/ohos/README.md)).
-- **Windows (x64):** распакуйте `dsh-go-windows-x64-*.zip` и запустите (Node 22 и VC++ runtime уже внутри; телефон подключается по LAN через QR-код).
-- **Linux (x64):** скачайте единый исполняемый файл `dsh-go-linux-x64-*.AppImage` (выдайте права на запуск и откройте напрямую — внутри уже есть Node 22 и библиотеки трея/хранилища ключей, `libfuse2` не нужен) или распакуйте `dsh-go-linux-x64-*.tar.gz` и запустите `./dsh_go` (опционально `./install-linux.sh` для ярлыка и значка).
 
 При первом запуске можно выбрать **Этот телефон**, **Удалённый хост** или **Только Таверна** — два последних варианта не ставят локальную среду.
 
@@ -138,10 +130,6 @@ bash runtime/build-runtime.sh arm64-v8a
 bash tooling/build-apk.sh -f arm64 --no-companion
 ```
 
-- **iOS** (macOS + Xcode): запустите `tooling/ios/prepare-engine.sh`, затем соберите `app/` ([app/ios/README.md](app/ios/README.md)).
-- **HarmonyOS**: см. [app/ohos/README.md](app/ohos/README.md) и [руководство по первому устройству](docs/design/harmonyos/first-device.md).
-- **Windows Desktop**: см. `tooling/build-desktop.ps1` и [docs/design/desktop.md](docs/design/desktop.md).
-- **Linux Desktop (x64)**: установите GTK3-зависимости из [CONTRIBUTING.en.md](CONTRIBUTING.en.md), выполните `tooling/build-desktop-linux.sh --out dist` и запустите `dsh-go-linux-x64-*.AppImage` напрямую (или распакуйте `.tar.gz` и запустите `./dsh_go`; см. [docs/design/desktop.md](docs/design/desktop.md)).
 
 </details>
 

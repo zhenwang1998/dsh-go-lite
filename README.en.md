@@ -10,13 +10,11 @@
 </p>
 
 <p align="center">
-  A mobile client for DeepSeek Harness across <b>Android · iOS · HarmonyOS</b> (<a href="docs/guide/README.md">user guide</a> · <a href="docs/architecture.md">architecture</a>).
+  A mobile client for DeepSeek Harness across <b>Android</b> (<a href="docs/guide/README.md">user guide</a> · <a href="docs/architecture.md">architecture</a>).
 </p>
 
 <p align="center">
   <a href="https://github.com/ccch1mneyyy/dsh-go/releases/latest"><img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-4B67B4?style=flat-square&logo=android&logoColor=white&labelColor=2B3245"></a>
-  <a href="app/ios/README.md"><img alt="iOS 15+" src="https://img.shields.io/badge/iOS-15%2B-4B67B4?style=flat-square&logo=apple&logoColor=white&labelColor=2B3245"></a>
-  <a href="app/ohos/README.md"><img alt="HarmonyOS 7+" src="https://img.shields.io/badge/HarmonyOS-7%2B-4B67B4?style=flat-square&labelColor=2B3245"></a>
   <a href="LICENSE"><img alt="License AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-4B67B4?style=flat-square&labelColor=2B3245"></a>
   <a href="https://forum.chimneys.ai"><img alt="Forum" src="https://img.shields.io/badge/forum-forum.chimneys.ai-4B67B4?style=flat-square&labelColor=2B3245"></a>
   <a href="https://qm.qq.com/q/OEy2RqZnqY"><img alt="QQ group 1132118290" src="https://img.shields.io/badge/QQ%20group-1132118290-4B67B4?style=flat-square&logo=tencentqq&logoColor=white&labelColor=2B3245"></a>
@@ -24,7 +22,7 @@
 
 <p align="center">
   <a href="https://trendshift.io/repositories/319451"><img src="https://trendshift.io/api/badge/trendshift/repositories/319451/daily" alt="DSH Go: #1 on Trendshift's all-language daily ranking (2026-10-30)" width="250" height="55"></a><br>
-  <sub>#1 on Trendshift's all-language daily ranking · 2026-10-30</sub>
+  <sub>Android arm64 APK.</sub>
 </p>
 
 <br>
@@ -48,7 +46,7 @@
 <h3 align="center">Download DSH Go</h3>
 
 <p align="center">
-  <b>Android, iOS, and HarmonyOS are all ready!</b><br>
+  <b>Android</b><br>
   Get packages for all three platforms on GitHub Releases, or use go.chimneys.ai for faster Android downloads.
 </p>
 
@@ -62,7 +60,7 @@
 
 <p align="center">
   <sub>Android ships an arm64 APK with in-app updates; iOS (unsigned IPA) and HarmonyOS (unsigned HAP) are available on GitHub Releases for self-signing.</sub><br>
-  <sub>New here? Start with the <a href="docs/guide/README.md">user guide</a> (<a href="docs/guide/harmony/README.md">HarmonyOS guide</a>), or join the <a href="#community">forum and QQ group</a>.</sub>
+  <sub>Android arm64 APK.</sub>
 </p>
 
 <br>
@@ -187,8 +185,6 @@ See the [user guide](docs/guide/README.md) ([HarmonyOS guide](docs/guide/harmony
 ## Install
 
 - **Android** (8.0 / API 26+): download the `arm64` APK from [GitHub Releases](https://github.com/ccch1mneyyy/dsh-go/releases/latest) or the [download page](https://go.chimneys.ai/download). Supports in-app updates (distributed via APK sideloading, not Google Play).
-- **iOS** (15.0+): download `*-ios-unsigned.ipa` from [GitHub Releases](https://github.com/ccch1mneyyy/dsh-go/releases/latest) and sign it with your own team/certificate, or build on a Mac via [app/ios/README.md](app/ios/README.md).
-- **HarmonyOS** (7.0 / API 26+): download `*-ohos-unsigned.hap` from [GitHub Releases](https://github.com/ccch1mneyyy/dsh-go/releases/latest) and sideload with a signing profile; see the [first-device guide](docs/design/harmonyos/first-device.md) and [app/ohos/README.md](app/ohos/README.md).
 
 On first launch, choose **This phone**, **Remote host**, or **Tavern only**, configure your model and credentials, and start chatting. A remote-only setup does not require installing the local engine.
 
@@ -207,8 +203,6 @@ No. DSH Go is a free, open-source community client built on [DeepSeek Harness](h
 <br>
 
 - **Android:** Android 8.0 (API 26) or later; standard 64-bit phones use the `arm64` APK (no 32-bit ARM build).
-- **iOS:** iOS 15 or later (iPhone and iPad).
-- **HarmonyOS:** HarmonyOS 7.0 (API 26) or later.
 - **Storage:** keep roughly 1 GB free for the on-device runtime (the iOS/HarmonyOS base engine is lighter at a few hundred MB, with optional Linux installed separately). Connecting only to a remote host or using only Tavern requires no local runtime.
 
 </details>
@@ -220,8 +214,6 @@ No. DSH Go is a free, open-source community client built on [DeepSeek Harness](h
 All three share the same Flutter UI, DSH `0.3.0-rc.2` local engine, SSH / DSH Remote connections, plugins/MCP/connectors, Companion room & Porch, Tavern, and encrypted sharing. Key OS-level differences:
 
 - **Android:** full built-in Ubuntu runtime, Accessibility + Shizuku/ADB phone control (plus non-disruptive mode on Android 14+), floating home-screen pets, and in-app APK updates.
-- **iOS:** in-process NodeMobile + optional Alpine Linux (iSH), CoreDevice / optional XCTest phone control with built-in browser and system tools, Picture-in-Picture (PiP) pets, home-screen widgets, Live Activities, and Siri Shortcuts.
-- **HarmonyOS:** in-process Node + optional Linux environment (`Settings › Linux environment`), System actions (apps/settings/reminders, without cross-app screen reading or floating pets), and a Companion home-screen card. See the [HarmonyOS guide](docs/guide/harmony/README.md).
 
 </details>
 
@@ -229,8 +221,6 @@ All three share the same Flutter UI, DSH `0.3.0-rc.2` local engine, SSH / DSH Re
 <summary><b>How do I install and update on iOS and HarmonyOS? What if Android rejects an update?</b></summary>
 <br>
 
-- **iOS:** download `*-ios-unsigned.ipa` from [GitHub Releases](https://github.com/ccch1mneyyy/dsh-go/releases/latest) and sign it with your Apple ID or developer certificate (or build in Xcode via [app/ios/README.md](app/ios/README.md)). Re-signing with the same Bundle ID and certificate updates in place and keeps your data.
-- **HarmonyOS:** download `*-ohos-unsigned.hap` from [GitHub Releases](https://github.com/ccch1mneyyy/dsh-go/releases/latest), sign with a Huawei debug certificate, and sideload via `hdc` (see the [first-device guide](docs/design/harmonyos/first-device.md)). Re-sign with the same certificate to update in place.
 - **Android signing mismatch:** builds signed with a different key (early test builds or local debug builds) cannot update over an official APK. Export important chats first, then uninstall and reinstall (uninstalling erases local chats and runtime data).
 
 </details>
@@ -253,7 +243,6 @@ See [Engine and remote hosts](docs/guide/en/03-engine-hosts.md).
 <br>
 
 - **Android:** follow `Settings › Background running` to disable battery optimization, keep the persistent notification, and lock the app in Recents (direct shortcuts included for Xiaomi, vivo, OPPO, Huawei, and Honor). Optional silent-audio and background-location protections (never storing or sending coordinates) are available for heavier tasks; remote sessions run in a dedicated service.
-- **iOS / HarmonyOS:** OS background limits are stricter. iOS 26+ supports continued tasks alongside optional PiP/audio/location helpers; HarmonyOS offers eligible long-running task or remote silent-audio toggles under `Settings › Background running`. For long jobs, keep the app in the foreground or run them on a remote host.
 
 </details>
 
@@ -321,8 +310,6 @@ bash tooling/build-apk.sh -f arm64 --no-companion
 
 Output: `app/build/app/outputs/flutter-apk/app-arm64-release.apk` (uses debug signing without `app/android/key.properties`; replace `arm64-v8a`/`arm64` with `x86_64`/`x64` for emulators).
 
-- **iOS** (macOS + Xcode): run `tooling/ios/prepare-engine.sh`, then build and sign under `app/` — see [app/ios/README.md](app/ios/README.md).
-- **HarmonyOS**: see [app/ohos/README.md](app/ohos/README.md) and the [first-device guide](docs/design/harmonyos/first-device.md) for ArkTS checks, HAP packaging, and signing.
 
 ## Repository layout
 
