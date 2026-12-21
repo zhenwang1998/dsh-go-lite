@@ -167,12 +167,11 @@ void main() {
       await frames(tester);
 
       await tester.tap(find.byKey(const ValueKey('slim-feature-tavern')));
-      await tester.tap(find.byKey(const ValueKey('slim-feature-community')));
       await frames(tester, 3);
       await tester.tap(find.byKey(const ValueKey('access-primary')));
       await frames(tester);
       expect(find.byType(AppearanceStepPage), findsOneWidget);
-      expect(rig.container.read(slimModeProvider).hidden, {SlimFeature.tavern, SlimFeature.community});
+      expect(rig.container.read(slimModeProvider).hidden, {SlimFeature.tavern});
       expect(rig.prefs.setupStep, SetupStep.appearance);
     });
 

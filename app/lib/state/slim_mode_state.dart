@@ -27,8 +27,6 @@ enum SlimFeature {
   /// she share: it has its own switch).
   pets,
 
-  /// 社区: the forum and the groups.
-  community,
 }
 
 class SlimModeState {

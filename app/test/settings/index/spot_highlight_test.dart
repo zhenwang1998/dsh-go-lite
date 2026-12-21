@@ -123,31 +123,4 @@ void main() {
     expect(tester.getRect(find.text('行 0-0')).top, lessThan(400), reason: 'stays at the top');
   });
 
-  testWidgets('a row link opens the hub near its end', (tester) async {
-    usePhoneSurface(tester);
-    final page = pageForId('chat-text-size', null);
-    expect(page, isA<SpotFocus>());
-    // The hub's last group, by its spot.
-    await tester.pumpWidget(
-      goldenApp(
-        home: spotPage(Spots.community),
-        brightness: Brightness.light,
-        overrides: [
-          localRuntimeProvider.overrideWith(
-            () => FakeRuntime(const LocalRuntimeState(loaded: true, status: runningStatus)),
-          ),
-          settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true))),
-        ],
-      ),
-    );
-    for (var i = 0; i < 30; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    expect(find.byType(SettingsScreen), findsOneWidget);
-    final rect = tester.getRect(find.byKey(SpotKey(Spots.community.id)));
-    expect(rect.top, greaterThan(0));
-    expect(rect.bottom, lessThan(844));
-    expect(find.text(appL10n.hubSettingsCommunity), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
-  });
 }

@@ -39,7 +39,6 @@ const _expected = <String, String>{
   'AudioSwitch': 'Copyright 2020 Twilio, inc.',
   'Phosphor Icons': 'Copyright (c) 2023 Phosphor Icons',
   'Material Icons': 'Google',
-  'discourse-emojis': 'Joffrey Jaffeux',
   'Lobe Icons': 'Copyright (c) 2023 LobeHub',
   'JetBrains Mono': 'Copyright 2020 The JetBrains Mono Project Authors',
   'Noto Serif SC': '© 2017-2023 Adobe (http://www.adobe.com/)',
@@ -181,7 +180,6 @@ void main() {
       'werift',
       'Shizuku-API',
       'Phosphor Icons',
-      'discourse-emojis',
       'Lobe Icons',
     ]) {
       expect(textOf(package), contains(_mit), reason: package);

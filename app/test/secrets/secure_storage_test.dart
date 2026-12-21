@@ -7,7 +7,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:dsh_app/forum/forum_auth.dart';
 import 'package:dsh_app/remote/secret_store.dart';
 import 'package:dsh_app/secrets/secure_storage.dart';
 import 'package:dsh_app/state/provider_keys.dart';
@@ -127,12 +126,10 @@ void main() {
     expect(calls, isEmpty);
   });
 
-  test('the five existing defaults retain Android keys, namespaces and const construction', () async {
+  test('the four existing defaults retain Android keys, namespaces and const construction', () async {
     final remote = SecureSecretStore();
-    final forum = SecureForumStore();
     const provider = SecureProviderKeyVault();
     await remote.write('password', 'ssh');
-    await forum.write('keypair', '{"private":"rsa"}');
     await provider.write('custom', 'provider');
     final container = ProviderContainer();
     addTearDown(container.dispose);
@@ -143,7 +140,7 @@ void main() {
     await ready.future;
     await container.read(settingsProvider.notifier).setApiKey('  deepseek  ');
     expect(await const FlutterSecureStorage().readAll(), {
-      'remote.password': 'ssh', 'forum.keypair': '{"private":"rsa"}',
+      'remote.password': 'ssh',
       'provider_key_custom': 'provider', 'deepseek_api_key': 'deepseek',
     });
     expect(await provider.readAll(), {'custom': 'provider'});

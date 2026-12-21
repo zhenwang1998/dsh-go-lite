@@ -48,9 +48,6 @@ enum SpotCondition {
   /// Only while 精简模式 hasn't put the pet away.
   petsShown,
 
-  /// Only while 精简模式 hasn't put 社区 away.
-  communityShown;
-
   String label(L10n l10n) => switch (this) {
     localHost => l10n.searchNeedsLocal,
     phoneControlOn => l10n.searchNeedsPhoneControl,
@@ -58,7 +55,7 @@ enum SpotCondition {
     engineField => l10n.searchNeedsEngineField,
     openChat => l10n.searchNeedsChat,
     animationsOn => l10n.searchNeedsAnimations,
-    petsShown || communityShown => l10n.searchNeedsSlimShown,
+    petsShown => l10n.searchNeedsSlimShown,
   };
 }
 
@@ -715,17 +712,6 @@ abstract final class Spots {
     keywords: (l) => l.searchKwHelp,
     condition: SpotCondition.nativeUi,
   );
-  static final community = SettingSpot(
-    'community',
-    page: SettingsPageId.hub,
-    group: _help,
-    title: (l) => l.hubSettingsCommunity,
-    keywords: (l) => l.searchKwCommunity,
-    condition: SpotCondition.communityShown,
-  );
-
-  // The agents the Host can run (AgentsPage); a row of the hub, not an
-  // indexed page: its rows are whatever the Host has.
   static final agents = SettingSpot(
     'agents',
     page: SettingsPageId.hub,
@@ -1345,7 +1331,6 @@ final _rows = <SettingSpot>[
   Spots.foldTurns,
   Spots.language,
   Spots.askAi,
-  Spots.community,
   Spots.agents,
   Spots.addProvider,
   Spots.permissionCurrent,
