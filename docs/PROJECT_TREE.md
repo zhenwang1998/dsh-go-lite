@@ -94,7 +94,7 @@ dsh-go-lite/
 | `forum/` | 10 | 论坛（Discourse）客户端 |
 | `share_code/` | 19 | 分享码脱敏导出与本地回放 |
 | `launch/` / `notify/` / `wallpaper/` | 8 / 6 / 7 | 启动入口、通知、壁纸 |
-| `workshop/` | 8 | 创意工坊 |
+| `workshop/` | 7 | 本地 pack 模型/导出/receipt、HTTP 与 GitHub 登录支撑（在线工坊客户端已移除） |
 | `feel/` / `performance/` / `media/` / `secrets/` / `clipboard/` | 2 / 3 / 4 / 1 / 3 | 触感、性能、媒体、安全存储、剪贴板 |
 | `root/` | 2 | Root 门控终端 Dart 层 |
 | 顶层文件 | — | `main.dart`、`app.dart` |

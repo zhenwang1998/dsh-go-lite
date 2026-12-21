@@ -1,7 +1,6 @@
 # 主题包 theme.json 字段参考
 
 > 2026-11-23。给做主题的人看的字段表，schema 1。解析规则以 `app/lib/themes/theme_pack.dart` 为准，
-> 创意工坊投稿用同一套字段和范围（`services/share-worker/src/workshop-pack.ts`）。
 
 ## 0. 先看这几条
 
@@ -23,7 +22,7 @@
 
 - 全部素材合计不超过 32 MB，`theme.json` 不超过 128 KB。
 - 文件名只用字母、数字、`.`、`_`、`-`，以字母或数字开头，不超过 80 个字符，不带路径。
-- 只放 `theme.json` 引用到的文件。投稿到创意工坊时，多出来的文件会被拒绝。
+- 只放 `theme.json` 引用到的文件。
 
 ## 2. 顶层字段
 

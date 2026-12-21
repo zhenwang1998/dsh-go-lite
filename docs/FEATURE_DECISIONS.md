@@ -57,7 +57,7 @@
 | F026 | Cordis 与官方 Web UI | `app/lib/ui/cordis/`、`app/lib/ui/web/`、`runtime/patches/cordis*.diff` | DSH Web UI、Cordis 插件、WebView | 中 | KEEP |
 | F027 | 外部 Agent 后端 | `app/lib/ui/remote/agents_page.dart`、`app/lib/state/agent_backend_state.dart`、`runtime/bridge/.../agents/`、`runtime/agent-host/lib/agents/` | Bridge/Agent Host、外部 CLI/SDK、凭据库 | 中 | REMOVE |
 | F028 | 独立 Agent Host | `runtime/agent-host/`、`app/lib/remote/ssh/agent_host_package.dart`、`app/lib/state/agent_host_state.dart` | SSH、Node ≥22、远程主机 | 中 | REMOVE |
-| F029 | 创意工坊 | `app/lib/ui/workshop/`、`app/lib/workshop/`、`services/share-worker/src/workshop.ts` | share-worker、市场服务、资源包格式 | 中 | REMOVE |
+| F029 | 创意工坊（App 客户端已移除） | 保留本地 `workshop_models/export/receipt/http.dart`、`github_device_flow.dart`、登录 sheet 与文本；远程 UI/状态已移除 | share-worker、资源包格式；服务端待 F036 删除 | 中 | REMOVE |
 | F030 | 插件 SDK 与示例 | `sdk/plugin-kit/`、`examples/plugins/`、`app/assets/skills/dsh-go-plugin/` | Node/npm、JSON Schema、SDK 生成链 | 低 | KEEP |
 | F031 | Android 本地 DSH Engine 运行时 | `runtime/build-runtime.sh`、`runtime/boot/`、`runtime/direct/`、`runtime/tawcroot/`、`app/android/.../runtime/` | Node 24.22.3、DSH 0.3.0-rc.2、Ubuntu rootfs、PRoot、前台服务 | 高 | KEEP |
 | F032 | 引擎设置、模型发现与插件管理 | `app/lib/ui/engine_settings/`、`runtime/provider-discovery/`、`runtime/patches/dsh-plugin-manager.diff` | DSH 设置/插件管理器、Bridge、npm 源 | 中 | KEEP |

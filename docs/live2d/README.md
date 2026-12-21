@@ -45,7 +45,7 @@ my-model.zip
 
 ### 2.2 只有 character/ 的包
 
-这是作者发布的标准形态，也是创意工坊里「伙伴」的格式。它不含运行库，安装时直接复用手机上已经装好的 runtime。因此：
+这是作者发布的标准形态，也是伙伴包的格式。它不含运行库，安装时直接复用手机上已经装好的 runtime。因此：
 
 - 用户手机上**必须先装过一个完整素材包**（或 App 自带包），否则报「这个包只有角色，手机上还没有运行库」。
 - 完整包（带 `runtime/`）只有官方构建能发；作者的包请只放 `character/` 内容。
@@ -58,7 +58,7 @@ my-model.zip
 |---|---|---|
 | `schema` | int | 固定 `1` |
 | `model` | string | 相对 `character/` 的模型路径；缺省取第一个 `.model3.json` |
-| `name`/`author`/`license`/`source` | string | 显示在角色菜单底部；发布到工坊时会被核对 |
+| `name`/`author`/`license`/`source` | string | 显示在角色菜单底部 |
 | `framing` | `{zoom, y}` | 默认取景；zoom 建议 0.3–3，y 为纵向偏移 |
 | `mark` | `[x, y]` | 漫符（心、汗滴等）出现的位置，模型坐标 |
 | `tail` | string[] | 尾巴参数 ID，从根到尖 |
@@ -208,13 +208,9 @@ App 只在「需要判断」时提议适配，任一条件成立即可：缺 4 �
 | `node --test tooling/companion/replay-model-corpus.test.mjs` | 用固定 SHA 的 stage 回放历史 24 个模型的规则绑定 | **开发者评测**，不评测新模型，不产出适配表 |
 | `node tooling/companion/sync-adapt-skill.mjs --check` | 校验 `companion-adapt` 技能提示词与 App 内契约逐字一致 | 维护者工具 |
 
-## 7. 发布与分享
+## 7. 分享
 
-- **创意工坊（技术路径已实现，尚未上线）**：伙伴小屋菜单 **创意工坊** → **我的投稿** → **投稿**，在 **选一个要投稿的** 里选小屋当前的伙伴。填名称、作者、许可、来源，App 会尝试抓一张只含角色的封面，也可以自己换图或移除，勾选 **我确认自己有权分享这份内容**，提交后等审核；审核通过才公开，可 **撤回投稿**。投稿需要登录论坛账号；本机没装伙伴时这一项选不到。
-- **工坊里的伙伴包只有 `character/`**：不含 runtime；安装方必须已有本机 runtime（缺了报错，不自动下载）。服务端限制：≤1000 个文件、单文件 ≤32 MiB、单个 JSON ≤8 MiB、贴图单边 ≤8192、展开 ≤256 MiB、压缩包 ≤50 MiB；moc3 必须是 `MOC3` 头且枚举 1–6；`character.json` 的 `name`/`model` 必需，`author`/`license`/`source` 元数据要一致；所有 model3 引用的文件必须真的在角色目录里。
-- **工坊导出会重建数据**：只带模型引用到的文件、已知字段；未知配置、UserData、动作事件文本、声音和 Sound 引用不导出；明确命名的 `LICENSE`/`COPYING`/`NOTICE` 文本会保留。适配表保留 params/emotions/actions/zones/tail/pose/framing。
-- **直接分享 zip** 也可以：对方在 App 里手动导入。但模型的版权、授权和 Live2D 条款由分享者负责。
-- **接入说明**：工坊默认部署在 `go.chimneys.ai`。看不到「创意工坊」说明构建时把 `DSH_WORKSHOP_ORIGIN` 设成了空串。
+- **直接分享 zip**：对方在 App 里手动导入。模型的版权、授权和 Live2D 条款由分享者负责。
 - **Live2D 条款**：允许用户加载任意模型的应用属于 Live2D 的 Expandable Application，官方写明完全免费的应用原则上不批；随包鲸娘是单独取得作者授权分发的。第三方模型公开分发/上架前，需要先与 Live2D 确认条款（仓库设计文档里仍是待确认项）。
 
 ## 8. 明确不支持 / 会被拒
@@ -223,12 +219,10 @@ App 只在「需要判断」时提议适配，任一条件成立即可：缺 4 �
 - 像素级自动验收、截图多轮返工、「最多三轮自动调度」：未实现。
 - 完整模式（主机 agent）的适配页面编排：契约和 skill 已在，页面接线未完成；当前 AI 适配走轻量模式（App 直接调 DeepSeek）。
 - 在线模型校验/上传服务：没有。
-- 工坊正式上线与真机验证：未完成。
 
 ## 9. UNVERIFIED
 
-- 工坊上线时间、审核流程细节与真机表现：仅按代码与设计文档整理，未实测。
 - Live2D Expandable Application 条款的最终结论：仓库标注为待确认。
 - moc 枚举 1–6 与 Cubism Editor 产品版本号的对应关系：仓库只记录枚举上限 6，未建立版本对照表。
 - `adapt-dry-run.dart` 对第三方作者是否会被提供 probe 导出：目前没有入口，按「不可用」写。
-- 手写 `adapter.json` 的完整体验（工坊导出会重建字段，服务端还有额外严格校验）：未做端到端实测。
+- 手写 `adapter.json` 的完整体验：未做端到端实测。

@@ -1,10 +1,10 @@
 # Companion room
 
-The Companion room is a dedicated full page with an animated Live2D character, separate from the status pet (see [Pets and Workshop](06-pets.md)).
+The Companion room is a dedicated full page with an animated Live2D character, separate from the status pet (see [Pets](06-pets.md)).
 
 ## Opening the room and the four tabs
 
-Tap **Switch mode** at the top of the chat list and choose **Companion room** (or set it as your startup mode). When bundled assets are included, she swims in on your first visit; you can also remove or restore her, import custom ZIP packs, or browse **Workshop**. Assets stay on this phone.
+Tap **Switch mode** at the top of the chat list and choose **Companion room** (or set it as your startup mode). When bundled assets are included, she swims in on your first visit; you can also remove or restore her, import custom ZIP packs. Assets stay on this phone.
 
 The bottom bar has four tabs:
 

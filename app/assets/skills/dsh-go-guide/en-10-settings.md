@@ -34,7 +34,7 @@ The top card shows your DeepSeek account or API key and balance; tap it to open 
 ## Appearance
 
 - **Theme** ([Open](dshgo://open/appearance)), **Chat text size** and **Collapse steps when done**: see [Appearance](09-appearance.md).
-- **Pets** ([Open](dshgo://open/pets)): status pets, the companion room and the Workshop; see [Pets](06-pets.md).
+- **Pets** ([Open](dshgo://open/pets)): status pets and the companion room; see [Pets](06-pets.md).
 
 ## General
 
@@ -50,7 +50,7 @@ The top card shows your DeepSeek account or API key and balance; tap it to open 
 - **Background running** ([Open](dshgo://open/background)): see [Troubleshooting](11-faq.md). Shows when setup is still needed.
 - **System permissions** ([Open](dshgo://open/system-permissions)): review the system permissions each feature uses.
 - **Privacy and sharing** ([Open](dshgo://open/privacy)):
-  - **Share configuration**: select the current host's settings, plugins, Workshop items, skills and personal preferences to share as a link, QR code or file (installed Workshop items on this phone can also be shared as a setup even when no host is connected).
+  - **Share configuration**: select the current host's settings, plugins, skills and personal preferences to share as a link, QR code or file.
   - **Upload chat logs to DeepSeek**: shown when the current host provides it.
 
 ## Simple mode

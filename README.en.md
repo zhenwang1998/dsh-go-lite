@@ -177,7 +177,7 @@ DSH Go is an unofficial community mobile client built on [DeepSeek Harness](http
 - **Chat, interactive cards & voice:** switch models and custom providers, use voice dictation or live voice calls, steer multi-step runs from the Timeline, render live interactive cards and HTML mini-apps, and toggle between native UI and the web interface.
 - **Plugins, connectors & MCP:** built-in Plugin Market and native plugin UI, plus in-app management for custom MCP servers and official connectors (Feishu, WeCom, DingTalk, Notion, etc.); SDK and examples are included in this repo.
 - **Phone control & system actions:** after you grant permissions, let the local engine assist on-device (Accessibility + Shizuku/ADB on Android, CoreDevice/XCTest on iOS, System actions on HarmonyOS) and stop it anytime.
-- **Companion room, Tavern & Workshop:** status pets, Live2D Companion room, character-card Tavern, and a Creative Workshop; hide anything you don't need in **Simple mode**.
+- **Companion room & Tavern:** status pets, Live2D Companion room and character-card Tavern; hide anything you don't need in **Simple mode**.
 - **Sharing & appearance:** share cards, end-to-end encrypted replay links, custom themes, icons, wallpapers, and full Chinese/English UI.
 
 See the [user guide](docs/guide/README.md) ([HarmonyOS guide](docs/guide/harmony/README.md)) for full details and per-platform notes.

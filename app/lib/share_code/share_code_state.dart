@@ -5,7 +5,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../l10n/l10n.dart';
 import '../state/android_features.dart';
 import '../state/connection_state.dart';
 import '../state/plugins_state.dart';
@@ -81,3 +80,13 @@ final pluginRunnerFactoryProvider = Provider<ImportPluginRunner Function(Provide
       ? QueuedPluginRunner(container.read(pluginInstallsProvider.notifier), target.client, isLocal: target.isLocal)
       : DirectPluginRunner(target.client, isLocal: target.isLocal),
 );
+
+/// GitHub token for Gist links, kept for this app session only.
+class GistTokenController extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? token) => state = (token?.trim().isEmpty ?? true) ? null : token!.trim();
+}
+
+final gistTokenProvider = NotifierProvider<GistTokenController, String?>(GistTokenController.new);

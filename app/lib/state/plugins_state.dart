@@ -13,7 +13,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/l10n.dart';
 import '../runtime/runtime_state.dart';
 import '../share_code/share_net.dart';
-import '../update/version.dart';
 import 'android_features.dart';
 import 'connection_state.dart';
 import 'market_stats.dart';
