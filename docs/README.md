@@ -1,6 +1,6 @@
 # DSH Go Lite 审计文档索引
 
-> 当前阶段：**第一批/第二批清理已在工作分支完成主要修改，第三阶段移除 GitHub 登录并重写 README**。
+> 当前阶段：**第一批/第二批清理与 GitHub 登录移除已整合进 main；根 README 为英文默认 `README.md` 与完整简体中文 `README.zh-CN.md`，顶部提供语言切换**。
 > 第一批已合入 main；第二批（`cleanup/batch2-cloud`）与本阶段（`cleanup/remove-github-auth-readme`）已整合进 main。
 > F060（Engine/Bridge）、F038（手机操控）、F044（桌宠）、F062（许可证与声明）保持保护。
 

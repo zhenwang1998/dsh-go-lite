@@ -177,7 +177,7 @@
 - 提交：`91b2540b2` 移除 GitHub 认证；`470218d96` 重写 README；`4272c4075` 同步文档；后续 `b0225fbd2`、`007deb004`、`532e30903` 修复未使用导入/分享测试与 README 旧品牌词。
 - 移除：`app/lib/workshop/github_device_flow.dart`、`app/lib/state/workshop_account_state.dart`、`app/lib/state/workshop_dependencies.dart`、`app/lib/workshop/workshop_http.dart`、`app/lib/ui/workshop/{workshop_sign_in,workshop_text}.dart`、`GistTokenController`/`gistTokenProvider`、PR 私有仓库登录/Token、Gist Token 上传、相关测试。
 - 保留：GitHub Releases 匿名稳定更新、公开版本/公开 PR 查询、公开仓库链接；PR 面板匿名读取公开 PR、私有仓库仅提示无访问；Gist 既有分享链接仍可匿名读取；本地分享码/文件分享、F038/F044/F060/F062。
-- README：删除原项目多语言 README，仅保留完全重写的 `README.md`；构建命令以 `tooling/setup-toolchain.sh`、`runtime/build-runtime.sh`、`tooling/build-apk.sh -f arm64 --no-companion` 为准。
+- README：原项目多语言 README 已删除；当前根 README 为英文默认 `README.md` 与完整简体中文 `README.zh-CN.md`，顶部互相链接；构建命令以 `tooling/setup-toolchain.sh`、`runtime/build-runtime.sh`、`tooling/build-apk.sh -f arm64 --no-companion` 为准。
 - 验证：`check_docs_hygiene`、`guide_sync --check`、`l10n_merge --check` 通过；`tooling/test_build_apk_runtime.py` 20 项、`tooling/test_release_assets.py` 23 项通过。
 - 分支 CI run `50816925114`（`ec13df32a`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy` 与除 `Flutter 2` 外全部 Flutter 分片通过；`Flutter 2` 仅剩既有 gateway P2P relay→p2p 偶发失败，`Runtime` 为既有基线失败。
 - 合并后 main CI run `50820666692`（`c6374d16d`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy`、全部 Flutter 分片通过；仅 `Runtime, bridge and memory replay` 历史基线失败。
