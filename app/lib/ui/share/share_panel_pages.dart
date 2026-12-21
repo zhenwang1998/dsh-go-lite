@@ -12,10 +12,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../share_code/conversation_share.dart' show DecodedConversation;
-import '../common/app_dialog.dart';
 import '../common/app_sheet.dart';
 import '../common/list_page_row.dart';
 import '../common/segmented_pill.dart';

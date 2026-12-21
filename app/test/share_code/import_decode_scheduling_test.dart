@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:dsh_app/share_code/conversation_share.dart';
 import 'package:dsh_app/share_code/share_codec.dart';
@@ -35,7 +34,6 @@ void main() {
     entries: [for (var i = 0; i < 64; i++) UserEntry(t: 0, text: 'message $i ${'x' * 4096}')],
   );
   final code = encodeShareJson(share.toJson());
-  final bytes = utf8.encode(encodeConversationFile(share, const [], code: code));
 
   testWidgets('inline decoding lets a queued UI event run before replay navigation', (tester) async {
     usePhoneView(tester);
