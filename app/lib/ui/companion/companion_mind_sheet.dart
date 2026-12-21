@@ -15,7 +15,6 @@ import '../../state/companion_agent_state.dart' show companionProviderMindsProvi
 import '../../state/providers_state.dart'
     show baseUrlError, modelIdError, normalizeBaseUrl, normalizeProviderKey, protocolLabel, providerKeyError;
 import '../../state/settings_state.dart';
-import '../../tavern/tavern_channels.dart' show TavernModelsException, fetchTavernModels;
 import '../common/app_sheet.dart';
 import '../common/capsule_chip.dart';
 import '../common/discard_guard.dart';
@@ -24,7 +23,6 @@ import '../common/masked_text_controller.dart';
 import '../common/sheet_title_bar.dart';
 import '../providers/provider_widgets.dart';
 import '../settings/settings_widgets.dart';
-import '../tavern/tavern_channels_page.dart' show pickTavernModel;
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
@@ -170,13 +168,13 @@ class _CompanionOtherMindSheetState extends ConsumerState<CompanionOtherMindShee
   late final _model = TextEditingController(text: _before?.model);
   late bool _readsImages = _before?.readsImages ?? false;
   late final _edits = Listenable.merge([_url, _key, _model]);
-  String? _urlError, _keyError, _modelError, _listNote;
+  String? _urlError, _keyError, _modelError;
 
   /// Asking the service for its models, or for one round: one thing at a time.
-  bool _listing = false, _trying = false;
+  bool _trying = false;
   ({bool ok, String text})? _tried;
 
-  bool get _busy => _listing || _trying;
+  bool get _busy => _trying;
   bool get _anthropic => _api == ProviderApi.anthropicMessages;
 
   @override
@@ -197,7 +195,7 @@ class _CompanionOtherMindSheetState extends ConsumerState<CompanionOtherMindShee
         _before?.readsImages ?? false,
       );
 
-  void _edited() => setState(() => _urlError = _keyError = _modelError = _listNote = _tried = null);
+  void _edited() => setState(() => _urlError = _keyError = _modelError = _tried = null);
 
   /// The service as typed; null with what is wrong said under its field.
   CompanionMind? _typed({bool needsModel = true}) {
@@ -228,45 +226,6 @@ class _CompanionOtherMindSheetState extends ConsumerState<CompanionOtherMindShee
     _edited();
   }
 
-  Future<void> _list() async {
-    final l10n = context.l10n, mind = _typed(needsModel: false);
-    if (mind == null) return;
-    setState(() {
-      _listing = true;
-      _listNote = null;
-    });
-    final client = ref.read(companionLightClientProvider)();
-    Future<List<String>> ask(String url) => _anthropic
-        ? fetchTavernModels(
-            '$url/v1',
-            null,
-            headers: {if (mind.apiKey.isNotEmpty) 'x-api-key': mind.apiKey, 'anthropic-version': '2023-06-01'},
-            client: client,
-          )
-        : fetchTavernModels(url, mind.apiKey, client: client);
-    try {
-      List<String> models;
-      try {
-        models = await ask(mind.baseUrl);
-      } on TavernModelsException {
-        // A bare OpenAI-style address usually only lacks its /v1.
-        if (_anthropic || Uri.parse(mind.baseUrl).path.isNotEmpty) rethrow;
-        models = await ask('${mind.baseUrl}/v1');
-        if (mounted) _url.text = '${mind.baseUrl}/v1';
-      }
-      if (!mounted) return;
-      if (models.isEmpty) return setState(() => _listNote = l10n.tavernChannelNoModels);
-      final picked = await pickTavernModel(context, models, _model.text.trim());
-      if (picked == null || !mounted) return;
-      _model.text = picked;
-      _edited();
-    } on TavernModelsException catch (error) {
-      if (mounted) setState(() => _listNote = l10n.tavernChannelFetchFailed(error.detail));
-    } finally {
-      client.close();
-      if (mounted) setState(() => _listing = false);
-    }
-  }
 
   /// One tiny round, with a tool as her real ones have: some models take none.
   Future<void> _try() async {
@@ -408,12 +367,6 @@ class _CompanionOtherMindSheetState extends ConsumerState<CompanionOtherMindShee
                           FormFieldBlock(
                             label: l10n.tavernSettingsModel,
                             error: _modelError,
-                            helper: _listNote,
-                            trailing: FormSmallButton(
-                              key: const ValueKey('companion-mind-list'),
-                              label: _listing ? l10n.tavernChannelFetching : l10n.tavernChannelFetchModels,
-                              onPressed: _busy ? null : () => unawaited(_list()),
-                            ),
                             child: TextField(
                               key: const ValueKey('companion-mind-model'),
                               controller: _model,

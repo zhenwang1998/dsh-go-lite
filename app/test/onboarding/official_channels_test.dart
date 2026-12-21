@@ -149,7 +149,7 @@ void main() {
       expect(rig.runtime.calls, ['start']);
     });
 
-    testWidgets('upgrading remote/tavern user sees notice once, then lands home without installing', (tester) async {
+    testWidgets('upgrading remote user sees notice once, then lands home without installing', (tester) async {
       final rig = await pumpGate(
         tester,
         runtime: const LocalRuntimeState(loaded: true, status: missingStatus),
