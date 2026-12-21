@@ -1,5 +1,5 @@
 // Self-hosted zero-knowledge relay controls on the desktop Devices page
-// (docs/design/gateway-relay.md): status, toggle, URL validation and obscured token entry.
+// (docs/design/desktop.md): status, toggle, URL validation and obscured token entry.
 
 import 'dart:async';
 
