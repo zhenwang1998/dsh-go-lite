@@ -36,15 +36,16 @@ import zipfile
 
 import apk_delta
 from check_apk_jni import ApkJniError, check_apk_jni
+from check_native_alignment import AlignmentError, check_apk as check_apk_alignment
 from build_number import MAX_VERSION_CODE, decode
+from lite_release import PRODUCT_NAME, REPO
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FLAVORS = ("arm64", "x64")
 FLAVOR_ABI = {"arm64": "arm64-v8a", "x64": "x86_64"}
 CHANNEL_PACKAGES = {"release": "io.github.ccch1mneyyy.dsh_app", "run": "io.github.ccch1mneyyy.dsh_app.run"}
 CHANNEL_PREFIX = {"release": "dsh-go", "run": "dsh-run"}
-CHANNEL_TITLE = {"release": "DSH Go", "run": "DSH Run"}
-REPO = "ccch1mneyyy/dsh-go"
+CHANNEL_TITLE = {"release": PRODUCT_NAME, "run": "DSH Run"}
 VERSION_RE = re.compile(r"^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+(\d+))?$")
 BADGING_RE = re.compile(r"^package: .*?\bversionCode='(\d*)' versionName='([^']*)'", re.MULTILINE)
 PACKAGE_RE = re.compile(r"^package: .*?\bname='([^']*)'", re.MULTILINE)
@@ -284,7 +285,7 @@ def main() -> None:
         "--channel",
         choices=("release", "run"),
         default="release",
-        help="release (DSH Go, default) or run (standalone DSH Run preview track)",
+        help="release (DSH Go Lite, default) or run (standalone DSH Run preview track)",
     )
     parser.add_argument(
         "--version",
@@ -358,7 +359,10 @@ def main() -> None:
             with zipfile.ZipFile(path) as apk:
                 check_abis(flavor, apk.namelist())
             check_apk_jni(path)
-    except (ReleaseError, ApkJniError) as e:
+            issues = check_apk_alignment(path)
+            if issues:
+                raise ReleaseError("16 KB native alignment failed for " + str(path) + ":\n" + "\n".join(issues))
+    except (ReleaseError, ApkJniError, AlignmentError) as e:
         sys.exit(str(e))
 
     args.out.mkdir(parents=True, exist_ok=True)

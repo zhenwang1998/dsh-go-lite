@@ -1,7 +1,7 @@
 {
   "name": "dshgo-release",
   "private": true,
-  "description": "Publishes DSH Go Android releases to dl and GitHub.",
+  "description": "Publishes DSH Go Lite Android releases to GitHub (optional Lite download bucket).",
   "type": "module",
   "scripts": {
     "test": "vitest run"

@@ -77,7 +77,7 @@ python3 tooling/check_docs_hygiene.py
 node sdk/plugin-kit/scripts/sync-skill.mjs --check
 
 # Android 构建（需 Android SDK/NDK/Flutter）
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash tooling/build-apk.sh -f arm64
 ```
 
 **真机验证不可替代**：手机操控、PRoot/Direct/tawcroot、APK 自更新、后台保活、通知监听、屏幕投影、Root 门控、语音/通话等必须真机验收。

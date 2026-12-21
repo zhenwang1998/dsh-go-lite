@@ -97,7 +97,7 @@ grep -rnE "package:dsh_app/desktop|/desktop/" app/lib --include='*.dart'
 node --test runtime/tests/*.test.mjs
 python3 -I runtime/tests/test_patch_dsh.py
 python3 tooling/check_docs_hygiene.py
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash tooling/build-apk.sh -f arm64
 ```
 
 > 本机审计环境未安装 Flutter/Dart/Java/Android SDK，因此以上构建/测试未在本机执行；结果需在 CI 或开发机确认。

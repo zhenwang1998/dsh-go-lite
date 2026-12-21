@@ -1,6 +1,7 @@
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.Properties
+import org.gradle.api.GradleException
 
 plugins {
     id("com.android.application")
@@ -196,7 +197,7 @@ android {
     }
 
     signingConfigs {
-        if (!keyProps.isEmpty) {
+        if (hasWholeReleaseKey) {
             create("release") {
                 storeFile = keyProps.getProperty("storeFile")?.let { file(it) }
                 storePassword = keyProps.getProperty("storePassword")
@@ -218,12 +219,23 @@ android {
             if (hasWholeReleaseKey) signingConfig = signingConfigs.getByName("release")
         }
         release {
-            // Use the release key when configured; local builds without key.properties fall back to debug.
-            signingConfig = signingConfigs.getByName(if (keyProps.isEmpty) "debug" else "release")
+            // Never fall back to the debug key. A release task graph without a complete key
+            // fails before packaging in the task-graph guard below.
+            signingConfig = if (hasWholeReleaseKey) signingConfigs.getByName("release") else null
             // Ours on top of Flutter's: phone control's privileged process and
             // its TLS libraries are reached by class name (see the file).
             proguardFiles("proguard-rules.pro")
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    if (!hasWholeReleaseKey && allTasks.any { it.name.contains("Release") }) {
+        throw GradleException(
+            "Release signing is not configured. Create app/android/key.properties with " +
+                "storeFile, storePassword, keyAlias, and keyPassword (all required). " +
+                "Release builds never fall back to the debug signing key.",
+        )
     }
 }
 

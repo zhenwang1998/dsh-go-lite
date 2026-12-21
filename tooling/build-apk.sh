@@ -24,7 +24,7 @@
 #   --dry-run                        print what would run
 #
 # The version name comes from app/pubspec.yaml; its `+N` is only a placeholder.
-# Public release builds ask GitHub only; side/run builds use their own feed.
+# Public release builds use GitHub Releases; side/run builds use an explicit feed.
 # This script takes no machine locks; callers add their own.
 set -euo pipefail
 
@@ -32,7 +32,7 @@ ROOT=$(CDPATH= cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 APP="$ROOT/app"
 OUT="$APP/build/app/outputs/flutter-apk"
 
-usage() { sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,28p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 die() { echo "build-apk: $*" >&2; exit 1; }
 
 flavor=arm64 mode=release target='' code='' name='' dry=0 keep_daemon=0 side=0 run=0

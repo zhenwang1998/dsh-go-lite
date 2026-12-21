@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "flutter": "3.47.7",
+  "dart": "^3.13.4",
+  "jdk": "17",
+  "gradle": "9.3.1",
+  "androidGradlePlugin": "9.1.0",
+  "kotlin": "2.4.0",
+  "compileSdk": 36,
+  "buildTools": "36.0.0",
+  "ndk": "28.2.13676358",
+  "cmake": "3.22.1",
+  "minSdk": 26,
+  "targetSdk": 28,
+  "node": "24.22.3",
+  "applicationId": "io.github.ccch1mneyyy.dsh_app"
+}

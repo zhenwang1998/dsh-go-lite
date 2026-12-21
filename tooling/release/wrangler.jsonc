@@ -1,7 +1,8 @@
-// Release publishing configuration. The Cloudflare Worker that used to serve
-// sharing, market and Workshop routes has been removed; this file now only
-// names the public download bucket and the account placeholder read by the
-// publisher. Secrets never live here.
+// Release publishing configuration. The legacy dl.chimneys.ai feed is retired;
+// no default download origin is configured. A future verified Lite feed can be
+// supplied explicitly with DL_BASE_URL. The Cloudflare Worker that used to
+// serve sharing, market and Workshop routes has been removed. Secrets never
+// live here.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "dshgo-release",
@@ -10,7 +11,5 @@
   "r2_buckets": [
     { "binding": "DL", "bucket_name": "dshgo-dl" }
   ],
-  "vars": {
-    "DL_BASE_URL": "https://dl.chimneys.ai/"
-  }
+  "vars": {}
 }

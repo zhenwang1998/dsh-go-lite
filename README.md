@@ -8,7 +8,7 @@ DSH Go Lite is an Android-native AI Agent client built around DSH Engine. It bri
 
 The project follows **Android-first, Local-first, Core-first**. Android is the only supported client platform, core agent work should run locally whenever possible, and the DSH Engine, Bridge, and compatibility layer are the highest-priority protection area.
 
-> **Current repository state:** the default branch is `main`, at the latest reported commit `49599c69b`. The Batch 2 and Phase 3 cleanup branches are integrated into `main`. The project is **not release-ready**; see [Project status](#13-project-status).
+> **Current repository state:** the default branch is `main`, at the latest reported commit `32da2303d`. The Batch 2 and Phase 3 cleanup branches are integrated into `main`. The project is **not release-ready**; see [Project status](#13-project-status).
 
 ## 1. Overview
 
@@ -121,7 +121,7 @@ Architecture details and protection boundaries: [docs/architecture.md](docs/arch
 
 ### Requirements
 
-- A Linux x86_64 build host (recommended); JDK 17, Flutter `3.47.7`, Android SDK/NDK, and Node.js `24.22.3`.
+- A Linux x86_64 build host (recommended); JDK 17, Flutter `3.47.7`, Gradle `9.3.1`, Android SDK Platform 36 / Build-Tools `36.0.0`, NDK `28.2.13676358`, CMake `3.22.1`, and Node.js `24.22.3`.
 - Device: Android 8.0+; choose `arm64` for physical devices or `x64` for emulators.
 - Runtime dependencies are prepared by `tooling/setup-toolchain.sh` and `runtime/build-runtime.sh`; ordinary app development does not require maintainer signing keys or production credentials.
 
@@ -132,13 +132,14 @@ git clone https://github.com/zhenwang1998/dsh-go-lite.git
 cd dsh-go-lite
 bash tooling/setup-toolchain.sh && source tooling/env.sh
 bash runtime/build-runtime.sh arm64-v8a
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash tooling/build-apk.sh -f arm64
 ```
 
 - For emulators, replace `arm64-v8a`/`arm64` with `x86_64`/`x64`.
-- Artifact: `app/build/app/outputs/flutter-apk/app-arm64-release.apk` (uses the debug signing key when no signing configuration is present).
+- Artifact: `app/build/app/outputs/flutter-apk/app-arm64-release.apk` (release builds require the release signing configuration).
 - Install: `adb install -r app/build/app/outputs/flutter-apk/app-arm64-release.apk`.
-- `--no-companion` omits the old Live2D companion asset bundle; core agent features do not depend on that bundle.
+- Release builds require `app/android/key.properties` with a complete signing key; missing key material fails the build instead of using the debug key.
+- For local release signing, copy `app/android/key.properties.example` to `app/android/key.properties` and fill in the keystore path, passwords, and alias. Never commit the real file or secrets; debug builds still use the debug key and work without it.
 - Other build options: `bash tooling/build-apk.sh --help`.
 
 These are the documented build commands. An actual APK build has not yet been verified for the current main state; see [Not yet verified](#not-yet-verified).
@@ -254,7 +255,7 @@ The following items are **open**:
 - Complete an actual APK build.
 - Complete physical Android device regression.
 - Run Dart formatting and Go tests.
-- Complete the remaining legacy branding and deployment cleanup (upstream repository/domain references, app naming, and release migration).
+- Complete the remaining app-naming and historical-link cleanup (update/release paths now use the Lite repository; historical changelog links remain).
 - Prepare stable release readiness.
 
 Some cleanup items remain. Legacy branding/deployment work is outside the current completed scope.

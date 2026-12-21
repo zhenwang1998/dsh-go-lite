@@ -1,12 +1,16 @@
 /// Where in-app updates come from. Everything network-facing about updates is
 /// configured here; the conventions and trade-offs are in `docs/release.md`.
 ///
-/// Checks compare our own release feed and GitHub's manifest. The GitHub API
-/// backs up its manifest; public accelerators are a last resort.
+/// The stable channel is the Lite repository's GitHub Releases. The retired
+/// dl.chimneys.ai feed belonged to the old deployment and is not a default;
+/// a future Lite feed can be supplied explicitly with the build defines below.
+/// Checks compare the configured feed (if any) and GitHub's manifest. The
+/// GitHub API backs up its manifest; public accelerators are a last resort.
 ///
 /// Build-time overrides (no code change needed):
 /// - `--dart-define=DSH_UPDATE_CHANNEL=run` locks the build to the public
-///   preview track (`dl.chimneys.ai/run/update.json`, no GitHub or mirrors);
+///   preview track (requires an explicit `DSH_UPDATE_MIRROR`/`DSH_UPDATE_FEED`;
+///   with no feed configured the preview track has no update source);
 /// - `--dart-define=DSH_UPDATE_MIRROR=https://example.com` moves the copy of
 ///   the release files (empty string = none);
 /// - `--dart-define=DSH_UPDATE_FEED=https://example.com/dsh/update.json`
@@ -15,8 +19,10 @@
 ///   replaces the public GitHub accelerator list (empty string = none).
 library;
 
+import 'lite_release.g.dart';
+
 /// GitHub repository the releases live in.
-const updateRepo = 'ccch1mneyyy/dsh-go';
+const updateRepo = liteReleaseSlug;
 
 /// `releases/latest` of the REST API: tag, notes, assets with sizes and
 /// SHA-256 digests. Unauthenticated: 60 requests per hour per IP.
@@ -33,13 +39,14 @@ Uri githubLatestAsset(String name) => Uri.parse('https://github.com/$updateRepo/
 Uri githubReleaseAsset(String tag, String name) =>
     Uri.parse('https://github.com/$updateRepo/releases/download/$tag/$name');
 
-/// Our public copy of the release files (an R2 bucket): `/update.json`, the
-/// latest public manifest with absolute asset URLs, and
-/// `/download/<version>/<file>` for every file of every release.
-const updateDownloadOrigin = 'https://dl.chimneys.ai';
+/// Optional self-hosted release feed. Empty by default: the legacy
+/// dl.chimneys.ai deployment must not be used silently. A verified Lite feed
+/// can be supplied at build time with `DSH_UPDATE_MIRROR` or `DSH_UPDATE_FEED`.
+const updateDownloadOrigin = liteReleaseDownloadOrigin;
 
 /// Standalone preview track (`DSH Run`, package `...dsh_app.run`): serves its
-/// own manifest at `/run/update.json` and files under `/run/<version>/`.
+/// own manifest at `/run/update.json` and files under `/run/<version>/` when
+/// an explicit mirror or feed is configured.
 const runUpdateChannel = 'run';
 const runUpdateFeedPath = '/run/$updateManifestName';
 

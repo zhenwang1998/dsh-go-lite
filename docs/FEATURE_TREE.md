@@ -23,7 +23,7 @@
 | F006 | 通知、提醒与系统事件 | App 通知通道、通知动作、计时器/提醒、伙伴通知留意 | `app/lib/ui/notify/`、`app/lib/notify/`、`app/lib/state/notify_state.dart`、`app/android/.../notify/`、`.../companion/` | 平台通道 `dsh/notify`、通知权限、AlarmManager、`dsh/companion*` | 否 | 部分 | 部分 | 中：提醒/通知动作/后台提醒失效，相关系统权限引导失效 |
 | F007 | 性能、刷新率与后台保活 | 刷新率策略、前后台/常驻服务、本机引擎与远程后台保活 | `app/lib/performance/`、`app/lib/state/android_features.dart`、`app/android/.../performance/`、`.../runtime/DshService`、`.../remote/RemoteBackgroundService` | Android 前台服务、电池优化、刷新率、通知权限 | 否 | 是 | 部分 | 中至中高：本机引擎/远程会话在后台可能被系统回收；刷新率限制失效 |
 | F008 | 诊断、日志与安全模式 | 诊断采集/脱敏、导出、安全模式与救援启动、故障排查入口 | `app/lib/diagnostics/`、`app/lib/ui/safe_mode/`、`app/lib/state/safe_mode_state.dart`、`app/android/.../diagnostics/`、`runtime/boot/local-web.mjs` | 平台通道 `dsh/diagnostics`、引擎启动脚本、日志文件 | 部分（安全模式启动） | 部分 | 是 | 中：无法导出诊断/进入安全模式；引擎救援启动失效 |
-| F009 | Android 应用内更新 | APK 自更新、增量更新包、签名校验、更新渠道与匿名 GitHub Releases 更新 | `app/lib/update/`、`app/lib/ui/update/`、`app/lib/state/update_state.dart`、`app/android/.../update/`、`tooling/build-apk.sh`、`tooling/apk_delta.py` | 平台通道 `dsh/update`、GitHub Releases / `dl.chimneys.ai`、APK 签名 | 否 | 是 | 否 | 低：应用内更新/增量安装不可用；不影响现有版本运行 |
+| F009 | Android 应用内更新 | APK 自更新、增量更新包、签名校验、更新渠道与匿名 GitHub Releases 更新 | `app/lib/update/`、`app/lib/ui/update/`、`app/lib/state/update_state.dart`、`app/android/.../update/`、`tooling/build-apk.sh`、`tooling/apk_delta.py` | 平台通道 `dsh/update`、Lite GitHub Releases（旧 `dl.chimneys.ai` 默认源已退役）、APK 签名 | 否 | 是 | 否 | 低：应用内更新/增量安装不可用；不影响现有版本运行 |
 
 ## B. 对话、会话与 Harness 核心
 
