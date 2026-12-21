@@ -188,6 +188,34 @@ class PhoneA11yStatus {
   bool get ok => enabled && serviceConnected;
 }
 
+/// Android READ_CALENDAR state for the phone-control calendar_list tool.
+class CalendarPermissionStatus {
+  const CalendarPermissionStatus({
+    this.granted = false,
+    this.requested = false,
+    this.status = 'notRequested',
+    this.canRequest = false,
+    this.foregroundRequired = false,
+    this.permanentlyDenied = false,
+  });
+
+  factory CalendarPermissionStatus.fromMap(Map<Object?, Object?>? m) => CalendarPermissionStatus(
+    granted: _flag(m?['granted']),
+    requested: _flag(m?['requested']),
+    status: m?['status'] is String ? m!['status'] as String : 'notRequested',
+    canRequest: _flag(m?['canRequest']),
+    foregroundRequired: _flag(m?['foregroundRequired']),
+    permanentlyDenied: _flag(m?['permanentlyDenied']),
+  );
+
+  final bool granted;
+  final bool requested;
+  final String status;
+  final bool canRequest;
+  final bool foregroundRequired;
+  final bool permanentlyDenied;
+}
+
 class ShizukuStatus {
   const ShizukuStatus({
     this.installed = false,
@@ -1398,8 +1426,27 @@ class PhoneChannel {
 
   Future<bool> setEnabled(bool enabled) => _bool('setEnabled', {'enabled': enabled});
 
-  /// Her full-mode sessions on this phone's engine, replacing the last set.
-  /// Native lets exactly these operate the phone with the switch off.
+  Future<CalendarPermissionStatus> calendarPermissionStatus() async {
+    try {
+      final map = await _methods.invokeMapMethod<Object?, Object?>('calendarPermissionStatus');
+      return CalendarPermissionStatus.fromMap(map);
+    } on MissingPluginException {
+      return const CalendarPermissionStatus();
+    } on PlatformException {
+      return const CalendarPermissionStatus();
+    }
+  }
+
+  Future<CalendarPermissionStatus> requestCalendarPermission() async {
+    try {
+      final map = await _methods.invokeMapMethod<Object?, Object?>('requestCalendarPermission');
+      return CalendarPermissionStatus.fromMap(map);
+    } on MissingPluginException {
+      return const CalendarPermissionStatus(status: 'requestFailed');
+    } on PlatformException {
+      return const CalendarPermissionStatus(status: 'requestFailed');
+    }
+  }
 
   /// Explicit preference only; native snapshots it when a new background driver is created.
   Future<PhoneResult> setBackgroundViewport(PhoneBackgroundViewport preset) =>

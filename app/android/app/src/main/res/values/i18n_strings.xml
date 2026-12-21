@@ -187,6 +187,7 @@
     <string name="phone_running">DSH is controlling the phone</string>
     <string name="phone_a11y_connecting">Accessibility hasn’t connected. Wait a few seconds, or turn it off and on in Settings.</string>
     <string name="phone_a11y_off">Accessibility is off.</string>
+    <string name="phone_control_off">Phone control is off.</string>
     <string name="phone_a11y_unavailable">Accessibility is unavailable.</string>
     <string name="phone_busy">DSH is controlling the phone. Try again later.</string>
     <string name="phone_read_timeout">Reading the screen timed out.</string>

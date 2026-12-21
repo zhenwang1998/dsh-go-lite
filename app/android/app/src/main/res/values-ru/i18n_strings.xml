@@ -186,6 +186,7 @@
     <string name="phone_running">DSH управляет телефоном</string>
     <string name="phone_a11y_connecting">Спецвозможности ещё не подключились. Подождите пару секунд или переключите их в настройках.</string>
     <string name="phone_a11y_off">Спецвозможности выключены.</string>
+    <string name="phone_control_off">Управление телефоном выключено.</string>
     <string name="phone_a11y_unavailable">Спецвозможности недоступны.</string>
     <string name="phone_busy">DSH сейчас управляет телефоном. Попробуйте позже.</string>
     <string name="phone_read_timeout">Время чтения экрана истекло.</string>

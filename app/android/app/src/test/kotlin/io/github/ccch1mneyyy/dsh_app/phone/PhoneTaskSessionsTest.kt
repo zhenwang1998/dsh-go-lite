@@ -2546,4 +2546,22 @@ class PhoneTaskSessionsTest {
         end("A")
     }
 
+
+    @Test fun masterSwitchOffRefusesAnAlreadyAdmittedCallBeforeItRuns() {
+        assertFalse(invoke("A").isError)
+        val admitted = admit("A", "2")
+        enabled = false
+        assertTrue(sessions.run(admitted, PhoneToolCatalog.APPS, emptyMap()).isError)
+        assertTrue(invoke("A", "3").isError)
+    }
+
+    @Test fun staleAdmissionDoesNotSurviveMasterSwitchDisableAndReenable() {
+        val stale = admit("A", "2")
+        enabled = false
+        sessions.stopAll("master switch disabled")
+        enabled = true
+        legacy.clearStop()
+        assertTrue(sessions.run(stale, PhoneToolCatalog.APPS, emptyMap()).isError)
+        assertFalse(invoke("A", "3").isError)
+    }
 }

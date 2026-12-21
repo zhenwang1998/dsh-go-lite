@@ -49,6 +49,7 @@ class PhoneRuntimeCoreTest {
         val prompts = mutableListOf<ConfirmRequest>()
         var locked = false
         var enabled = true
+        var a11y = A11yState.CONNECTED
         var policies = PhonePolicies()
         var policyReadCountdown: Int? = null
         var policyReadDeniedPackages = listOf("sample.app")
@@ -426,14 +427,16 @@ class PhoneRuntimeCoreTest {
                 recordedRuns += result
                 recordPlan(owner, plan, result, traceStart, traceEnd)
             }
-            override fun driver(screen: PhoneScreen) = if (screen == PhoneScreen.MAIN) main else background
-            override fun driver(screen: PhoneScreen, owner: PhoneTasks.Owner) = ledger.bind(driver(screen), owner)
+            override fun driver(screen: PhoneScreen) = if (screen == PhoneScreen.MAIN) {
+                if (a11y == A11yState.DISABLED) null else main
+            } else background
+            override fun driver(screen: PhoneScreen, owner: PhoneTasks.Owner) = driver(screen)?.let { ledger.bind(it, owner) }
             override fun gate() = object : UserGate {
                 override fun confirm(request: ConfirmRequest): Decision { prompts += request; return answer(request) }
                 override fun handoff(reason: String, timeoutMs: Long) = HandoffResult.STOP
                 override fun status(text: String?) {}
             }
-            override fun a11yState() = A11yState.CONNECTED
+            override fun a11yState() = a11y
             override fun backgroundUnavailable() = "background unavailable"
             override fun notifyFix(kind: String) {}
             override fun zone() = ZoneId.of("UTC")
@@ -5938,6 +5941,16 @@ class PhoneRuntimeCoreTest {
             f.tasks.clearStop()
             f.tasks.begin()
             assertEquals(PhoneScreen.MAIN, f.core.lastObservedScreen())
+        }
+    }
+
+    @Test fun revokedAccessibilityPermissionBlocksScreenReadsAndActions() {
+        Fixture().use { f ->
+            assertFalse(f.core.call(PhoneToolCatalog.SCREEN, mapOf("image" to false)).isError)
+            f.a11y = A11yState.DISABLED
+            assertTrue(f.core.call(PhoneToolCatalog.SCREEN, mapOf("image" to false)).isError)
+            assertTrue(f.core.call(PhoneToolCatalog.TAP, mapOf("text" to "继续")).isError)
+            assertTrue(f.actions.isEmpty())
         }
     }
 }

@@ -565,3 +565,19 @@ Phase 4B work is on `fix/phase4b-release-integrity`, stacked on this audit repor
 | V-02 — bridge PDF dependency | **Unresolved** | Remains part of F060 packaging; separate dependency review required. |
 
 No application permission, protected feature code, F060 patch content/order/pin, F062 legal notice, or F053 day-state behavior was modified by Phase 4B. No physical-device verification was possible.
+
+## 16. Phase 4C resolution status
+
+Phase 4C work is on `fix/phase4c-android-core-integrity` (PR #5), based on `main` @ `50913b613`.
+
+| Audit finding | Status after Phase 4C | Evidence / remaining limit |
+|---|---|---|
+| P-01 — `calendar_list` permission dead end | **Resolved in source; device unverified** | `CalendarPermission` + foreground `PhonePlugin` request flow; `CalendarRead` returns explicit permission/provider errors and checks revocation. Tests cover granted, not-requested, denied, permanent denial, revocation, provider unavailable, and background/request-failure paths. No device permission-dialog test. |
+| P-02 — residual companion-session bypass | **Resolved in source** | `CompanionEngineSessions`, `setCompanionSessions`, companion admission/call/cleanup methods, and `CompanionDomain` removed. `PhoneControl.createSessionCore` now authorizes only through the normal master switch; JVM tests cover already-admitted/stale sessions and revoked accessibility. |
+| P-03 — companion sampler | **Unresolved** | Confirmed dead; retained because removal touches shared `ScreenShooter`/OCR and needs F038 regression. |
+| U-01 — dead F044 companion branches | **Unresolved** | Retained for focused F044 cleanup; no phone-control authorization depends on them. |
+| V-01 — companion F060 patches | **Retained; live F038 dependency** | 20 companion patches, series, pins, target sets, and locks unchanged; F038 phone-skill drafting still requires the companion LLM API. |
+| T-01/U-03 and other l10n/comment residue | **Unresolved** | Not bulk-deleted; active/historical keys retained. |
+| B-05 app label and release gates | **Unresolved** | App label remains `DSH Go`; production signing, APK build, and 16 KB verification remain separate release blockers. |
+
+No application permission, application ID, release identity, runtime patch/pin/lock, F062 legal notice, or F053 behavior was changed by Phase 4C. No physical-device validation was performed.

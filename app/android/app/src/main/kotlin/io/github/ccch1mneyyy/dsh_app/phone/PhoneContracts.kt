@@ -493,6 +493,9 @@ object PhoneRegistry {
     /** Process-wide arbiter for native and engine questions; presenters do not call one another. */
     @Volatile var promptGate: UserGate? = null
 
+    /** PhonePlugin's foreground requester for READ_CALENDAR; null without an attached Activity. */
+    @Volatile var calendarPermissionRequest: (() -> Boolean)? = null
+
     /** Set by the core; see [ControlListener]. */
     @Volatile var controlListener: ControlListener? = null
 

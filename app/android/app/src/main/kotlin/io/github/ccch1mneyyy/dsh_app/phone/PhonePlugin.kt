@@ -36,7 +36,7 @@ import java.util.concurrent.Executors
  * Flutter bridge for phone control: MethodChannel `dsh/phone`, EventChannel `dsh/phone/events`.
  * Anything that may block runs off the main thread.
  */
-class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler, EventChannel.StreamHandler, PluginRegistry.NewIntentListener {
+class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler, EventChannel.StreamHandler, PluginRegistry.NewIntentListener, PluginRegistry.RequestPermissionsResultListener {
     private lateinit var methods: MethodChannel
     private lateinit var settingsObservingChannel: MethodChannel
     private lateinit var operatorChannel: MethodChannel
@@ -67,7 +67,10 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     private lateinit var appContext: Context
     private var boundControl: PhoneControl? = null
     private var traceChannel: PhoneTraceChannel? = null
-    private var activity: ActivityPluginBinding? = null
+    @Volatile private var activity: ActivityPluginBinding? = null
+    private val calendarPermissionLock = Any()
+    private var calendarPermissionResult: MethodChannel.Result? = null
+    @Volatile private var calendarPermissionInFlight = false
     private var sink: ((Map<String, Any?>) -> Unit)? = null
     private var sinkGen = 0L
     private val main = Handler(Looper.getMainLooper())
@@ -244,6 +247,15 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         previewSink = null
         previewEvents.setStreamHandler(null)
         activity?.removeOnNewIntentListener(this)
+        activity?.removeRequestPermissionsResultListener(this)
+        PhoneRegistry.calendarPermissionRequest = null
+        val pending = synchronized(calendarPermissionLock) {
+            calendarPermissionInFlight = false
+            val value = calendarPermissionResult
+            calendarPermissionResult = null
+            value
+        }
+        pending?.success(CalendarPermission.status(appContext, null))
         activity = null
         methods.setMethodCallHandler(null)
         events.setStreamHandler(null)
@@ -253,6 +265,8 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         activity = binding
         binding.addOnNewIntentListener(this)
+        binding.addRequestPermissionsResultListener(this)
+        PhoneRegistry.calendarPermissionRequest = { requestCalendarPermissionFromTool() }
         val intent = binding.activity.intent
         val existing = boundControl ?: PhoneControl.peek()
             ?: if (intent?.action == PHONE_PROMPT_ACTION) PhoneControl.get(appContext) else null
@@ -273,6 +287,15 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         ctrl?.stopTraceSelfCheckIfInitialized(promptOwner)
         ctrl?.removePreviewConsumerIfInitialized(previewOwner)
         activity?.removeOnNewIntentListener(this)
+        activity?.removeRequestPermissionsResultListener(this)
+        PhoneRegistry.calendarPermissionRequest = null
+        val pending = synchronized(calendarPermissionLock) {
+            calendarPermissionInFlight = false
+            val value = calendarPermissionResult
+            calendarPermissionResult = null
+            value
+        }
+        pending?.success(CalendarPermission.status(appContext, null))
         ctrl?.prompts?.attachActivity(promptOwner, null)
         activity = null
     }
@@ -284,6 +307,79 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         if (attached && AppVisibility.isResumed(host)) {
             control.preview.addConsumer(previewOwner, taskId, BackgroundPreview.ConsumerKind.APP_DIALOG) { events.success(it) }
         }
+    }
+
+    /** Foreground-only auto request for a calendar_list tool call; false means the UI should guide the user. */
+    private fun requestCalendarPermissionFromTool(): Boolean {
+        val host = activity?.activity ?: return false
+        if (!AppVisibility.isResumed(host)) return false
+        synchronized(calendarPermissionLock) {
+            if (CalendarPermission.granted(appContext) || calendarPermissionInFlight) return false
+            if (CalendarPermission.requested(appContext) && !host.shouldShowRequestPermissionRationale(CalendarPermission.READ)) {
+                return false
+            }
+            CalendarPermission.markRequested(appContext)
+            calendarPermissionInFlight = true
+        }
+        main.post {
+            if (activity?.activity !== host) {
+                synchronized(calendarPermissionLock) { calendarPermissionInFlight = false }
+                return@post
+            }
+            try {
+                host.requestPermissions(arrayOf(CalendarPermission.READ), CALENDAR_PERMISSION_REQUEST)
+            } catch (_: Exception) {
+                synchronized(calendarPermissionLock) { calendarPermissionInFlight = false }
+            }
+        }
+        return true
+    }
+
+    private fun requestCalendarPermission(result: MethodChannel.Result) {
+        val host = activity?.activity
+        val status = CalendarPermission.status(appContext, host)
+        if (status["granted"] == true || status["permanentlyDenied"] == true) {
+            result.success(status)
+            return
+        }
+        if (host == null || !AppVisibility.isResumed(host)) {
+            result.success(CalendarPermission.status(appContext, null) + mapOf(
+                "status" to "foregroundRequired",
+                "foregroundRequired" to true,
+                "canRequest" to false,
+            ))
+            return
+        }
+        synchronized(calendarPermissionLock) {
+            if (calendarPermissionResult != null || calendarPermissionInFlight) {
+                result.success(mapOf("status" to "requesting", "granted" to false, "canRequest" to false))
+                return
+            }
+            CalendarPermission.markRequested(appContext)
+            calendarPermissionResult = result
+            calendarPermissionInFlight = true
+        }
+        try {
+            host.requestPermissions(arrayOf(CalendarPermission.READ), CALENDAR_PERMISSION_REQUEST)
+        } catch (_: Exception) {
+            synchronized(calendarPermissionLock) {
+                calendarPermissionResult = null
+                calendarPermissionInFlight = false
+            }
+            result.success(mapOf("status" to "requestFailed", "granted" to false, "canRequest" to true))
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray): Boolean {
+        if (requestCode != CALENDAR_PERMISSION_REQUEST) return false
+        val result = synchronized(calendarPermissionLock) {
+            calendarPermissionInFlight = false
+            val pending = calendarPermissionResult ?: return true
+            calendarPermissionResult = null
+            pending
+        }
+        main.post { result.success(CalendarPermission.status(appContext, activity?.activity)) }
+        return true
     }
 
     override fun onNewIntent(intent: Intent): Boolean {
@@ -388,6 +484,8 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
+            "calendarPermissionStatus" -> result.success(CalendarPermission.status(appContext, activity?.activity))
+            "requestCalendarPermission" -> requestCalendarPermission(result)
             "status" -> {
                 val existing = boundControl ?: PhoneControl.peek()
                 if (existing != null) {
@@ -400,7 +498,6 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
                     }
                 }
             }
-            "setCompanionSessions" -> result.success(control.setCompanionSessions((call.arguments as? Map<*, *>)?.get("ids")))
             "androidShellStatus" -> async(result, shortControl = true) { control.shell.status() }
             "configureAndroidShell" -> {
                 val args = call.arguments as? Map<*, *>
@@ -826,6 +923,7 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
 
     companion object {
         private const val PHONE_PROMPT_ACTION = "io.github.ccch1mneyyy.dsh_app.phone.OPEN_PROMPT"
+        private const val CALENDAR_PERMISSION_REQUEST = 0x0CA1
         private const val SETTINGS_OBSERVING_CHANNEL = "dsh/phone/settings_observing"
         private const val TRACE_CHANNEL = "dsh/phone/trace"
         private val TRACE_SUMMARY = setOf("trace_id", "task_id", "start_ms", "end_ms", "completed", "call_count",

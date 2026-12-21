@@ -226,6 +226,10 @@ class PhoneController extends Notifier<PhoneState> {
 
   Future<bool> openAccessibilitySettings() => _channel.openAccessibilitySettings();
 
+  Future<CalendarPermissionStatus> calendarPermissionStatus() => _channel.calendarPermissionStatus();
+
+  Future<CalendarPermissionStatus> requestCalendarPermission() => _channel.requestCalendarPermission();
+
   Future<PhoneResult> grantSecureSettings() => _thenRefresh(_channel.grantSecureSettings());
 
   Future<bool> openAppDetails() => _channel.openAppDetails();
