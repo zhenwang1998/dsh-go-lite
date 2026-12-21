@@ -46,7 +46,7 @@ enum SpotCondition {
   animationsOn,
 
   /// Only while 精简模式 hasn't put the pet away.
-  petsShown,
+  petsShown;
 
   String label(L10n l10n) => switch (this) {
     localHost => l10n.searchNeedsLocal,
