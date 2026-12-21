@@ -98,10 +98,10 @@ No APK/Gradle/Flutter command was available to run.
 | F060 patch integrity | PASSED | `40 passed, 1 skipped` |
 | Bridge package | PASSED | `1 passed` |
 | Documentation hygiene | PASSED | `check_docs_hygiene: OK` |
-| Android JVM | CI result pending in this draft | PR #6 CI |
-| Flutter analyze / Flutter shards | CI result pending in this draft | PR #6 CI |
-| Android startup policy | CI result pending in this draft | PR #6 CI |
-| Generated files/tooling | CI result pending in this draft | PR #6 CI |
+| Android JVM | PASSED | PR #6 CI run `50912958808` |
+| Flutter analyze / Flutter shards | PASSED | PR #6 CI run `50912958808` |
+| Android startup policy | PASSED | PR #6 CI run `50912958808` |
+| Generated files/tooling | PASSED | PR #6 CI run `50912958808` |
 | APK build | BLOCKED | Flutter/Android/Java/Gradle toolchain missing |
 | APK 16 KB alignment / signing | BLOCKED | No APK and no signing secrets |
 | Physical-device F038/F040/F044/calendar tests | NOT RUN | No installable Phase 4D build; phone control off |
@@ -214,7 +214,13 @@ Static inspection only; no new permission was introduced.
 
 ## 12. CI results
 
-Final CI for the Phase 4D PR head is reported in the final response and in PR #6 checks. Path-filtered skipped jobs are not counted as passed. At the time this document was first written, the CI run for head `600b9dda554778a2bc815a74d736063f948c3349` was in progress; the final result is recorded in the PR checks and final report.
+Final code CI for head `600b9dda554778a2bc815a74d736063f948c3349` was run **50912958808** and completed **successfully**:
+
+- **PASSED:** Android JVM; Flutter analyze; Flutter shards 0–9; Android startup policy; generated files/tooling/SDK/web; `CI OK`.
+- **SKIPPED by path filter, not passed:** `Runtime and bridge`; `Dart packages`.
+- **FAILED:** none.
+
+A documentation-only commit records these results after the code CI run. Its CI run is tracked in PR #6 and the final response; it changes no production code.
 
 ## 13. Remaining risks and release blockers
 
@@ -227,4 +233,4 @@ Final CI for the Phase 4D PR head is reported in the final response and in PR #6
 
 ## 14. Final recommendation
 
-**READY TO MERGE** for the code-level Phase 4D cleanup, subject to the final PR CI result recorded in the final response. Physical-device validation remains outstanding and release readiness is not claimed. PR #6 is not merged by this review.
+**READY TO MERGE** for the code-level Phase 4D cleanup, based on successful CI run `50912958808`. Physical-device validation remains outstanding and release readiness is not claimed. PR #6 is not merged by this review.
