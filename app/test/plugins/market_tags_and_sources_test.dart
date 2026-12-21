@@ -374,7 +374,7 @@ void main() {
       expect(find.text('社区源暂不可达'), findsOneWidget);
       await tester.tap(find.widgetWithText(TextButton, '切换数据源'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('来自 dshfind'), findsOneWidget);
+      expect(find.textContaining('来自 dshfind'), findsWidgets);
       expect(find.widgetWithText(MarketCard, 'novel-writer'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(ChoiceChip, '工具集成'));

@@ -59,6 +59,10 @@ class AboutPage extends ConsumerWidget {
         SettingsSection(
           title: l10n.hubAboutAuthor,
           children: [
+            const SettingsTile(
+              key: ValueKey('about-author-name'),
+              title: AppInfo.author,
+            ),
             _authorLink(
               context,
               ref,
