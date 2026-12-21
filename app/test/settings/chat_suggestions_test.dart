@@ -72,7 +72,9 @@ Future<void> _openSettings(WidgetTester tester) async {
     matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down),
   );
   await tester.scrollUntilVisible(_switch(), 200, scrollable: page.first);
+  await pumpFrames(tester);
   await tester.ensureVisible(_switch());
+  await pumpFrames(tester);
 }
 
 void main() {
