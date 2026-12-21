@@ -195,6 +195,13 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (!_fits) ...[
+          Text(
+            l10n.pluginsTooLargeShareFile,
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 12),
+        ],
         ShareActionRow(
           actions: [
             ShareAction(
