@@ -3,7 +3,6 @@
 // yet, and flashes its background twice; the row keeps its size the whole
 // time. With animations off the highlight holds still for a second.
 
-import 'package:dsh_app/ui/settings/index/settings_pages.dart';
 import 'package:dsh_app/ui/settings/index/spot_anchor.dart';
 import 'package:dsh_app/ui/settings/settings_widgets.dart';
 import 'package:dsh_app/ui/shell/page_frame.dart';

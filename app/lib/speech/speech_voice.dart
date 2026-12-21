@@ -8,7 +8,6 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +19,6 @@ import 'package:path_provider/path_provider.dart';
 import '../speech/deepseek_speech.dart';
 import '../speech/speech_audio.dart';
 import '../speech/speech_out.dart';
-import '../state/android_features.dart';
 import 'speech_voice_source.dart';
 
 enum SpeechVoiceEventType {

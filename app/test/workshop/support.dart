@@ -63,6 +63,12 @@ Map<String, Object?> workshopPet({String id = 'cat'}) => {
   'states': {'idle': ['idle']},
 };
 
+File workshopZip(Directory directory, Map<String, List<int>> files) {
+  final archive = Archive();
+  files.forEach((name, bytes) => archive.add(ArchiveFile.bytes(name, bytes)));
+  return File('${directory.path}/input-${DateTime.now().microsecondsSinceEpoch}.zip')..writeAsBytesSync(ZipEncoder().encode(archive));
+}
+
 Map<String, Uint8List> workshopUnzip(File file) {
   final archive = ZipDecoder().decodeBytes(file.readAsBytesSync());
   return {for (final member in archive.files) if (member.isFile) member.name: (() {
