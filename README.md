@@ -229,6 +229,7 @@ Main entry points: `app/lib/main.dart`, `app/lib/app.dart`, `app/android/`, `run
 2. **Cloud infrastructure and peripheral ecosystem cleanup**: removed `services/gateway-relay/` and `services/share-worker/`, plus hosted sharing, anonymous statistics, old online content/social/brand extras, and their clients. The F025 interaction-statistics/like client was also removed. Local share codes, replay, local packs, anonymous GitHub Releases updates, and the optional public plugin index were retained.
 3. **GitHub authentication removal**: removed GitHub OAuth Device Flow, account state and token caches, the sign-in page, PR private-repository login, and Gist token upload. The PR panel now uses anonymous public access.
 4. **README and project documentation updates**: project documentation, guides, cleanup baseline, feature decisions, and this English-first bilingual README were updated. The protected items F060, F038, F044, and F062 were retained; root `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `ASSETS.md` were not deleted or altered.
+5. **Brand and peripheral ecosystem cleanup (Batch 3)**: removed the original website, market and forum deployments, legacy forum/community modules, Tavern engine and UI, Live2D companion and assets, old brand promotion images, and the retired Worker/KV release helper. Android pet, phone control, voice/TTS, local packs, local sharing, anonymous GitHub Releases updates, and the F060 engine patch chain were preserved.
 
 ### Preserved capabilities
 
@@ -253,10 +254,10 @@ The following items are **open**:
 - Complete an actual APK build.
 - Complete physical Android device regression.
 - Run Dart formatting and Go tests.
-- Complete the remaining Live2D, companion, Tavern, online content platform, legacy branding, and deployment cleanup.
+- Complete the remaining legacy branding and deployment cleanup (upstream repository/domain references, app naming, and release migration).
 - Prepare stable release readiness.
 
-The cleanup items above are not complete. Live2D, companion, Tavern, online content platform, legacy branding, and deployment work remain outside the current completed scope.
+Some cleanup items remain. Legacy branding/deployment work is outside the current completed scope.
 
 ### CI and testing status
 
