@@ -427,8 +427,10 @@ class PhoneRuntimeCoreTest {
                 recordedRuns += result
                 recordPlan(owner, plan, result, traceStart, traceEnd)
             }
-            override fun driver(screen: PhoneScreen) = if (screen == PhoneScreen.MAIN) main else background
-            override fun driver(screen: PhoneScreen, owner: PhoneTasks.Owner) = ledger.bind(driver(screen), owner)
+            override fun driver(screen: PhoneScreen) = if (screen == PhoneScreen.MAIN) {
+                if (a11y == A11yState.DISABLED) null else main
+            } else background
+            override fun driver(screen: PhoneScreen, owner: PhoneTasks.Owner) = driver(screen)?.let { ledger.bind(it, owner) }
             override fun gate() = object : UserGate {
                 override fun confirm(request: ConfirmRequest): Decision { prompts += request; return answer(request) }
                 override fun handoff(reason: String, timeoutMs: Long) = HandoffResult.STOP
