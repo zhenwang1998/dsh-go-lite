@@ -104,7 +104,7 @@ internal class ScreenShooter(private val service: AccessibilityService, private 
         try {
             // l10n:keep agent screenshot result
             if (looksBlack(bitmap)) return Shot(null, null, null, false, "截图全黑，无法判断原因；可继续使用文字")
-            val grid = frameWanted?.let { CompanionScreenChange.grid(bitmap) }
+            val grid = frameWanted?.let { ScreenGrid.grid(bitmap) }
             if (grid != null && !frameWanted!!(grid)) return Shot(null, null, null, false, null,
                 raw.takenAtMillis, rawWidth = bitmap.width, rawHeight = bitmap.height,
                 capturedWindowId = if (useWindow) window.id else null,

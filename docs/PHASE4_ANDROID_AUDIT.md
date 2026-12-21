@@ -581,3 +581,18 @@ Phase 4C work is on `fix/phase4c-android-core-integrity` (PR #5), based on `main
 | B-05 app label and release gates | **Unresolved** | App label remains `DSH Go`; production signing, APK build, and 16 KB verification remain separate release blockers. |
 
 No application permission, application ID, release identity, runtime patch/pin/lock, F062 legal notice, or F053 behavior was changed by Phase 4C. No physical-device validation was performed.
+
+## 17. Phase 4D resolution status
+
+Phase 4D work is on `audit/phase4d-device-validation` (PR #6), based on the Phase 4C merge commit `2f66e2ad7`.
+
+| Audit finding | Status after Phase 4D | Evidence / remaining limit |
+|---|---|---|
+| P-03 — companion sampler | **Resolved in source** | `CompanionScreenSampler`, `CompanionScreenChange`, the accessibility-service sampler wiring, and the sampler-only image-export helper were removed. The shared capture grid moved to neutral `ScreenGrid` and remains used by `ScreenShooter`. |
+| U-01 — dead F044 companion branches | **Resolved in source for AskBar/OverlayViews branches** | Removed the `AskBarView` companion flag/branches and the `OverlayViews` companion bubble branch. Normal F044 code remains. Device layout validation is outstanding. |
+| AskBar conversation/log pane | **Retained** | No production producer was found, but it is part of the shared AskBar layout and keyboard-height path; removal needs F044 layout/device regression. |
+| `ScreenFormat.formatCompanion` / `companionElementTexts` | **Retained** | No production sampler caller remains; retained to avoid broadening into shared formatter/test cleanup. |
+| F060 companion patches | **Protected and unchanged** | `git diff 2f66e2ad7..HEAD -- runtime/` is empty; local patch tests passed. |
+| Physical-device validation | **Not run / blocked** | No Flutter/Android/Java/Gradle/ADB toolchain and no Phase 4D APK; installed app snapshot is not a Phase 4D build. |
+
+No F038 authorization, F040 speech, F044 active overlay, F060 runtime patch, or F062 legal notice was intentionally changed by Phase 4D. Release signing, APK build, and 16 KB device verification remain separate blockers.
