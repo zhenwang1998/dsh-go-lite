@@ -1,6 +1,6 @@
 # 完整功能树
 
-> 审计基线：上游 `ccch1mneyyy/dsh-Go` `main` @ `9e3c1e2`。所有功能默认 **PENDING**，不预设取舍。
+> 审计基线：上游 `ccch1mneyyy/dsh-Go` `main` @ `9e3c1e2`。最终功能决策已记录在 [FEATURE_DECISIONS.md](FEATURE_DECISIONS.md)：F038 手机操控、F044 桌宠为 `KEEP`，其余功能按 `KEEP` / `SIMPLIFY` / `REMOVE` 执行；当前尚未删除或修改业务代码。
 > 路径均相对于仓库根目录。功能按产品能力分类，不按目录结构分类；源码路径只列代表性入口，完整调用链见 [DEPENDENCY_MAP.md](DEPENDENCY_MAP.md)。
 
 ## 字段说明

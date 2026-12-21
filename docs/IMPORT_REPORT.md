@@ -108,7 +108,7 @@ docs/README.md                   审计文档索引
 docs/IMPORT_REPORT.md            本文件
 docs/PROJECT_TREE.md             项目目录树
 docs/FEATURE_TREE.md             完整功能树与源码映射
-docs/FEATURE_DECISIONS.md        功能决策表（F001–F062，全部 PENDING）
+docs/FEATURE_DECISIONS.md        功能决策表（F001–F062，最终决策已记录）
 docs/DEPENDENCY_MAP.md           模块依赖图（Mermaid）
 docs/ANDROID_NATIVE.md           Android 原生功能清单
 docs/IOS_REMOVAL_CANDIDATES.md   iOS / 其它非 Android 平台删除候选
@@ -130,7 +130,7 @@ docs/DSH_CORE_PROTECTION.md      DSH 核心保护清单
 
 - 独立 GitHub fork 仓库已创建：`zhenwang1998/dsh-go-lite`（fork 自 `ccch1mneyyy/dsh-Go`），完整保留 `main` 历史、52 个标签与 2,781 个分支。
 - 无真实密钥泄露；许可证与版权声明完整保留。
-- 功能范围尚未决定：[FEATURE_DECISIONS.md](FEATURE_DECISIONS.md) 中 F001–F062 全部为 `PENDING`。
+- 功能决策已记录：[FEATURE_DECISIONS.md](FEATURE_DECISIONS.md) 中 F001–F062 最终决策为 `KEEP` 29 项、`SIMPLIFY` 11 项、`REMOVE` 22 项、`DEFER` 0 项；F038 手机操控、F044 桌宠为 `KEEP`。
 - 品牌清理尚未执行：[BRAND_CLEANUP.md](BRAND_CLEANUP.md) 中 B001–B029 均为 `PENDING` 或 `INVESTIGATE`。
 - DSH 核心保护清单见 [DSH_CORE_PROTECTION.md](DSH_CORE_PROTECTION.md)。
-- 本阶段到此暂停，等待项目所有者逐项决定保留、删除、简化、重做或暂缓哪些功能。
+- 本阶段到此暂停；下一步按最终功能决策分批实施删除/简化，并在具备 Flutter/Android 工具链的环境验证。当前尚未删除或修改业务代码。

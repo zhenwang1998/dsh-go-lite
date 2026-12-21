@@ -1,6 +1,7 @@
 # Android 原生功能清单
 
 > 审计基线：`app/android/`、`runtime/` 与 `app/lib/` 的平台通道。Android 是 DSH Go Lite 的目标平台；以下清单用于判断保留、简化或删除 Android 原生模块。
+> 最终功能决策：F038 手机操控、F044 桌宠为 `KEEP`；其余 Android 原生模块按 [FEATURE_DECISIONS.md](FEATURE_DECISIONS.md) 的 `REMOVE` / `SIMPLIFY` 执行，当前尚未修改代码。
 
 ## 1. 构建与身份
 

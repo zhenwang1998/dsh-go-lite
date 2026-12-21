@@ -1,6 +1,6 @@
 # iOS 删除候选清单（以及其它非 Android 平台）
 
-> 项目原则：**只支持 Android，不开发 iOS**。但本阶段不删除任何代码；先识别 iOS 模块及其与 Android 的共享关系，确认不影响 Android 核心后再由项目所有者决定删除。
+> 项目原则：**只支持 Android，不开发 iOS**。最终功能决策已记录：F056（iOS）、F057（HarmonyOS）、F058（Windows/Linux 桌面）均为 `REMOVE`；但本阶段尚未删除任何代码，实施前仍需按本文核对共享引用并验证 Android 构建。
 >
 > 结论先行：iOS 原生代码（`app/ios/`、`tooling/ios/`、`runtime/ios/`、iOS 工作流）边界清晰；主要风险在**共享 Dart 代码里的 iOS 条件分支、通道声明、文档/技能和全套跨端测试**，不能整目录删除后直接构建 Android。
 

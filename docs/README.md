@@ -1,7 +1,7 @@
 # DSH Go Lite 审计文档索引
 
-> 当前阶段：**源码导入完成，功能范围待项目所有者逐项决定**。
-> 本阶段只新增审计文档，没有删除或修改任何业务代码、依赖、构建配置或品牌素材。
+> 当前阶段：**功能决策已记录，尚未执行业务代码删除/简化**。
+> 本轮只更新审计与决策文档，没有删除或修改任何业务代码、依赖、构建配置或品牌素材。
 
 ## 文档列表
 
@@ -10,7 +10,7 @@
 | [IMPORT_REPORT.md](IMPORT_REPORT.md) | 仓库创建、源码导入、Git 历史、许可证与敏感信息扫描结果 |
 | [PROJECT_TREE.md](PROJECT_TREE.md) | 项目目录结构与关键入口 |
 | [FEATURE_TREE.md](FEATURE_TREE.md) | 完整功能树、功能与源码映射、删除影响 |
-| [FEATURE_DECISIONS.md](FEATURE_DECISIONS.md) | 功能决策表（全部默认 PENDING） |
+| [FEATURE_DECISIONS.md](FEATURE_DECISIONS.md) | 功能决策表（F001–F062 最终决策已填写） |
 | [DEPENDENCY_MAP.md](DEPENDENCY_MAP.md) | Flutter / Android / DSH Engine / Bridge / 业务模块依赖图 |
 | [ANDROID_NATIVE.md](ANDROID_NATIVE.md) | Android Kotlin 原生模块、平台通道、Manifest 与权限清单 |
 | [IOS_REMOVAL_CANDIDATES.md](IOS_REMOVAL_CANDIDATES.md) | iOS 删除候选，以及其他非 Android 平台候选 |
@@ -21,8 +21,9 @@
 
 - 功能编号为 `F001`–`F062`，品牌项目编号为 `B001`–`B029`。
 - 决策类型：`KEEP`（保留）、`REMOVE`（删除）、`SIMPLIFY`（简化）、`REBUILD`（重做）、`DEFER`（暂缓）、`INVESTIGATE`（进一步调查）。
-- 可以在 `FEATURE_DECISIONS.md` 中把某一行的 `我的决定` 从 `PENDING` 改为上述值，或直接回复「F010 KEEP」这类指令。
-- 在收到明确决定并完成复核前，不删除业务代码、不批量移除依赖、不修改 `pubspec.yaml`、不改 DSH Engine / Bridge / DshClient 协议。
+- 2026-12-21 已记录最终功能决策：`KEEP` 29 项、`SIMPLIFY` 11 项、`REMOVE` 22 项、`DEFER` 0 项、`PENDING` 0 项；其中 F038 手机操控与 F044 桌宠为 `KEEP`。
+- 品牌项目仍未最终决定，`BRAND_CLEANUP.md` 中 B001–B029 继续为 `PENDING` 或 `INVESTIGATE`。
+- 开始删除/简化前，先按功能决策做依赖核查与分批实施；不得删除许可证、版权、第三方声明和上游署名，也不得破坏 DSH Engine / Bridge / DshClient 协议。
 
 ## 来源与许可
 
