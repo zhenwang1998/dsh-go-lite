@@ -116,11 +116,11 @@
 | `Android JVM` | success | Gradle Android 单元测试通过 |
 | `Android startup policy` | success | |
 | `Dart packages` | success | |
-| `Flutter` 分片 | 多数 success；`Flutter 9` failure；`Flutter 5`/`Flutter 7` 记录时仍在运行 | 需在 run 结束后核对失败用例 |
-| `Runtime, bridge and memory replay` | failure | fork 上失败；同 SHA 上游 main CI（run `50740522953`）为 success，需查日志区分环境差异/测试失败 |
+| `Flutter` 分片 | 除 `Flutter 9` 外均 success | `Flutter 9` 为 `app/test/remote/gateway_p2p_test.dart` 的 relay→p2p handover 用例失败 |
+| `Runtime, bridge and memory replay` | failure | `Unit tests` 4 个失败：SDK install pnpm/npm、公共 registry 下载镜像回退（2 个）、Direct 原生 PTY argv/cwd；`Replay fifteen fixtures` 的 execution/acceptance 为 FAIL（离线 15 例 PASS，但保留 1 个 BLOCKED_SCOPE 的 unresolved requirement） |
 | `iOS runtime regression` | skipped | fork 上跳过 |
 
-结论：**Android JVM、Flutter analyze、生成的 checks 与 Dart packages 基线通过**；完整 CI 在 fork 上并非全绿，`Runtime` 与 `Flutter 9` 失败需要单独定位。不能把这两个失败直接当成代码回归，也不能在未定位前宣称全量 CI 绿。后续每批应至少保证 Android JVM、Flutter analyze、Dart packages 与相关 Flutter 定向测试通过，并记录与基线的差异。
+结论：**Android JVM、Flutter analyze、生成的 checks 与 Dart packages 基线通过**；完整 CI 在 fork 上并非全绿。已定位的基线失败为 `Runtime` 的 4 个单测/replay 失败和 `Flutter 9` 的 1 个 gateway P2P 用例失败；同 SHA 上游 main CI 为 success。后续每批验证需逐项对比这些基线失败，不能把新增失败混入基线，也不能在未定位差异前宣称全量 CI 绿。
 
 ## 6. 第一批与第二批的验证清单
 
