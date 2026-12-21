@@ -97,7 +97,7 @@ Map<String, Object? Function(http.Request)> _openRoutes({Object? pulls}) => {
 void main() {
   test('an open PR with its checks, review and merge state', () async {
     final seen = <http.Request>[];
-    final pulls = GitHubPulls(_github(_openRoutes(), seen: seen), token: 'gho_secret');
+    final pulls = GitHubPulls(_github(_openRoutes(), seen: seen));
     final pull = (await pulls.find(_git))!;
     expect(pull.number, 12);
     expect(pull.state, PullState.open);
@@ -123,7 +123,6 @@ void main() {
     final list = seen.first.url;
     expect(list.queryParameters['head'], 'octo:feat/x');
     expect(list.queryParameters['state'], 'all');
-    expect(seen.every((r) => r.headers['authorization'] == 'Bearer gho_secret'), isTrue);
   });
 
   test('an open PR is picked over a newer closed one; a merged one asks nothing more', () async {
@@ -441,19 +440,18 @@ void main() {
       if (request.url.path == '/repos/octo/app') return http.Response('{}', 200);
       return http.Response('', 404);
     });
-    expect(await GitHubPulls(client, token: 't').find(_git), isNull);
-    expect(seen.last.headers['authorization'], 'Bearer t');
+    expect(await GitHubPulls(client).find(_git), isNull);
 
     final elsewhere = MockClient(
       (request) async => http.Response('', 301, headers: {'location': 'https://evil.example/pulls'}),
     );
     await expectLater(
-      GitHubPulls(elsewhere, token: 't').find(_git),
+      GitHubPulls(elsewhere).find(_git),
       throwsA(isA<GitHubException>().having((e) => e.failure, 'failure', GitHubFailure.unavailable)),
     );
   });
 
-  test('refusals: not found, signed out, rate limited, offline', () async {
+  test('refusals: not found, rate limited, offline', () async {
     Matcher fails(GitHubFailure failure) =>
         throwsA(isA<GitHubException>().having((e) => e.failure, 'failure', failure));
 
@@ -469,7 +467,6 @@ void main() {
             headers: {'x-ratelimit-remaining': '4000'},
           ),
         ),
-        token: 't',
         now: () => now,
       ).find(_git),
       throwsA(
@@ -478,17 +475,12 @@ void main() {
             .having((e) => e.resetAt, 'resetAt', now.add(const Duration(minutes: 1))),
       ),
     );
-    // An organization that has not approved the app answers 403 even to a token.
+    // An organization that has not approved its GitHub app answers 403.
     await expectLater(
       GitHubPulls(
         MockClient((_) async => http.Response('', 403, headers: {'x-ratelimit-remaining': '4000'})),
-        token: 't',
       ).find(_git),
       fails(GitHubFailure.notFound),
-    );
-    await expectLater(
-      GitHubPulls(MockClient((_) async => http.Response('', 401)), token: 'old').find(_git),
-      fails(GitHubFailure.unauthorized),
     );
 
     final limited = GitHubPulls(
@@ -518,7 +510,6 @@ void main() {
       GitHubPulls(MockClient((_) async => throw http.ClientException('offline'))).find(_git),
       fails(GitHubFailure.unavailable),
     );
-    expect('${const GitHubException(GitHubFailure.unauthorized)}', isNot(contains('gho_')));
   });
 
   test('checkRunOutcome treats anything unsettled as running', () {

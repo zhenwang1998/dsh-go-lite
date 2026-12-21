@@ -151,8 +151,6 @@ void main() {
         ),
       );
       await _open(tester);
-      await tester.tap(find.byKey(const ValueKey('share-code-gist')));
-      await _settle(tester);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/share_profile_file_$mode.png'));
     });
 

@@ -389,15 +389,11 @@ void main() {
     final net = FakeShareNet();
     const share = PluginShare(SharedPlugin(name: 'x', source: PluginSourceKind.npm, spec: 'x@1.0.0', version: '1.0.0'));
     final code = encodeShareCode(share);
-    final id = await net.createGist(
-      token: 'good',
-      fileName: 'x.dshgo',
-      content: encodeShareFile(share, code: code),
-    );
+    final id = 'aa5a315d61ae9438b18d';
+    net.gists[id] = encodeShareFile(share, code: code);
     final sum = code.split('.').last;
     expect(await resolveShareLink(ShareLink.gist(id, sum), net), isA<PluginShare>());
     expect(() => resolveShareLink(ShareLink.gist(id, 'AAAAAAAA'), net), throwsA(isA<ShareDecodeException>()));
-    await expectLater(() => net.createGist(token: 'bad', fileName: 'x', content: ''), throwsA(isA<GistException>()));
   });
 
   test('restore point needs a profile', () async {

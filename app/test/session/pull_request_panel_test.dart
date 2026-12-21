@@ -1,13 +1,9 @@
 // The side panel's 「PR」 row and its sheet: what the row says for each lookup,
 // and what the sheet lists and opens.
 
-import 'dart:convert';
-
 import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/remote/secret_store.dart';
 import 'package:dsh_app/state/account_state.dart';
 import 'package:dsh_app/state/pull_request/pull_request_state.dart';
-import 'package:dsh_app/state/workshop_account_state.dart';
 import 'package:dsh_app/ui/session/pull_request_panel.dart';
 import 'package:dsh_app/ui/theme/app_icons.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
@@ -77,15 +73,15 @@ void main() {
         git: _git,
         pull: _pull(checks: _checks, review: ReviewDecision.required),
       );
-      expect(pullRequestRowValue(zh, lookup, signedIn: false), '#12 · CI 1/3 · 待审');
-      expect(pullRequestRowValue(en, lookup, signedIn: false), '#12 · CI 1/3 · Review required');
+      expect(pullRequestRowValue(zh, lookup), '#12 · CI 1/3 · 待审');
+      expect(pullRequestRowValue(en, lookup), '#12 · CI 1/3 · Review required');
     });
 
     test('conflicts come before the review; the state is the glyph, not words', () {
       final conflicted = _pull(merge: MergeState.conflicts, review: ReviewDecision.approved);
-      expect(pullRequestRowValue(zh, PullRequestLookup(git: _git, pull: conflicted), signedIn: false), '#12 · 有冲突');
+      expect(pullRequestRowValue(zh, PullRequestLookup(git: _git, pull: conflicted)), '#12 · 有冲突');
       final merged = _pull(state: PullState.merged, checks: _checks, review: ReviewDecision.approved);
-      expect(pullRequestRowValue(zh, PullRequestLookup(git: _git, pull: merged), signedIn: false), '#12');
+      expect(pullRequestRowValue(zh, PullRequestLookup(git: _git, pull: merged)), '#12');
       expect(
         pullRequestRowValue(
           zh,
@@ -93,7 +89,6 @@ void main() {
             git: _git,
             pull: _pull(state: PullState.draft),
           ),
-          signedIn: false,
         ),
         '#12',
       );
@@ -101,13 +96,11 @@ void main() {
 
     test('without a PR: a way to see one, or nothing', () {
       const missing = PullRequestLookup(git: _git, failure: GitHubFailure.notFound);
-      expect(pullRequestRowValue(zh, missing, signedIn: false), '登录后可看');
-      expect(pullRequestRowValue(zh, missing, signedIn: true), '看不到仓库');
+      expect(pullRequestRowValue(zh, missing), '看不到仓库');
       expect(
         pullRequestRowValue(
           zh,
           const PullRequestLookup(git: _git, failure: GitHubFailure.rateLimited),
-          signedIn: false,
         ),
         'GitHub 限流',
       );
@@ -117,7 +110,7 @@ void main() {
         PullRequestLookup(git: _git, failure: GitHubFailure.unavailable),
         PullRequestLookup(failure: GitHubFailure.notFound),
       ]) {
-        expect(pullRequestRowValue(zh, quiet, signedIn: false), isNull);
+        expect(pullRequestRowValue(zh, quiet), isNull);
       }
     });
 
@@ -139,12 +132,9 @@ void main() {
   });
 
   group('the row and its sheet', () {
-    Future<(_Browser, List<String>)> pump(WidgetTester tester, PullRequestLookup lookup, {String? login}) async {
+    Future<(_Browser, List<String>)> pump(WidgetTester tester, PullRequestLookup lookup) async {
       final browser = _Browser();
       final refreshes = <String>[];
-      final store = MemorySecretStore({
-        if (login != null) pullRequestAccountKey: jsonEncode({'token': 'gho_test', 'id': 7, 'login': login}),
-      });
       await tester.pumpWidget(
         testApp(
           const Scaffold(
@@ -152,7 +142,6 @@ void main() {
           ),
           overrides: [
             pullRequestProvider.overrideWith2((id) => _Lookup(id, lookup, refreshes)),
-            workshopAccountStoreProvider.overrideWithValue(store),
             accountBrowserProvider.overrideWithValue(browser),
           ],
         ),
@@ -173,7 +162,6 @@ void main() {
           git: _git,
           pull: _pull(checks: _checks, review: ReviewDecision.changesRequested, merge: MergeState.blocked),
         ),
-        login: 'octocat',
       );
       expect(find.text('#12 · CI 1/3 · 要求修改'), findsOneWidget);
       expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '有检查失败'), findsOneWidget);
@@ -202,7 +190,6 @@ void main() {
       expect(find.text('收起'), findsOneWidget);
       expect(find.text('要求修改'), findsOneWidget);
       expect(find.text('被分支保护拦着'), findsOneWidget);
-      expect(find.text('用 GitHub 账号 @octocat 查询'), findsOneWidget);
 
       await tester.tap(find.text('test'));
       await tester.tap(find.byTooltip('刷新'));
@@ -245,13 +232,13 @@ void main() {
       expect(find.text('其余 2 项'), findsOneWidget);
     });
 
-    testWidgets('a private repository offers the sign-in and the branch on GitHub', (tester) async {
+    testWidgets('a private repository explains no access and still offers the branch on GitHub', (tester) async {
       final (browser, _) = await pump(tester, const PullRequestLookup(git: _git, failure: GitHubFailure.notFound));
-      expect(find.text('登录后可看'), findsOneWidget);
+      expect(find.text('看不到仓库'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('overview-pull-request')));
       await tester.pumpAndSettle();
-      expect(find.text('octo/app 可能是私有仓库，登录 GitHub 后才能看到它的 PR 和检查。'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '登录 GitHub'), findsOneWidget);
+      expect(find.text('看不到仓库'), findsWidgets);
+      expect(find.byKey(const ValueKey('pull-request-account')), findsNothing);
       await tester.ensureVisible(find.byKey(const ValueKey('pull-request-open')));
       await tester.tap(find.byKey(const ValueKey('pull-request-open')));
       await tester.pump();

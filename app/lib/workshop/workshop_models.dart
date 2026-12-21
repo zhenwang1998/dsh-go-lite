@@ -379,26 +379,8 @@ class WorkshopPreviewCapabilities {
   final bool petIdleDownscale;
 }
 
-/// Where authors sign in. A null [clientId] means this deployment has not
-/// registered a GitHub OAuth App, so nobody can sign in to it yet.
-class WorkshopAccountCapabilities {
-  WorkshopAccountCapabilities._(this.origin, this.clientId);
-  factory WorkshopAccountCapabilities.fromJson(Object? value) {
-    final m = workshopMap(value), origin = m['origin'], clientId = m['clientId'];
-    if (origin is! String || clientId != null && (clientId is! String ||
-        !RegExp(r'^[A-Za-z0-9._-]{1,64}$').hasMatch(clientId))) {
-      workshopInvalid();
-    }
-    final parsed = Uri.tryParse(origin);
-    if (parsed == null) workshopInvalid();
-    return WorkshopAccountCapabilities._(workshopOrigin(parsed), clientId as String?);
-  }
-  final Uri origin;
-  final String? clientId;
-}
-
 class WorkshopCapabilities {
-  WorkshopCapabilities._(this.features, this.kinds, this.licenses, this.account, this.archiveBytes,
+  WorkshopCapabilities._(this.features, this.kinds, this.licenses, this.archiveBytes,
     this.expandedBytes, this.maxMocVersion, this.preview, this.categories);
   factory WorkshopCapabilities.fromJson(Object? value) {
     final m = workshopMap(value), limits = workshopMap(m['limits']);
@@ -423,12 +405,11 @@ class WorkshopCapabilities {
       categories = Map.unmodifiable(parsed);
     }
     return WorkshopCapabilities._(WorkshopFeatures.fromJson(m['features']), Set.unmodifiable(kinds.cast<String>()), Set.unmodifiable(licenses.cast<String>()),
-      WorkshopAccountCapabilities.fromJson(m['account']), limits['archiveBytes'] as int, limits['expandedBytes'] as int, m['maxMocVersion'] as int,
+      limits['archiveBytes'] as int, limits['expandedBytes'] as int, m['maxMocVersion'] as int,
       m.containsKey('preview') ? WorkshopPreviewCapabilities.fromJson(m['preview']) : null, categories);
   }
   final WorkshopFeatures features;
   final Set<String> kinds, licenses;
-  final WorkshopAccountCapabilities account;
   final int archiveBytes, expandedBytes, maxMocVersion;
   final WorkshopPreviewCapabilities? preview;
   final Map<String, List<String>>? categories;

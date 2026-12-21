@@ -80,13 +80,3 @@ final pluginRunnerFactoryProvider = Provider<ImportPluginRunner Function(Provide
       ? QueuedPluginRunner(container.read(pluginInstallsProvider.notifier), target.client, isLocal: target.isLocal)
       : DirectPluginRunner(target.client, isLocal: target.isLocal),
 );
-
-/// GitHub token for Gist links, kept for this app session only.
-class GistTokenController extends Notifier<String?> {
-  @override
-  String? build() => null;
-
-  void set(String? token) => state = (token?.trim().isEmpty ?? true) ? null : token!.trim();
-}
-
-final gistTokenProvider = NotifierProvider<GistTokenController, String?>(GistTokenController.new);

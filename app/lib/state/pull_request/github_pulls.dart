@@ -1,6 +1,6 @@
-// A branch's pull request on GitHub and how it stands, over the REST API. Public
-// repositories answer without a token (60 requests an hour per network address);
-// with one, private repositories answer too and the limit is 5000.
+// A branch's pull request on GitHub and how it stands, over the REST API.
+// Requests are anonymous: public repositories answer (60 requests an hour per
+// network address); private repositories do not.
 //
 //   GET /repos/{base}/pulls?head={owner}:{branch}&state=all   the PR, open one first,
 //                                                             from every base
@@ -12,8 +12,8 @@
 //   GET /repos/{base}/pulls/{n}/reviews                       review decision  ┘ only
 //
 // Every answer is kept with its ETag and asked again with If-None-Match, so an
-// unchanged one comes back as an empty 304. The token goes only to
-// api.github.com: redirects are followed by hand, and only on that origin.
+// unchanged one comes back as an empty 304. Redirects are followed by hand, and
+// only on api.github.com.
 
 import 'dart:convert';
 
@@ -114,12 +114,8 @@ class PullRequestStatus {
 }
 
 enum GitHubFailure {
-  /// The repository is not there for this caller: private without a token, or
-  /// a token without access to it.
+  /// The repository is private, absent, or otherwise not public.
   notFound,
-
-  /// GitHub no longer takes the token.
-  unauthorized,
 
   /// Out of requests until [GitHubException.resetAt].
   rateLimited,
@@ -139,18 +135,15 @@ class GitHubException implements Exception {
 }
 
 class GitHubPulls {
-  GitHubPulls(this._http, {this._token, DateTime Function()? now}) : _now = now ?? DateTime.now;
+  GitHubPulls(this._http, {DateTime Function()? now}) : _now = now ?? DateTime.now;
 
   final http.Client _http;
-  final String? _token;
   final DateTime Function() _now;
   final _cache = <String, ({String etag, Object? body})>{};
 
   /// From the latest answer: requests left this hour, and when they refill.
   int? remaining;
   DateTime? resetAt;
-
-  bool get signedIn => _token != null;
 
   /// The pull request of [git]'s branch, from all of its bases: the newest open
   /// one; else the newest closed or merged one that has the branch's commit (an
@@ -357,7 +350,6 @@ class GitHubPulls {
           'accept': 'application/vnd.github+json',
           'x-github-api-version': '2022-11-28',
           'user-agent': 'dsh-go',
-          if (_token case final token?) 'authorization': 'Bearer $token',
           if (cached != null) 'if-none-match': cached.etag,
         });
       final http.Response response;
@@ -404,7 +396,6 @@ class GitHubPulls {
   }
 
   GitHubException _failure(int status, Map<String, String> headers, String body) {
-    if (status == 401) return const GitHubException(GitHubFailure.unauthorized);
     if (status == 404) return const GitHubException(GitHubFailure.notFound);
     if (status == 403 || status == 429) {
       final wait = int.tryParse(headers['retry-after'] ?? '');
@@ -417,8 +408,8 @@ class GitHubPulls {
       if (body.toLowerCase().contains('secondary rate limit')) {
         return GitHubException(GitHubFailure.rateLimited, resetAt: _now().add(const Duration(minutes: 1)));
       }
-      // No access: a private repository without a token, or an organization
-      // that has not approved this app for the token's account.
+      // No access: a private repository (or an organization that has not
+      // approved the GitHub app used by some other client).
       return const GitHubException(GitHubFailure.notFound);
     }
     return const GitHubException(GitHubFailure.unavailable);

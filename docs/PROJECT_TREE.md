@@ -93,14 +93,14 @@ dsh-go-lite/
 | `forum/` | 10 | 论坛（Discourse）客户端 |
 | `share_code/` | 19 | 分享码脱敏导出与本地回放 |
 | `launch/` / `notify/` / `wallpaper/` | 8 / 6 / 7 | 启动入口、通知、壁纸 |
-| `workshop/` | 7 | 本地 pack 模型/导出/receipt、HTTP 与 GitHub 登录支撑（在线工坊客户端已移除） |
+| `workshop/` | 3 | 本地 pack 模型/导出/receipt（在线工坊与 GitHub 登录支撑已移除） |
 | `feel/` / `performance/` / `media/` / `secrets/` / `clipboard/` | 2 / 3 / 4 / 1 / 3 | 触感、性能、媒体、安全存储、剪贴板 |
 | `root/` | 2 | Root 门控终端 Dart 层 |
 | 顶层文件 | — | `main.dart`、`app.dart` |
 
 ### `app/lib/ui/` 页面域
 
-`access/`、`account/`、`agents/`、`bots/`、`chat/`（202 文件）、`common/`、`community/`、`companion/`、`cordis/`、`engine/`、`engine_settings/`、`features/`、`files/`、`forum/`、`fx/`、`hive/`、`launch/`、`modes/`、`notify/`、`onboarding/`、`pets/`、`phone/`、`plugins/`（79 文件）、`providers/`、`remote/`（44 文件）、`replay/`、`root/`、`safe_mode/`、`session/`、`settings/`（52 文件）、`share/`、`share_code/`、`shell/`、`speech/`、`tavern/`（67 文件）、`terminal/`、`theme/`、`update/`、`wallpaper/`、`web/`、`workshop/`、`workspace/`。
+`access/`、`account/`、`agents/`、`bots/`、`chat/`（202 文件）、`common/`、`community/`、`companion/`、`cordis/`、`engine/`、`engine_settings/`、`features/`、`files/`、`forum/`、`fx/`、`hive/`、`launch/`、`modes/`、`notify/`、`onboarding/`、`pets/`、`phone/`、`plugins/`（79 文件）、`providers/`、`remote/`（44 文件）、`replay/`、`root/`、`safe_mode/`、`session/`、`settings/`（52 文件）、`share/`、`share_code/`、`shell/`、`speech/`、`tavern/`（67 文件）、`terminal/`、`theme/`、`update/`、`wallpaper/`、`web/`、`workspace/`。
 
 ## 3. Android 原生层 `app/android/`
 
