@@ -49,6 +49,7 @@ class PhoneRuntimeCoreTest {
         val prompts = mutableListOf<ConfirmRequest>()
         var locked = false
         var enabled = true
+        var a11y = A11yState.CONNECTED
         var policies = PhonePolicies()
         var policyReadCountdown: Int? = null
         var policyReadDeniedPackages = listOf("sample.app")
@@ -433,7 +434,7 @@ class PhoneRuntimeCoreTest {
                 override fun handoff(reason: String, timeoutMs: Long) = HandoffResult.STOP
                 override fun status(text: String?) {}
             }
-            override fun a11yState() = A11yState.CONNECTED
+            override fun a11yState() = a11y
             override fun backgroundUnavailable() = "background unavailable"
             override fun notifyFix(kind: String) {}
             override fun zone() = ZoneId.of("UTC")
@@ -5938,6 +5939,16 @@ class PhoneRuntimeCoreTest {
             f.tasks.clearStop()
             f.tasks.begin()
             assertEquals(PhoneScreen.MAIN, f.core.lastObservedScreen())
+        }
+    }
+
+    @Test fun revokedAccessibilityPermissionBlocksScreenReadsAndActions() {
+        Fixture().use { f ->
+            assertFalse(f.core.call(PhoneToolCatalog.SCREEN, mapOf("image" to false)).isError)
+            f.a11y = A11yState.DISABLED
+            assertTrue(f.core.call(PhoneToolCatalog.SCREEN, mapOf("image" to false)).isError)
+            assertTrue(f.core.call(PhoneToolCatalog.TAP, mapOf("text" to "继续")).isError)
+            assertTrue(f.actions.isEmpty())
         }
     }
 }
