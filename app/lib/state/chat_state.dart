@@ -8,7 +8,6 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:dsh_remote/dsh_remote.dart' show RemoteHostSession, RemoteRpcException, RemoteTunnelCarrier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../companion/companion_state.dart';
 import '../diagnostics/app_error_log.dart';
 import '../l10n/l10n.dart';
 import 'attachments.dart';
@@ -1683,13 +1682,10 @@ class ChatController extends Notifier<ChatState> {
     return List.unmodifiable(prompts);
   }
 
-  /// A message went out: count it in today's square of 过去一年的对话 — unless
-  /// it was to her in the companion room, which counts her lines itself.
+  /// A message went out: count it in today's square of 过去一年的对话.
   void _sent() {
     if (!ref.mounted) return;
-    if (!ref.read(companionSessionFilterProvider)(ref.read(activeHostProvider), sessionId)) {
-      ref.read(talkDaysProvider.notifier).count();
-    }
+    ref.read(talkDaysProvider.notifier).count();
   }
 
   /// Retry the same text and attachment selections. Picking again is a new

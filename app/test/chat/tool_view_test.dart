@@ -159,21 +159,4 @@ void main() {
     expect(row({}), ('看看群里的任务', ''));
   });
 
-  test('map_open prefers address and photo_view prefers question before fallbacks', () {
-    final mapWithAddress = ToolView.of(
-      tool('m1', 'companion_map_open', {'address': '东京站八重洲口', 'query': 'Tokyo Station'}),
-    );
-    expect(mapWithAddress.summary, '东京站八重洲口');
-
-    final mapFallback = ToolView.of(tool('m2', 'map_open', {'query': '涩谷十字路口'}));
-    expect(mapFallback.summary, '涩谷十字路口');
-
-    final photoWithQuestion = ToolView.of(
-      tool('p1', 'companion_photo_view', {'id': 'img-1', 'question': '这张照片是在哪拍的？', 'query': '海边'}),
-    );
-    expect(photoWithQuestion.summary, '这张照片是在哪拍的？');
-
-    final photoFallback = ToolView.of(tool('p2', 'photo_view', {'id': 'img-2', 'label': '夕阳'}));
-    expect(photoFallback.summary, '夕阳');
-  });
 }

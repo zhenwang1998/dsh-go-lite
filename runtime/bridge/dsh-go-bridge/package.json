@@ -7,8 +7,7 @@
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
-    "./package.json": "./package.json",
-    "./companion/full-context": "./lib/companion/full-context.js"
+    "./package.json": "./package.json"
   },
   "files": [
     "lib/index.js",
@@ -19,7 +18,6 @@
     "lib/speech.js",
     "lib/config-source.js",
     "lib/client.js",
-    "lib/companion/*.js",
     "lib/native/*.js",
     "lib/exec-hosts/*.js",
     "lib/agents/*.js",

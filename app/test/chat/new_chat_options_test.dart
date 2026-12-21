@@ -26,11 +26,11 @@ import 'support/harness.dart';
 /// A Host with three presets (one hidden from new chats) and three
 /// permission presets; commands succeed unless [failPermission] says not.
 class _Host {
-  _Host({bool companionDefault = false, bool defaultGone = false})
+  _Host({bool defaultGone = false})
     : presets = [
-        {'id': 'standard', 'isDefault': !companionDefault && !defaultGone},
+        {'id': 'standard', 'isDefault': !defaultGone},
         {'id': 'minimal'},
-        {'id': 'dsh-go-companion-full', 'name': 'Companion', 'isDefault': companionDefault},
+        {'id': 'dsh-go-diagnostics', 'name': 'Diagnostics'},
       ];
 
   /// What `agentPresets/list` answers (a test may change it).
@@ -96,7 +96,7 @@ void main() {
     tipStart = (_) => 0;
   });
 
-  testWidgets('chips name the Host defaults; companion preset is not offered', (tester) async {
+  testWidgets('chips name the Host defaults; hidden presets are not offered', (tester) async {
     final host = _Host();
     await _pump(tester, ChatHarness(newChatCatalogs: true), host);
     expect(tester.takeException(), isNull);
@@ -108,7 +108,7 @@ void main() {
     await pumpFrames(tester, 6);
     expect(find.text('这次对话的预设'), findsOneWidget);
     expect(find.text('极简模式'), findsOneWidget);
-    expect(find.text('Companion'), findsNothing);
+    expect(find.text('Diagnostics'), findsNothing);
   });
 
   testWidgets('a pick holds until the first send, which applies it before the prompt', (tester) async {
@@ -244,17 +244,6 @@ void main() {
     expect(_container(tester).read(owedSetupsProvider), isEmpty, reason: 'settled once the Host confirmed it');
   });
 
-  testWidgets('a Host whose default is the hidden companion preset gets the offered default', (tester) async {
-    final host = _Host(companionDefault: true);
-    final harness = ChatHarness(created: 'fresh', newChatCatalogs: true);
-    await _pump(tester, harness, host);
-    expect(find.text('标准模式'), findsOneWidget);
-
-    await _send(tester, '你好');
-    expect(harness.sessions.createdPresets, ['standard'], reason: 'what the chip shows, not the hidden preset');
-    expect(harness.controllers['fresh']!.sent, ['你好']);
-  });
-
   testWidgets('a Host default gone with its plugin (#3685): the create names the preset the chip shows', (
     tester,
   ) async {
@@ -312,14 +301,14 @@ void main() {
   test('what a new session gets: the pick while offered, the offered default over a hidden one', () {
     const standard = AgentPresetInfo(id: 'standard', isDefault: true);
     const minimal = AgentPresetInfo(id: 'minimal');
-    const companion = AgentPresetInfo(id: 'dsh-go-companion-full', isDefault: true);
+    const hidden = AgentPresetInfo(id: 'dsh-go-diagnostics', isDefault: true);
     const broken = AgentPresetInfo(id: 'broken', broken: 'missing');
     expect(newChatPresetToApply([standard, minimal], null), isNull);
     expect(newChatPresetToApply([standard, minimal], 'minimal'), 'minimal');
     expect(newChatPresetToApply([standard, minimal], 'gone'), isNull);
     expect(newChatPresetToApply([standard, broken], 'broken'), isNull);
     expect(newChatPresetToApply(null, 'minimal'), 'minimal', reason: 'nothing known to check against');
-    expect(newChatPresetToApply([const AgentPresetInfo(id: 'standard'), minimal, companion], null), 'standard');
+    expect(newChatPresetToApply([const AgentPresetInfo(id: 'standard'), minimal, hidden], null), 'standard');
     expect(
       newChatPresetToApply([const AgentPresetInfo(id: 'standard'), minimal], null),
       'standard',
@@ -346,7 +335,6 @@ void main() {
     expect(
       newChatPresets([
         a,
-        const AgentPresetInfo(id: 'dsh-go-companion-full'),
         const AgentPresetInfo(id: 'dsh-go-diagnostics'),
       ]).map((p) => p.id),
       ['a'],

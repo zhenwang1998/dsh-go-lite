@@ -13,12 +13,9 @@ import '../theme/semantic_colors.dart';
 /// 名字来自 `@deepseek-ai/dsh` 0.2.0-rc.2 内置工具包:
 /// dsh-tool-bash、-pwsh、-jobs、-fs、-fs-search、-str-replace-editor、-web、
 /// -todo、-goal、-ask-user、-subagent、-subagent-control、-workflow、-skill、
-/// -present、-ralph。MCP 工具形如 `mcp__server__tool`；伙伴工具在完整模式下
-/// 带 `companion_` 前缀，映射前统一去掉前缀。
+/// -present、-ralph。MCP 工具形如 `mcp__server__tool`。
 abstract final class ToolGlyphs {
-  /// 去掉完整模式伙伴工具的 `companion_` 前缀，统一工具身份。
-  static String canonicalName(String name) =>
-      name.startsWith('companion_') ? name.substring('companion_'.length) : name;
+  static String canonicalName(String name) => name;
 
   static ToolTone toneFor(String name) {
     final canonical = canonicalName(name);
@@ -30,13 +27,11 @@ abstract final class ToolGlyphs {
       'job_kill' ||
       'hive_stop' ||
       'hive_kick' ||
-      'hive_delete' ||
-      'forget' => ToolTone.terminal,
-      'read' || 'read_image' || 'present' || 'photo_view' => ToolTone.read,
-      _ when canonical.startsWith('photos_') => ToolTone.read,
+      'hive_delete' => ToolTone.terminal,
+      'read' || 'read_image' || 'present' => ToolTone.read,
       'write' || 'edit' || 'str_replace_editor' => ToolTone.edit,
-      'grep' || 'glob' || 'recall' => ToolTone.search,
-      'web_fetch' || 'web_search' || 'map_open' => ToolTone.web,
+      'grep' || 'glob' => ToolTone.search,
+      'web_fetch' || 'web_search' => ToolTone.web,
       'subagent' ||
       'send_message' ||
       'interrupt_agent' ||
@@ -60,9 +55,7 @@ abstract final class ToolGlyphs {
       'update_goal' ||
       'ask_user_question' ||
       'hive_answer' ||
-      'hive_task' ||
-      'remember' ||
-      'reminder' => ToolTone.plan,
+      'hive_task' => ToolTone.plan,
       _ => ToolTone.neutral,
     };
   }
@@ -103,11 +96,6 @@ abstract final class ToolGlyphs {
       'hive_member_config' => AppIcons.configure,
       'hive_task' => AppIcons.todo,
       'hive_delete' => AppIcons.delete,
-      'remember' || 'recall' || 'forget' => AppIcons.bookmark,
-      'reminder' => AppIcons.reminder,
-      'photo_view' => AppIcons.gallery,
-      _ when canonical.startsWith('photos_') => AppIcons.gallery,
-      'map_open' => AppIcons.plan,
       _ when name.startsWith('mcp__') => AppIcons.plugin,
       _ => AppIcons.tool,
     };
@@ -157,13 +145,6 @@ abstract final class ToolGlyphs {
       'hive_member_config' => appL10n.companionToolHiveConfig,
       'hive_task' => appL10n.companionToolHiveTask,
       'hive_delete' => appL10n.companionToolHiveDelete,
-      'remember' => appL10n.companionToolRemember,
-      'recall' => appL10n.companionToolRecall,
-      'forget' => appL10n.companionToolForget,
-      'reminder' => appL10n.companionToolReminder,
-      'photo_view' => appL10n.companionToolPhotos,
-      _ when canonical.startsWith('photos_') => appL10n.companionToolPhotos,
-      'map_open' => appL10n.companionToolMapOpen,
       _ when name.startsWith('mcp__') => name.split('__').last,
       _ => canonical,
     };

@@ -1,6 +1,6 @@
 # Pets
 
-Pick a status pet to keep you company in chats: when a turn finishes, fails or waits for your approval or answer, it pops up a bubble, and it can also float outside the app. For the Live2D Companion room, see [Companion room](19-companion.md).
+Pick a status pet to keep you company in chats: when a turn finishes, fails or waits for your approval or answer, it pops up a bubble, and it can also float outside the app.
 
 ## Choose a pet
 
@@ -27,7 +27,6 @@ Pet choice, size and Quiet mode apply both inside and outside the app.
 1. Turn on **Show outside the app** (off by default) and grant "Display over other apps" (not needed again if phone control's accessibility service is on; otherwise the switch turns off and shows **Not allowed**). On Android 13+, if the switch stays blocked, tap **Switch disabled** for brand steps to **Allow restricted settings**.
 2. Under **When to show**, pick **When active** (default: replying, showing a bubble or active in the last 5 minutes) or **Always**. Hides automatically while the app is in the foreground or during phone control tasks.
 3. Controls: tap once to play, double-tap to open the chat that needs you most, drag to snap to an edge; drag to × or hold and choose **Hide for today**, then tap **Restore** on the pet page when needed.
-4. Show the room companion instead: under **Show in the floating window**, pick **Room companion** (**Pixel pet** by default; requires a character in the Companion room, with **Framing** set to **Full body** or **Half body**). Tapping her head, face or body triggers different reactions; uses more battery than the pixel pet, pauses when hidden or screen-off, and falls back to the pixel pet if unsupported.
 
 ## Action wheel, screenshot questions and quick ask (Android)
 

@@ -13,7 +13,6 @@ import '../../tool/import_graph.dart';
 
 const _allowed = {
   'links/computer_links.dart -> ui/remote/pairing_page.dart',
-  'links/page_links.dart -> ui/companion/companion_page.dart',
   'links/page_links.dart -> ui/features/feature_catalog.dart',
   'links/page_links.dart -> ui/settings/index/settings_pages.dart',
   'pets/pet_overlay_bridge.dart -> ui/common/app_dialog.dart',
