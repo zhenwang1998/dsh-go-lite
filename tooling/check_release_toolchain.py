@@ -65,25 +65,25 @@ def check(require_android: bool) -> list[str]:
         if not match or match.group(1) != wanted["gradle"]:
             problems.append(f"Gradle {match.group(1) if match else 'unknown'}, expected {wanted['gradle']}")
 
-    sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
-    if not sdk:
-        props = ROOT / "app" / "android" / "local.properties"
-        if props.is_file():
-            match = re.search(r"^sdk\.dir=(.+)$", props.read_text(encoding="utf-8"), re.MULTILINE)
-            sdk = match.group(1) if match else None
-    if not sdk:
-        if require_android:
+    if require_android:
+        sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+        if not sdk:
+            props = ROOT / "app" / "android" / "local.properties"
+            if props.is_file():
+                match = re.search(r"^sdk\.dir=(.+)$", props.read_text(encoding="utf-8"), re.MULTILINE)
+                sdk = match.group(1) if match else None
+        if not sdk:
             problems.append("Android SDK path is not set (ANDROID_HOME/ANDROID_SDK_ROOT/local.properties)")
-    else:
-        sdk_path = Path(sdk)
-        for relative in (
-            f"platforms/android-{wanted['compileSdk']}",
-            f"build-tools/{wanted['buildTools']}",
-            f"ndk/{wanted['ndk']}",
-            f"cmake/{wanted['cmake']}",
-        ):
-            if not (sdk_path / relative).is_dir():
-                problems.append(f"missing Android SDK component: {relative}")
+        else:
+            sdk_path = Path(sdk)
+            for relative in (
+                f"platforms/android-{wanted['compileSdk']}",
+                f"build-tools/{wanted['buildTools']}",
+                f"ndk/{wanted['ndk']}",
+                f"cmake/{wanted['cmake']}",
+            ):
+                if not (sdk_path / relative).is_dir():
+                    problems.append(f"missing Android SDK component: {relative}")
     return problems
 
 
