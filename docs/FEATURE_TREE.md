@@ -23,7 +23,7 @@
 | F006 | 通知、提醒与系统事件 | App 通知通道、通知动作、计时器/提醒、伙伴通知留意 | `app/lib/ui/notify/`、`app/lib/notify/`、`app/lib/state/notify_state.dart`、`app/android/.../notify/`、`.../companion/` | 平台通道 `dsh/notify`、通知权限、AlarmManager、`dsh/companion*` | 否 | 部分 | 部分 | 中：提醒/通知动作/后台提醒失效，相关系统权限引导失效 |
 | F007 | 性能、刷新率与后台保活 | 刷新率策略、前后台/常驻服务、本机引擎与远程后台保活 | `app/lib/performance/`、`app/lib/state/android_features.dart`、`app/android/.../performance/`、`.../runtime/DshService`、`.../remote/RemoteBackgroundService` | Android 前台服务、电池优化、刷新率、通知权限 | 否 | 是 | 部分 | 中至中高：本机引擎/远程会话在后台可能被系统回收；刷新率限制失效 |
 | F008 | 诊断、日志与安全模式 | 诊断采集/脱敏、导出、安全模式与救援启动、故障排查入口 | `app/lib/diagnostics/`、`app/lib/ui/safe_mode/`、`app/lib/state/safe_mode_state.dart`、`app/android/.../diagnostics/`、`runtime/boot/local-web.mjs` | 平台通道 `dsh/diagnostics`、引擎启动脚本、日志文件 | 部分（安全模式启动） | 部分 | 是 | 中：无法导出诊断/进入安全模式；引擎救援启动失效 |
-| F009 | Android 应用内更新 | APK 自更新、增量更新包、签名校验、更新渠道与镜像 | `app/lib/update/`、`app/lib/ui/update/`、`app/lib/state/update_state.dart`、`app/android/.../update/`、`tooling/build-apk.sh`、`tooling/apk_delta.py` | 平台通道 `dsh/update`、GitHub Releases / `go.chimneys.ai`、APK 签名 | 否 | 是 | 否 | 低：应用内更新/增量安装不可用；不影响现有版本运行；原更新源属于品牌清理项 |
+| F009 | Android 应用内更新 | APK 自更新、增量更新包、签名校验、更新渠道与匿名 GitHub Releases 更新 | `app/lib/update/`、`app/lib/ui/update/`、`app/lib/state/update_state.dart`、`app/android/.../update/`、`tooling/build-apk.sh`、`tooling/apk_delta.py` | 平台通道 `dsh/update`、GitHub Releases / `dl.chimneys.ai`、APK 签名 | 否 | 是 | 否 | 低：应用内更新/增量安装不可用；不影响现有版本运行 |
 
 ## B. 对话、会话与 Harness 核心
 
@@ -53,7 +53,7 @@
 |---|---|---|---|---|---|---|---|---|
 | F027 | 外部 Agent 后端 | Claude Code、Codex、Antigravity、Gemini CLI、OpenCode、Qwen Code、Goose、Pi、自定义 ACP 等外部 Agent 会话、模型渠道、权限、安装与登录 | `app/lib/ui/remote/agents_page.dart`、`app/lib/ui/remote/agent_backend_section.dart`、`app/lib/ui/remote/agent_settings_page.dart`、`app/lib/ui/chat/agent_chat_screen.dart`、`app/lib/state/agent_backend_state.dart`、`packages/dsh_client/lib/src/agent_backends_api.dart`、`runtime/bridge/dsh-go-bridge/lib/agents/`、`runtime/agent-host/lib/agents/` | Bridge/Agent Host、外部 CLI/SDK、Node、凭据库 | 否（DSH 之外） | 否 | 是 | 中：外部 Agent 功能/模型渠道/权限模式失效；DSH 原生对话不受影响 |
 | F028 | 独立 Agent Host | 在远程电脑安装/启动/更新独立 Agent Host，通过 SSH 连接 | `runtime/agent-host/`、`app/lib/remote/ssh/agent_host_package.dart`、`agent_host_link.dart`、`app/lib/state/agent_host_state.dart`、`app/lib/ui/remote/agent_host_card.dart` | SSH、Node ≥22、远程主机、App 内置包资源 | 否 | 否 | 是 | 中：无法在远程电脑安装/管理独立 Agent Host；本机对话不受影响 |
-| F029 | 创意工坊（App 客户端已移除） | 主题包、桌宠包等创意内容的在线浏览/安装/发布已移除；保留本地 pack 模型、导出与 receipt | 已删除：`app/lib/ui/workshop/` UI（登录 sheet/文本除外）、`app/lib/state/workshop_*.dart` 远程状态、`app/lib/workshop/workshop_client|repository|preview.dart`；保留 `workshop_models/export/receipt/http.dart` 与 `github_device_flow.dart` | share-worker、资源包格式、GitHub 登录；服务端待 F036 删除 | 否 | 否 | 是 | 工坊在线浏览/安装/发布已移除；可手工导入主题/宠物/伙伴包 |
+| F029 | 创意工坊（已移除） | 在线浏览/安装/发布与 GitHub 登录已移除；保留本地 pack 模型、导出与 receipt | 已删除：`app/lib/ui/workshop/`、`app/lib/state/workshop_*.dart`、`app/lib/workshop/github_device_flow.dart|workshop_http.dart`；保留 `workshop_models/export.dart`、`workshop_receipt.dart` | share-worker 已随 F036 删除；资源包格式保留 | 否 | 否 | 是 | 可手工导入主题/宠物/伙伴包；不再有在线工坊或 GitHub 登录 |
 | F030 | 插件 SDK 与示例 | 原生插件作者 SDK、Schema、校验器、示例插件 | `sdk/plugin-kit/`、`examples/plugins/`、`app/assets/skills/dsh-go-plugin/`、`market/vendor/native-schema/` | Node/npm、JSON Schema、SDK 生成链 | 否 | 否 | 是 | 低：插件作者工具/示例失效；已有插件包仍可运行 |
 
 ## D. 运行时、连接与云端

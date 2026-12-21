@@ -36,11 +36,11 @@
 | F004 | 多语言与内置用户指南 | 保留 l10n 生成链、`guide_sync`、内置指南技能；删除功能时同步删除对应文案/指南段落，不能手改生成物。 |
 | F007 | 性能、刷新率与后台保活 | 保留本机引擎 `DshService`、刷新率策略和必要前后台切换；远程后台保活可随远程简化再评估，但不得让本机引擎退化为无保活实现。 |
 | F008 | 诊断、日志与安全模式 | 保留诊断通道、脱敏、日志导出、安全模式/救援启动；不得随平台清理删除 Android 诊断入口。 |
-| F009 | Android 应用内更新 | 保留更新通道、签名校验与安装流程；稳定更新走 dl+GitHub。删除 Share Worker 前必须把 `tooling/release/scripts/publish-release.sh` 等发版/内测工具迁到 `tooling/release/`（或保留最小 release/beta 服务），否则 F054 发版链会断；更新源 `go.chimneys.ai` 的品牌替换另在发布阶段处理。 |
+| F009 | Android 应用内更新 | 保留更新通道、签名校验与安装流程；稳定更新走 dl+GitHub，匿名可用。发布器已迁到 `tooling/release/`，Share Worker 已删除。 |
 | F010 | 对话与流式渲染 | 保留 `ChatState`、`ChatList`、`ChatRows`、`ChatRowsCache`、`chat_screen.dart` 与 `DshClient`/`Mux`/`Transcript` 链路；不得为了删其他功能破坏流式事件与缓存语义。 |
 | F011 | 消息输入、引导、排队与语音入口 | 保留输入、steer/queue、草稿、`@`/斜杠命令与语音入口；F040 可简化语音实现，但不得删除基础输入链路。 |
 | F012 | 会话列表、搜索与安全删除 | 保留会话抽屉、搜索、删除接缝与 Host 语义；不得绕过 `/sessions/deletion` 的 `supported` 检查。 |
-| F014 | 会话详情、时间线、产物与恢复 | 保留会话详情、时间线、产物、压缩、自动恢复；注意 `pull_request_panel.dart` 目前引用 `workshop_account_state.dart`/`workshop_sign_in.dart`，删除 F029 前必须先把 GitHub 登录/账号逻辑抽成中性模块，不能连带删 PR 面板。 |
+| F014 | 会话详情、时间线、产物与恢复 | 保留会话详情、时间线、产物、压缩、自动恢复；PR 面板已去掉 GitHub 登录/账号依赖，改为匿名读取公开 PR。 |
 | F015 | 模型、供应商、API Key 与余额 | 保留供应商/模型/Key 安全存储与余额入口；保留 `dsh_client` 的 provider/engine settings API。 |
 | F016 | 权限审批、计划模式与风险确认 | 保留 `SafetyGate` 之外的 DSH 审批链、`$events/result`、`requestId` 去重与计划模式补丁；手机操控审批需与 DSH 审批统一保护。 |
 | F017 | 工具调用与执行链路 | 保留 DSH AgentLoop 工具调用、MCP 工具、工具注册表、权限门；Android 手机工具与 F038 联动，不能误删手机调用入口。 |
@@ -162,7 +162,7 @@
 ### 第二批：Share Worker 依赖客户端与服务
 
 - 分支 `cleanup/batch2-cloud` 的完成提交链（2026-12-21）：`84d15d646` gateway-relay；`130511e4f` 退役 beta；`3bab72016`/`9b1494010` 移除 F050 托管分享；`c52304a4b`/`63f97ae7a`/`42f91fd58` 移除 F052 匿名用量统计；`fd3e286ad`/`b3a3d7e1a` 移除 F047 社交、F048 鲸屿、F053 星标/求 Star/彩蛋（访问/对话天数暂留）；`9c3d61ca9`/`7b1d16a43` 移除 F025 官方在线市场；`30cd9cb75`/`da6049f5c` 移除 F029 创意工坊在线客户端；`b8b651221` 删除 `services/share-worker/` 并同步 CI、发布配置与文档。
-- 保留：F014 PR 面板的 GitHub 登录（账号模块改用公开 client ID，不依赖 Worker capabilities）、F044/F005 的本地 pack 模型/导出/receipt、F038 手机操控、F060 引擎/桥、F062 许可证与第三方声明；本地分享码/回放与主题/宠物导入导出保留。
+- 保留：F044/F005 的本地 pack 模型/导出/receipt、F038 手机操控、F060 引擎/桥、F062 许可证与第三方声明；本地分享码/回放与主题/宠物导入导出保留。F014 PR 面板的 GitHub 登录已在第三阶段移除，PR 改为匿名公开读取。
 - 分享码网页落地页已从 Worker 切到 GitHub Pages，并保留旧 `go.chimneys.ai`/`go.dshtui.com` 链接解析。
 - 本机验证：`check_docs_hygiene`、`guide_sync --check`、`l10n_merge --check`、`test_build_apk_runtime.py`（20）、`test_release_assets.py`（23）、`tooling/release` `npm test`（16）通过。
 - 已知基线失败仍为 Runtime 4 个单测/replay BLOCKED_SCOPE 与 gateway P2P 偶发；golden 更新后需以最新 CI 为准。
