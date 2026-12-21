@@ -6,7 +6,7 @@ DSH Go Lite 是一个面向 Android 的原生 AI Agent 客户端，以 DSH Engin
 
 项目坚持 **Android-first、Local-first、Core-first**：只以 Android 为正式客户端目标平台，核心 Agent 能力优先在本地运行，优先保障 DSH Engine、Bridge 和 Agent 核心链路，减少非必要平台、云端服务和外围生态。
 
-> 当前仓库工作分支为 `cleanup/remove-github-auth-readme`。本文描述该分支上的状态；第二批云端清理和本阶段 GitHub 登录移除尚未合并到 `main` 前，不应把工作分支能力当作 `main` 已交付能力。
+> 当前默认分支为 `main`。第二批云端清理和 GitHub 登录移除已整合进 `main`；本文描述当前仓库状态。
 
 ## 1. 项目介绍
 
@@ -201,7 +201,7 @@ infra/               站点等部署资料（非 App 账号体系）
 
 - 完整 CI 仍存在历史基线失败：`Runtime` 的 4 个单测/replay 失败，以及 gateway P2P relay→p2p 偶发用例；其余 Flutter/Android 构建与测试分片以最新 CI 结果为准。
 - 本机环境没有 Flutter/Android SDK；本阶段验证依赖 GitHub Actions 与静态检查，真机回归仍需在设备上补做。
-- 本阶段工作分支及第二批清理尚未合并 `main`；合并前需按仓库流程评审并复验。
+- 第二批与本阶段清理已合并 `main`；后续变更继续按分支与评审流程推进。
 
 ### 尚未完成/暂缓
 
