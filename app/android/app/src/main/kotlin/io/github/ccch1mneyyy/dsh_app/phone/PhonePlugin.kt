@@ -68,6 +68,7 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     private var boundControl: PhoneControl? = null
     private var traceChannel: PhoneTraceChannel? = null
     @Volatile private var activity: ActivityPluginBinding? = null
+    private val calendarPermissionLock = Any()
     private var calendarPermissionResult: MethodChannel.Result? = null
     @Volatile private var calendarPermissionInFlight = false
     private var sink: ((Map<String, Any?>) -> Unit)? = null
@@ -248,11 +249,13 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         activity?.removeOnNewIntentListener(this)
         activity?.removeRequestPermissionsResultListener(this)
         PhoneRegistry.calendarPermissionRequest = null
-        calendarPermissionInFlight = false
-        calendarPermissionResult?.let { pending ->
+        val pending = synchronized(calendarPermissionLock) {
+            calendarPermissionInFlight = false
+            val value = calendarPermissionResult
             calendarPermissionResult = null
-            pending.success(CalendarPermission.status(appContext, null))
+            value
         }
+        pending?.success(CalendarPermission.status(appContext, null))
         activity = null
         methods.setMethodCallHandler(null)
         events.setStreamHandler(null)
@@ -286,11 +289,13 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         activity?.removeOnNewIntentListener(this)
         activity?.removeRequestPermissionsResultListener(this)
         PhoneRegistry.calendarPermissionRequest = null
-        calendarPermissionInFlight = false
-        calendarPermissionResult?.let { pending ->
+        val pending = synchronized(calendarPermissionLock) {
+            calendarPermissionInFlight = false
+            val value = calendarPermissionResult
             calendarPermissionResult = null
-            pending.success(CalendarPermission.status(appContext, null))
+            value
         }
+        pending?.success(CalendarPermission.status(appContext, null))
         ctrl?.prompts?.attachActivity(promptOwner, null)
         activity = null
     }
@@ -308,21 +313,23 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     private fun requestCalendarPermissionFromTool(): Boolean {
         val host = activity?.activity ?: return false
         if (!AppVisibility.isResumed(host)) return false
-        if (CalendarPermission.granted(appContext) || calendarPermissionInFlight) return false
-        if (CalendarPermission.requested(appContext) && !host.shouldShowRequestPermissionRationale(CalendarPermission.READ)) {
-            return false
+        synchronized(calendarPermissionLock) {
+            if (CalendarPermission.granted(appContext) || calendarPermissionInFlight) return false
+            if (CalendarPermission.requested(appContext) && !host.shouldShowRequestPermissionRationale(CalendarPermission.READ)) {
+                return false
+            }
+            CalendarPermission.markRequested(appContext)
+            calendarPermissionInFlight = true
         }
-        CalendarPermission.markRequested(appContext)
-        calendarPermissionInFlight = true
         main.post {
             if (activity?.activity !== host) {
-                calendarPermissionInFlight = false
+                synchronized(calendarPermissionLock) { calendarPermissionInFlight = false }
                 return@post
             }
             try {
                 host.requestPermissions(arrayOf(CalendarPermission.READ), CALENDAR_PERMISSION_REQUEST)
             } catch (_: Exception) {
-                calendarPermissionInFlight = false
+                synchronized(calendarPermissionLock) { calendarPermissionInFlight = false }
             }
         }
         return true
@@ -343,13 +350,15 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
             ))
             return
         }
-        if (calendarPermissionResult != null || calendarPermissionInFlight) {
-            result.success(mapOf("status" to "requesting", "granted" to false, "canRequest" to false))
-            return
+        synchronized(calendarPermissionLock) {
+            if (calendarPermissionResult != null || calendarPermissionInFlight) {
+                result.success(mapOf("status" to "requesting", "granted" to false, "canRequest" to false))
+                return
+            }
+            CalendarPermission.markRequested(appContext)
+            calendarPermissionResult = result
+            calendarPermissionInFlight = true
         }
-        CalendarPermission.markRequested(appContext)
-        calendarPermissionResult = result
-        calendarPermissionInFlight = true
         try {
             host.requestPermissions(arrayOf(CalendarPermission.READ), CALENDAR_PERMISSION_REQUEST)
         } catch (_: Exception) {
@@ -361,9 +370,12 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray): Boolean {
         if (requestCode != CALENDAR_PERMISSION_REQUEST) return false
-        calendarPermissionInFlight = false
-        val result = calendarPermissionResult ?: return true
-        calendarPermissionResult = null
+        val result = synchronized(calendarPermissionLock) {
+            calendarPermissionInFlight = false
+            val pending = calendarPermissionResult ?: return true
+            calendarPermissionResult = null
+            pending
+        }
         main.post { result.success(CalendarPermission.status(appContext, activity?.activity)) }
         return true
     }

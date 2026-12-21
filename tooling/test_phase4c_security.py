@@ -28,6 +28,7 @@ class PhoneAuthorizationSourceTest(unittest.TestCase):
         self.assertIn("requestCalendarPermission", plugin)
         self.assertIn("foregroundRequired", plugin)
         self.assertIn("requestFailed", plugin)
+        self.assertIn("calendarPermissionLock", plugin)
         self.assertNotIn("系统数字助理", (PHONE / "CalendarRead.kt").read_text(encoding="utf-8"))
 
     def test_calendar_request_only_uses_read_permission(self):
