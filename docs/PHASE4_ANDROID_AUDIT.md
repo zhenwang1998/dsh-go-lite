@@ -544,3 +544,24 @@ The following were **not** executed or proven:
 - F060 patch application, runtime build, engine startup, tool execution, or release binary verification; only the checked-in patch/lock metadata and CI results were inspected.
 - Real network behavior of the four historical Runtime tests; their failure is observed but their environment cause was not changed or fixed in Phase 4A.
 - Any secret, keystore, API key, conversation content, or user data (none was accessed).
+
+## 15. Phase 4B resolution status
+
+Phase 4B work is on `fix/phase4b-release-integrity`, stacked on this audit report. The detailed implementation evidence and outstanding release blockers are in `docs/PHASE4_ANDROID_RELEASE_INTEGRITY.md`.
+
+| Audit finding | Status after Phase 4B | Evidence / remaining limit |
+|---|---|---|
+| B-01 / D-01 — release signing fallback | **Resolved in source; real Gradle not run locally** | Release signing config is only created for a complete key; a release task graph without one fails with a clear error; debug still works. Static tests and a CI Gradle fail-closed script were added. |
+| B-02 — clean-room release APK | **Partially resolved; still blocked** | Toolchain versions are explicit in `tooling/release-toolchain.json`; CI/release verify them; release workflow now sets JDK/Flutter/Gradle explicitly. Gradle wrapper is still not tracked and no APK was built in this environment. |
+| B-03 — invalid `--no-companion` instruction | **Resolved** | Removed from READMEs and related docs; `build-apk.sh --help` no longer prints shell code; regression test added. |
+| B-04 — unpinned SDK/NDK | **Partially resolved** | Platform 36, Build-Tools 36.0.0, NDK 28.2.13676358, CMake 3.22.1 and the rest are explicit in the toolchain config, README, and release verification. `setup-toolchain.sh` still derives defaults from Flutter. |
+| B-05 — legacy app label/application ID | **Unresolved (deferred)** | Application ID must remain for data/upgrade compatibility; the user-facing label is still `DSH Go`. |
+| B-06 — upstream update/release identity and legacy feed | **Resolved in source; release availability unverified** | One Lite config now feeds generated Dart constants, release assets, publisher, tests, and docs. The Lite repo exists publicly, but `gh release list` returned no releases at audit time; no verified Lite feed exists. The old `dl.chimneys.ai` default was disabled. Automatic replacement remains disabled pending signing verification. |
+| B-07 — 16 KB page-size alignment | **Checker implemented; actual result blocked** | Pure-Python ELF PT_LOAD and ZIP alignment checks, optional Android `zipalign -P 16`, release-asset integration, and synthetic tests are present. No APK, runtime bundle, `readelf`, or `zipalign` existed locally, so no shipped binary or APK was actually verified. |
+| P-01 — calendar permission dead end | **Unresolved** | F038 calendar permission acquisition and stale message remain for Phase 4C. |
+| P-02 — residual companion-session bypass | **Unresolved** | The channel/whitelist bypass remains for Phase 4C; no protected F038 behavior was changed here. |
+| P-03 / U-01 / T-01 / U-03 | **Unresolved** | Residual dead companion paths and stale comments/strings remain for later feature cleanup. |
+| V-01 — retained F060 companion patches | **Retained; strengthened rationale** | The 20 patches remain protected. F038 phone-skill drafting calls `state.llm.prepareCompanionAuxiliaryCall`, which is supplied by `companion/dsh-llm.diff`; do not remove the chain as “dead companion code” without replacing that API and regenerating pins. |
+| V-02 — bridge PDF dependency | **Unresolved** | Remains part of F060 packaging; separate dependency review required. |
+
+No application permission, protected feature code, F060 patch content/order/pin, F062 legal notice, or F053 day-state behavior was modified by Phase 4B. No physical-device verification was possible.
