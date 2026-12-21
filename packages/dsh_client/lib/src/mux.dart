@@ -33,7 +33,7 @@ import 'dart:math';
 
 import 'carrier.dart';
 import 'connection.dart';
-import 'companion_signals.dart';
+import 'clock.dart';
 import 'errors.dart';
 import 'json.dart';
 import 'models.dart';
@@ -71,12 +71,12 @@ class MuxReadyWait {
 final class MuxEventProvenance {
   MuxEventProvenance._(this.mux, this.generation)
     : observedAt = DateTime.now().toUtc(),
-      receivedMonotonicMs = companionMonotonicMs();
+      receivedMonotonicMs = monotonicMs();
   final DshMux mux;
   final MuxGeneration generation;
   final DateTime observedAt;
   final int receivedMonotonicMs;
-  int get ageMs => companionMonotonicMs() - receivedMonotonicMs;
+  int get ageMs => monotonicMs() - receivedMonotonicMs;
   bool get current => identical(mux.generation, generation);
 }
 

@@ -364,16 +364,6 @@ def mode_work():
     return finish(room(mix, 0.2, 0.9), -14, 1.2)
 
 
-def mode_companion():
-    # Into 伙伴小屋: a warm breath, then a heartbeat — D5 (480 ms), A4 softer (630 ms) —
-    # with a faint F#6 above it.
-    mix = silence(1.8)
-    place(mix, pan(pad([NOTE["D4"], NOTE["F#4"], NOTE["A4"]], 1.0, 0.45, 0.9) * 0.18, 0.0), 0.0)
-    place(mix, pan(breath(0.5, 0.45, 300, 1800) * 0.05, 0.0), 0.0)
-    place(mix, pan(glass(NOTE["D5"], 1.4, 0.45) * 0.8, -0.1), 0.48)
-    place(mix, pan(glass(NOTE["A4"], 1.4, 0.5) * 0.55, 0.1), 0.63)
-    place(mix, pan(glass(NOTE["F#6"], 1.2, 0.5) * 0.12, 0.3), 0.66)
-    return finish(room(mix, 0.28, 1.4), -14, 1.7)
 
 
 def switch(on):
@@ -431,7 +421,6 @@ SOUNDS = {
     "mic_off": lambda: mic(False),
     "launch": launch,
     "mode_work": mode_work,
-    "mode_companion": mode_companion,
     "switch_on": lambda: switch(True),
     "switch_off": lambda: switch(False),
     "press": press,

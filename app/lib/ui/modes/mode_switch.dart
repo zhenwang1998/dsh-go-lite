@@ -1,8 +1,7 @@
 // Switching 模式 (lib/state/app_mode_state.dart): the 模式 sheet, its key in
 // the drawer, and opening the startup mode on launch.
 //
-// 工作 is the home. 伙伴 is a full page pushed over it: switching pops back to
-// the home first, so back from a mode always lands in 工作.
+// 工作 is the home.
 
 import 'dart:async';
 
@@ -16,7 +15,6 @@ import '../../state/slim_mode_state.dart';
 import '../../state/ui_mode_state.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
-import '../companion/companion_page.dart';
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../fx/waves/distortion_wave.dart';
@@ -25,7 +23,6 @@ import '../theme/theme.dart';
 
 /// The page of a mode other than 工作.
 Widget appModePage(AppMode mode) => switch (mode) {
-  AppMode.companion => const CompanionPage(sections: true),
   AppMode.work => throw ArgumentError.value(mode, 'mode', '工作 is the home, not a page'),
 };
 
@@ -66,17 +63,14 @@ void openAppMode(BuildContext context, AppMode mode) {
 /// beat — 工作 crisp, 伙伴小屋 a heartbeat (lib/feel/feel_patterns.dart).
 void feelAppMode(AppMode mode) => switch (mode) {
   AppMode.work => Feel.moment(Haptic.modeWork, Cue.modeWork),
-  AppMode.companion => Feel.moment(Haptic.modeCompanion, Cue.modeCompanion),
 };
 
 String appModeLabel(L10n l10n, AppMode mode) => switch (mode) {
   AppMode.work => l10n.modeWork,
-  AppMode.companion => l10n.companionTitle,
 };
 
 IconData appModeIcon(AppMode mode) => switch (mode) {
   AppMode.work => AppIcons.chat,
-  AppMode.companion => AppIcons.pet,
 };
 
 /// 模式: the modes, [current] marked, and which one a launch opens in.
@@ -101,7 +95,6 @@ class ModeSheet extends ConsumerWidget {
     final modes = ref.watch(slimModeProvider.select((s) => s.modes));
     String subtitle(AppMode mode) => switch (mode) {
       AppMode.work => l10n.modeWorkSubtitle,
-      AppMode.companion => l10n.companionEntrySubtitle,
     };
     return SafeArea(
       top: false,
@@ -186,7 +179,6 @@ class ModeSheet extends ConsumerWidget {
 /// One word per mode, for the startup switch.
 String appModeShortLabel(L10n l10n, AppMode mode) => switch (mode) {
   AppMode.work => l10n.modeWork,
-  AppMode.companion => l10n.modeCompanionShort,
 };
 
 /// The drawer's key to 模式 (and from there to 网页界面).

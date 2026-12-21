@@ -148,9 +148,6 @@ internal class AskBarView(
 
         /** The keyboard covers this much of the bar's bottom, px, and whether it is up at all. */
         fun onIme(overlap: Int, visible: Boolean)
-
-        /** 去小屋, on her chat. */
-        fun onOpenRoom()
     }
 
     private val palette = OverlayPalette.of(context)
@@ -180,11 +177,6 @@ internal class AskBarView(
     }
     private val switch = pill(AppStrings.get(context, R.string.pet_new_chat)) { listener.onSwitch() }.apply {
         visibility = GONE
-    }
-    private val room = pill(AppStrings.get(context, R.string.pet_wheel_room)) { listener.onOpenRoom() }.apply {
-        visibility = if (companion) VISIBLE else GONE
-        setTextColor(palette.onTonal)
-        background = GradientDrawable().apply { cornerRadius = context.dp(14f).toFloat(); setColor(palette.tonal) }
     }
     val input: EditText = object : EditText(context) {
         // Back with the keyboard up closes the bar at once, as phone control's input does.
@@ -263,7 +255,6 @@ internal class AskBarView(
         val head = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         head.addView(target, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         head.addView(switch, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(8f) })
-        head.addView(room, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(8f) })
         addView(head, LayoutParams(LayoutParams.MATCH_PARENT, context.dp(if (companion) 32f else 28f)))
         addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(8f) })
         val row = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.BOTTOM }
