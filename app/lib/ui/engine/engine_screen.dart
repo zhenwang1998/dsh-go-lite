@@ -30,7 +30,6 @@ import '../web/local_web_screen.dart';
 import 'engine_status.dart';
 import 'engine_capabilities.dart';
 import 'file_sharing_settings.dart';
-import 'linux_section.dart';
 import 'local_uninstall.dart';
 import 'reset_outcome.dart';
 import 'root_maintenance_banner.dart';
@@ -209,8 +208,6 @@ class EngineScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            // iOS runs what the virtual shell can't in Linux, installed here on demand.
-            if (Theme.of(context).platform == TargetPlatform.iOS) const LinuxSection(),
             SettingsSection(
               title: l10n.phoneEngineRuntime,
               children: [
@@ -278,13 +275,7 @@ class EngineActions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final container = ProviderScope.containerOf(context, listen: false);
-    // iOS can retain a native/reset error after the installed runtime is gone.
-    // Keep the error visible, but offer installation instead of another start.
-    final iosNeedsInstall =
-        phase == RuntimePhase.error &&
-        ref.watch(operatingSystemProvider) == 'ios' &&
-        ref.watch(localRuntimeProvider.select((s) => s.status.installedVersion)) == null;
-    if (phase == RuntimePhase.notInstalled || iosNeedsInstall) {
+    if (phase == RuntimePhase.notInstalled) {
       final available = ref.watch(localRuntimeProvider.select((s) => s.available));
       return _Capsule(
         icon: available ? AppIcons.download : AppIcons.computer,

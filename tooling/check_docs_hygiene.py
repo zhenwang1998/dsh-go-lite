@@ -39,7 +39,6 @@ UNTRACKED_OR_RULE_PATHS = frozenset({
     "app/build",
     "app/android/build",
     "app/android/key.properties",
-    "app/ios/Engine",
     "docs/_wip",
     "runtime/out",
     "site/build",
@@ -48,7 +47,6 @@ UNTRACKED_OR_RULE_PATHS = frozenset({
 UNTRACKED_PREFIXES = (
     "app/build/",
     "app/android/build/",
-    "app/ios/Engine/",
     "docs/_wip/",
     "runtime/out/",
     "site/build/",
@@ -59,7 +57,6 @@ CORE_ENTRY_FILES = (
     "CONTRIBUTING.md",
     "CONTRIBUTING.en.md",
     "docs/architecture.md",
-    "app/ios/README.md",
     "app/ohos/README.md",
 )
 
