@@ -4,8 +4,7 @@
 // its own (share_panel_pages.dart).
 //
 // The state lives in a [SharePanelModel] above the panel's own page stack, so
-// going into 「链接」 and back keeps the scope, the privacy choices and a link
-// just made.
+// going into a page and back keeps the scope and the privacy choices.
 
 import 'dart:async';
 import 'dart:convert';
@@ -22,16 +21,12 @@ import '../../share_code/conversation_html.dart';
 import '../../share_code/conversation_redact.dart' show markdownWithoutImages, redactText;
 import '../../share_code/conversation_share.dart';
 import '../../share_code/share_codec.dart' show maxConversationBodyBytes;
-import '../../share_hosted/hosted_client.dart' show HostedShareException;
-import '../../share_hosted/hosted_links_state.dart' show HostedStorageException;
 import '../../state/app_info.dart';
-import '../../state/android_features.dart';
 import '../../state/artifact_files.dart';
 import '../../state/artifacts.dart';
 import '../../state/chat_state.dart';
 import '../../state/regenerate.dart' show sessionImageBytes;
 import '../../state/sessions_state.dart';
-import '../../usage/usage_stats.dart';
 import '../chat/dsh_ui/dsh_ui.dart' show dshUiPlainText;
 import '../common/app_sheet.dart';
 import '../common/sheet_navigator.dart';
@@ -249,7 +244,7 @@ class ShareBuild {
 }
 
 /// Busy states of the panel's actions.
-enum ShareWork { text, link, saving, sharing }
+enum ShareWork { text, saving, sharing }
 
 /// Everything the panel's pages show and do.
 class SharePanelModel extends ChangeNotifier {
@@ -283,7 +278,6 @@ class SharePanelModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _stopTimer?.cancel();
     _doneTimer?.cancel();
     style.dispose();
     super.dispose();
@@ -341,11 +335,6 @@ class SharePanelModel extends ChangeNotifier {
 
   /// Nothing to share yet.
   bool get isEmpty => conversation != null && !loading && shareable.isEmpty;
-
-  /// The links this app can make (null: none).
-  bool get _harmony => _ref.read(operatingSystemProvider) == 'ohos';
-
-  ConversationLinkMaker? get linkMaker => conversation == null ? null : _ref.read(conversationLinkMakerProvider);
 
   void chatChanged() {
     _card = null;
@@ -628,141 +617,14 @@ class SharePanelModel extends ChangeNotifier {
     return (await prepare()).of(ConversationFormat.markdown).text;
   }
 
-  /// Something went out (usage statistics). The panel may be gone by then.
-  void _shared() {
-    if (!_disposed) _ref.read(usageStatsProvider.notifier).count(UsageCount.share);
-  }
-
   Future<void> shareText() => _busy(ShareWork.text, () async {
     try {
       final text = await shareTextContent();
       await _ref.read(conversationOutProvider).shareText(text);
-      _shared();
     } catch (_) {
       _error = appL10n.viewShareOpenFailed;
     }
   });
-
-  // ── 链接 ─────────────────────────────────────────────────────────────────
-
-  LinkExpiry _expiry = LinkExpiry.month;
-  ConversationLink? _link;
-  Object? _linkFor;
-  ({ConversationLink link, Object key})? _stopped;
-  Timer? _stopTimer;
-
-  LinkExpiry get expiry => _expiry;
-
-  set expiry(LinkExpiry value) {
-    if (value == _expiry) return;
-    _expiry = value;
-    _error = null;
-    _notify();
-  }
-
-  /// The link made for what is shared now, at the chosen expiry.
-  ConversationLink? get link => _linkFor == (_contentKey, _expiry) ? _link : null;
-
-  /// A link just stopped, while it can still be brought back.
-  ConversationLink? get stopped => _stopped?.link;
-
-  Future<void> makeLink() => _busy(ShareWork.link, () async {
-    final maker = linkMaker;
-    if (maker == null) return;
-    final key = (_contentKey, _expiry);
-    try {
-      final built = await prepare();
-      if (built.tooLarge) return;
-      final link = await maker.upload(conversationFileBytes(built.file.text), _expiry, title: built.share.title);
-      _shared();
-      Feel.tap();
-      _link = link;
-      if (_harmony) _error = link.locallySaved ? null : appL10n.remoteHostedCreatedUnsaved;
-      _linkFor = key;
-      _stopped = null;
-      _stopTimer?.cancel();
-    } catch (e) {
-      _error = _harmony && e is HostedStorageException
-          ? appL10n.remoteHostedLoadFailed
-          : e is HostedShareException
-          ? e.message
-          : appL10n.viewShareLinkFailed;
-    }
-  });
-
-  /// 「停止分享」: the link stops working once the undo window passes.
-  Future<void> stopLink() async {
-    final maker = linkMaker;
-    final link = this.link;
-    if (maker == null || link == null) return;
-    final key = _linkFor!;
-    if (_harmony) {
-      try {
-        await maker.revoke(link);
-      } catch (_) {
-        _error = appL10n.remoteHostedStopFailed;
-        _notify();
-        return;
-      }
-      _error = null;
-    } else {
-      await maker.revoke(link);
-    }
-    _link = null;
-    _linkFor = null;
-    _stopped = (link: link, key: key);
-    _stopTimer?.cancel();
-    _stopTimer = Timer(maker.undoWindow, () {
-      _stopped = null;
-      _notify();
-    });
-    _notify();
-  }
-
-  /// Takes 「停止分享」 back.
-  Future<void> restoreLink() async {
-    final maker = linkMaker;
-    final stopped = _stopped;
-    if (maker == null || stopped == null) return;
-    if (_harmony) {
-      try {
-        await maker.restore(stopped.link);
-        _error = null;
-      } on ConversationLinkRestoreUnsaved {
-        _error = appL10n.remoteHostedUndoUnsaved;
-      } catch (_) {
-        _error = appL10n.remoteHostedUndoFailed;
-        _notify();
-        return;
-      }
-      _stopTimer?.cancel();
-    } else {
-      _stopTimer?.cancel();
-      await maker.restore(stopped.link);
-    }
-    _stopped = null;
-    _link = stopped.link;
-    _linkFor = stopped.key;
-    _notify();
-  }
-
-  Future<void> copyLink() async {
-    final link = this.link;
-    if (link == null) return;
-    await Clipboard.setData(ClipboardData(text: link.url.toString()));
-  }
-
-  Future<void> shareLink() async {
-    final link = this.link;
-    final built = _built;
-    if (link == null || built == null) return;
-    try {
-      await _ref.read(conversationOutProvider).shareText(appL10n.viewShareLinkText(built.share.title, '${link.url}'));
-    } catch (_) {
-      _error = appL10n.viewShareOpenFailed;
-      _notify();
-    }
-  }
 
   // ── 文件 ─────────────────────────────────────────────────────────────────
 
@@ -797,7 +659,6 @@ class SharePanelModel extends ChangeNotifier {
         final content = built.of(_format).text;
         await out.save(ConversationOut.fileName(built.share.title, _format), content, _format);
       }
-      _shared();
       Feel.finished();
       _fileSaved = true;
       _doneTimer?.cancel();
@@ -825,7 +686,6 @@ class SharePanelModel extends ChangeNotifier {
         final file = await out.write(ConversationOut.fileName(built.share.title, _format), content);
         await out.shareFile(file, _format);
       }
-      _shared();
     } catch (e) {
       _error = artifact != null && e is! PlatformException ? artifactErrorText(e) : appL10n.viewShareOpenFailed;
     }

@@ -1,6 +1,6 @@
 # DSH Go 远程电脑与网关
 
-手机 App 可以通过独立 Agent 主机和 Noise 网关连接电脑上的 DSH、Claude、Codex、agy 等 Agent（[蜂巢](agent-hive.md)）。Lite 已删除 Windows/Linux 桌面原生宿主，本文保留电脑主机、网关、配对与远程连接的协议设计；共享客户端代码仍服务 Android 端。
+手机 App 可以通过独立 Agent 主机和 Noise 网关连接电脑上的 DSH、Claude、Codex、agy 等 Agent（[蜂巢](agent-hive.md)）。Lite 已删除 Windows/Linux 桌面原生宿主，本文保留电脑主机、网关、配对与远程连接的协议设计；共享客户端代码仍服务 Android 端。仓库不再提供该中继服务的实现，客户端保留自建中继协议。
 
 ## 三块
 
@@ -27,7 +27,7 @@ DSH 是可选的：`GET /dsh-go/v1/dsh` 说它在不在；`POST {"action":"start
 
 ### 连接
 
-一条可靠的字节流（局域网 TCP、跨网自建零知识盲中继 [`dsh-go-relay/1`](gateway-relay.md)，或经中继带内协商升级的 WebRTC P2P 数据通道），里面是 `u16` 大端长度加一条 Noise 消息。握手用 `Noise_IK_25519_ChaChaPoly_SHA256`，prologue 是 `dsh-go-gateway/1`：发起方事先知道主机的公钥，双方的长期密钥就是身份，没有账号。普通重连时若同时配置了局域网地址与中继，发起方先给局域网短暂领先窗口再与中继竞速，只允许胜出路径发送激活 ping；一次性配对时严格先试局域网再回落中继，避免双路抢耗配对口令。
+一条可靠的字节流（局域网 TCP、跨网自建零知识盲中继 `dsh-go-relay/1`，或经中继带内协商升级的 WebRTC P2P 数据通道），里面是 `u16` 大端长度加一条 Noise 消息。握手用 `Noise_IK_25519_ChaChaPoly_SHA256`，prologue 是 `dsh-go-gateway/1`：发起方事先知道主机的公钥，双方的长期密钥就是身份，没有账号。普通重连时若同时配置了局域网地址与中继，发起方先给局域网短暂领先窗口再与中继竞速，只允许胜出路径发送激活 ping；一次性配对时严格先试局域网再回落中继，避免双路抢耗配对口令。
 
 握手的两条消息各带一段 JSON：
 

@@ -174,6 +174,8 @@ Future<MarketFile> fetchMarketFile(Uri url, {String? etag}) async {
 
 final marketIndexFetcherProvider = Provider<MarketIndexFetcher>((ref) => fetchMarketIndex);
 
+final marketFileFetcherProvider = Provider<MarketFileFetcher>((ref) => fetchMarketFile);
+
 // ── Community market file cache ──────────────────────────────────────────────
 
 /// How long a community index copy on disk is used without asking the server.
@@ -391,8 +393,7 @@ class MarketEntry {
     required this.categoryTitle,
     this.category,
     this.labels = const [],
-    this.listing,
-  }) : haystack = _haystack(plugin, category, labels, listing),
+  }) : haystack = _haystack(plugin, category, labels),
        featured = plugin.labels.contains('featured');
 
   final MarketPlugin plugin;
@@ -420,43 +421,24 @@ class MarketEntry {
 
   String? categoryTitleIn(String locale) => category?.title.resolve(locale) ?? categoryTitle;
 
-  /// The official sidecar's word on the pinned version; null outside the
-  /// official index or when the sidecar doesn't list it.
-  final DshGoListing? listing;
-
-  /// Lowercased name, titles, descriptions, category, labels, features,
-  /// keywords and author.
+  /// Lowercased name, titles, descriptions, category, labels, keywords and
+  /// author.
   final String haystack;
 
   String get name => plugin.name;
 
-  /// The official section it is listed under, if any.
-  MarketSection? get section => switch (listing) {
-    DshGoListing(tier: MarketTier.official) => MarketSection.official,
-    final listing? when listing.isAdapted => MarketSection.adapted,
-    _ => null,
-  };
+  /// The index's title in [locale].
+  String title([String locale = 'zh']) => plugin.displayTitle(locale);
 
-  /// The sidecar's title in [locale], else the index's.
-  String title([String locale = 'zh']) => listing?.title?.resolve(locale) ?? plugin.displayTitle(locale);
+  /// The index's summary in [locale].
+  String? summary([String locale = 'zh']) => plugin.displayDescription(locale);
 
-  /// The sidecar's summary in [locale], else the index's description.
-  String? summary([String locale = 'zh']) => listing?.summary?.resolve(locale) ?? plugin.displayDescription(locale);
-
-  static String _haystack(
-    MarketPlugin p,
-    MarketDeclaration? category,
-    List<MarketDeclaration> labels,
-    DshGoListing? listing,
-  ) => [
+  static String _haystack(MarketPlugin p, MarketDeclaration? category, List<MarketDeclaration> labels) => [
     p.name,
     ...?p.title?.all,
     ...?p.description?.all,
-    ...?listing?.title?.all,
-    ...?listing?.summary?.all,
     ...?category?.title.all,
     for (final label in labels) ...[label.id, ...label.title.all],
-    ...?listing?.features,
     ...p.keywords,
     ?p.author,
   ].join('\n').toLowerCase();
@@ -466,14 +448,9 @@ class MarketEntry {
   bool matches(List<String> terms) => terms.every(haystack.contains);
 }
 
-/// The two curated tiers inside the official index.
-enum MarketSection { official, adapted }
-
 /// The fetched index plus derived entries.
 class MarketCatalog {
-  /// [listings] (the official sidecar) apply to the version the index pins;
-  /// one written for another version is ignored.
-  MarketCatalog(this.index, {Map<String, DshGoListing> listings = const {}})
+  MarketCatalog(this.index)
     : entries = [
         for (final plugin in index.plugins)
           MarketEntry(
@@ -484,47 +461,8 @@ class MarketCatalog {
             labels: [
               for (final id in plugin.labels) ?index.labels[id],
             ],
-            listing: listings[plugin.name]?.version == plugin.latest.version ? listings[plugin.name] : null,
           ),
       ];
-
-  MarketCatalog._(this.index, this.entries);
-
-  /// [all] with [official]'s entry in place of its own for the same package
-  /// (the pinned version and its risk), and the official entries [all]
-  /// doesn't have added at the end. Keeps [all]'s declarations first and
-  /// appends any official-only category/label declarations.
-  factory MarketCatalog.merged(MarketCatalog all, MarketCatalog official) {
-    final listed = {for (final e in all.entries) e.name};
-    final entries = [
-      for (final e in all.entries) official.byName[e.name] ?? e,
-      for (final e in official.entries)
-        if (!listed.contains(e.name)) e,
-    ];
-    final categories = {
-      ...all.index.categories,
-      for (final e in official.index.categories.entries)
-        if (!all.index.categories.containsKey(e.key)) e.key: e.value,
-    };
-    final labels = {
-      ...all.index.labels,
-      for (final e in official.index.labels.entries)
-        if (!all.index.labels.containsKey(e.key)) e.key: e.value,
-    };
-    return MarketCatalog._(
-      MarketIndex(
-        url: all.index.url,
-        title: all.index.title,
-        description: all.index.description,
-        categories: categories,
-        labels: labels,
-        sortKeys: all.index.sortKeys,
-        plugins: [for (final e in entries) e.plugin],
-        issues: all.index.issues,
-      ),
-      entries,
-    );
-  }
 
   final MarketIndex index;
   final List<MarketEntry> entries;
@@ -550,192 +488,6 @@ final marketCatalogProvider = FutureProvider<MarketCatalog>((ref) {
   return ref.watch(communityMarketFetcherProvider)(source);
 }, retry: (_, _) => null);
 
-// ── Official index ───────────────────────────────────────────────────────────
-
-/// The official market (docs/design/plugin-seams.md): a format-1 index with
-/// one pinned version per plugin, and the DSH Go sidecar (`dsh-go.json`)
-/// beside it, read from [officialMarketBases]. Wherever it was read, the
-/// index is the Worker's (this URL resolves its links).
-const officialIndexUrl = 'https://go.chimneys.ai/market/index.json';
-
-/// Where both files are read, in turn: the public bucket the Worker's cron
-/// writes (no Worker request), then the Worker.
-const officialMarketBases = ['https://dl.chimneys.ai/market/', 'https://go.chimneys.ai/market/'];
-
-/// How long the copy on the phone is used without asking the server.
-const officialMarketFresh = Duration(hours: 6);
-
-const _officialCopyKey = 'market.official';
-
-typedef OfficialMarketFetcher = Future<MarketCatalog> Function();
-
-bool _notPublished(Object? error) => error is MarketFetchException && error.statusCode == 404;
-
-/// The last official catalog that read well, kept between sessions.
-typedef _OfficialCopy = ({String index, String? indexTag, String sidecar, String? sidecarTag, DateTime at});
-
-Future<_OfficialCopy?> _readOfficialCopy() async {
-  try {
-    final json =
-        jsonDecode((await SharedPreferences.getInstance()).getString(_officialCopyKey)!) as Map<String, Object?>;
-    return (
-      index: json['index']! as String,
-      indexTag: json['indexTag'] as String?,
-      sidecar: json['sidecar']! as String,
-      sidecarTag: json['sidecarTag'] as String?,
-      at: DateTime.parse(json['at']! as String),
-    );
-  } catch (_) {
-    return null; // none yet, or unreadable: as if none
-  }
-}
-
-Future<void> _writeOfficialCopy(_OfficialCopy copy) async {
-  try {
-    await (await SharedPreferences.getInstance()).setString(
-      _officialCopyKey,
-      jsonEncode({
-        'index': copy.index,
-        'indexTag': copy.indexTag,
-        'sidecar': copy.sidecar,
-        'sidecarTag': copy.sidecarTag,
-        'at': copy.at.toUtc().toIso8601String(),
-      }),
-    );
-  } catch (_) {
-    // No preferences (tests without a mock): the next session asks again.
-  }
-}
-
-Future<MarketCatalog> _officialCatalog(String index, MarketSidecar sidecar) async {
-  final url = Uri.parse(officialIndexUrl);
-  return MarketCatalog(await Isolate.run(() => parseMarketIndexText(index, url)), listings: sidecar.plugins);
-}
-
-/// Both files from [base]. A sidecar that is missing or not schema 1 leaves
-/// the plugins without a tier; one that can't be fetched fails the read, so a
-/// network problem doesn't pass for 暂无. The pair is kept when every plugin
-/// has its listing for the pinned version (the edge may briefly serve one
-/// file newer than the other).
-Future<MarketCatalog> _readOfficial(String base, MarketFileFetcher get, _OfficialCopy? copy) async {
-  final sidecarFile = get(Uri.parse('${base}dsh-go.json'), etag: copy?.sidecarTag);
-  unawaited(sidecarFile.then((_) {}, onError: (Object _) {}));
-  final indexFile = await get(Uri.parse('${base}index.json'), etag: copy?.indexTag);
-  final index = indexFile.text ?? copy!.index;
-  String? sidecarText;
-  String? sidecarTag;
-  var sidecar = MarketSidecar.empty;
-  try {
-    final file = await sidecarFile;
-    sidecarText = file.text ?? copy!.sidecar;
-    sidecarTag = file.etag;
-    sidecar = parseMarketSidecarText(sidecarText);
-  } on MarketIndexException {
-    sidecarText = null;
-  } on MarketFetchException catch (error) {
-    if (!_notPublished(error)) rethrow;
-  }
-  final catalog = await _officialCatalog(index, sidecar);
-  if (sidecarText != null && catalog.entries.every((e) => e.listing != null)) {
-    await _writeOfficialCopy((
-      index: index,
-      indexTag: indexFile.etag,
-      sidecar: sidecarText,
-      sidecarTag: sidecarTag,
-      at: DateTime.now(),
-    ));
-  }
-  return catalog;
-}
-
-/// The official catalog: the copy on the phone while it is younger than
-/// [officialMarketFresh] (unless [refresh]); else both files from the first
-/// of [officialMarketBases] that serves them, sending the copy's ETags (304:
-/// still current); else, offline, the copy at any age. Without a copy, an
-/// index published nowhere (404) is an empty market and other failures fail.
-Future<MarketCatalog> fetchOfficialMarket({MarketFileFetcher get = fetchMarketFile, bool refresh = false}) async {
-  final copy = await _readOfficialCopy();
-  if (copy != null && !refresh && DateTime.now().difference(copy.at) < officialMarketFresh) {
-    return _officialCatalog(copy.index, parseMarketSidecarText(copy.sidecar));
-  }
-  Object? failure;
-  for (final base in officialMarketBases) {
-    try {
-      return await _readOfficial(base, get, copy);
-    } on Object catch (error) {
-      failure = error;
-    }
-  }
-  if (copy != null) return _officialCatalog(copy.index, parseMarketSidecarText(copy.sidecar));
-  if (_notPublished(failure)) {
-    return MarketCatalog(MarketIndex(url: Uri.parse(officialIndexUrl), title: LocalizedText.plain('go.chimneys.ai')));
-  }
-  throw failure!;
-}
-
-/// The first read in a session may use the copy on the phone; any later one
-/// is a pull to refresh or 重试 (both invalidate [officialMarketProvider]) and
-/// asks the server.
-final officialMarketFetcherProvider = Provider<OfficialMarketFetcher>((ref) {
-  final get = ref.watch(marketFileFetcherProvider);
-  var reads = 0;
-  return () => fetchOfficialMarket(get: get, refresh: reads++ > 0);
-});
-
-final marketFileFetcherProvider = Provider<MarketFileFetcher>((ref) => fetchMarketFile);
-
-/// Read once per app session (the copy on the phone may answer:
-/// [fetchOfficialMarket]); the chat's 生成 entry reads it too (the media
-/// plugin it offers).
-final officialMarketProvider = FutureProvider<MarketCatalog>(
-  (ref) => ref.watch(officialMarketFetcherProvider)(),
-  retry: (_, _) => null,
-);
-
-/// Community directory with the official entries merged in (so pinned versions
-/// and risk flags win for packages listed in both); community alone while the
-/// official index loads or if it failed.
-final marketAllProvider = Provider<AsyncValue<MarketCatalog>>((ref) {
-  final official = ref.watch(officialMarketProvider).value;
-  return ref
-      .watch(marketCatalogProvider)
-      .whenData((all) => official == null ? all : MarketCatalog.merged(all, official));
-});
-
-/// [section]'s entries passing [filter], in index or [filter.sort] order.
-List<MarketEntry> marketSection(
-  MarketCatalog official,
-  MarketSection section,
-  MarketFilter filter, {
-  MarketStatsSnapshot? stats,
-  MarketEngagementState? engagement,
-}) => filterOfficialMarket(
-  official,
-  filter.copyWith(
-    scope: section == MarketSection.official ? OfficialMarketScope.official : OfficialMarketScope.adapted,
-  ),
-  stats: stats,
-  engagement: engagement,
-);
-
-/// The app's own version, for `dshGo.minApp`.
-final appVersionProvider = Provider<AppVersion>((ref) => AppVersion.tryParse(AppInfo.version)!);
-
-/// The version [entry] needs when this app is older: it shows but doesn't
-/// install. Null when it can be installed.
-AppVersion? marketNeedsApp(MarketEntry entry, AppVersion app) {
-  final min = entry.listing?.minApp;
-  return min != null && min.isNewerThan(app) ? min : null;
-}
-
-/// [installed] (the host's copy of [entry]'s package) is a withdrawn version.
-bool marketBlockedInstall(MarketEntry entry, PluginBundle? installed) {
-  final version = installed?.version;
-  return version != null &&
-      (installed!.installed || installed.availability == 'profile') &&
-      (entry.listing?.blockedVersions.contains(version) ?? false);
-}
-
 typedef NpmIntegrityReader = Future<String?> Function(String name, String version);
 
 /// What npm reports as `dist.integrity` for `name@version` (the public
@@ -743,21 +495,19 @@ typedef NpmIntegrityReader = Future<String?> Function(String name, String versio
 ///
 /// The host can't be asked: `pluginManager/inspect` and the install result
 /// carry no integrity, and pnpm checks the tarball against whichever
-/// registry the host uses without saying what it saw. So this proves the
-/// registry serves the version the market checked, not the host's download.
+/// registry the host uses without saying what it saw.
 final npmIntegrityProvider = Provider<NpmIntegrityReader>((ref) {
   final net = ref.watch(shareNetProvider);
   return (name, version) async =>
       (await net.npmFacts(name, version).timeout(const Duration(seconds: 10), onTimeout: () => null))?.integrity;
 });
 
-/// [entry]'s pinned `name@version`; an npm entry the sidecar gives an
-/// integrity for is checked against the registry before pnpm runs.
+/// [entry]'s newest version as an install request, replacing the installed
+/// copy when [replace] is true.
 PluginInstallRequest marketInstallRequest(MarketEntry entry, {bool replace = false}) {
   final plugin = entry.plugin;
   final latest = plugin.latest;
   final target = latest.installTarget(plugin.name);
-  final integrity = latest.source is MarketNpmSource ? entry.listing?.integrity : null;
   return PluginInstallRequest(
     name: plugin.name,
     spec: target.spec,
@@ -765,7 +515,6 @@ PluginInstallRequest marketInstallRequest(MarketEntry entry, {bool replace = fal
     title: entry.title(AppLocale.current.languageCode),
     published: latest.published,
     replaceInstalled: replace,
-    integrity: integrity == null ? null : (version: latest.version, integrity: integrity),
   );
 }
 
@@ -798,20 +547,13 @@ bool isWebOnlyPlugin(MarketPlugin plugin, MarketIndex index) {
 
 // ── Views, filters & facets ──────────────────────────────────────────────────
 
-/// The two independent views inside 「插件市场」.
-enum MarketView { official, community }
-
-/// Scope filter inside 「DSH Go 市场」.
-enum OfficialMarketScope { all, official, adapted }
-
-/// Search box, scope, category chip, multi-select tags, sort order and web-only switch.
+/// Search box, category chip, multi-select tags, sort order and web-only switch.
 class MarketFilter {
   const MarketFilter({
     this.query = '',
     this.category,
     this.tags = const {},
     this.showWebOnly = false,
-    this.scope = OfficialMarketScope.all,
     this.sort = MarketSort.defaultOrder,
   });
 
@@ -825,13 +567,10 @@ class MarketFilter {
 
   final bool showWebOnly;
 
-  /// Scope within the official market view.
-  final OfficialMarketScope scope;
-
-  /// Sort order for the active view.
+  /// Sort order for the listing.
   final MarketSort sort;
 
-  bool get hasActiveFilters => category != null || tags.isNotEmpty || scope != OfficialMarketScope.all;
+  bool get hasActiveFilters => category != null || tags.isNotEmpty;
 
   List<String> get terms =>
       query.trim().toLowerCase().split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList(growable: false);
@@ -841,48 +580,27 @@ class MarketFilter {
     String? Function()? category,
     Set<String>? tags,
     bool? showWebOnly,
-    OfficialMarketScope? scope,
     MarketSort? sort,
   }) => MarketFilter(
     query: query ?? this.query,
     category: category == null ? this.category : category(),
     tags: tags ?? this.tags,
     showWebOnly: showWebOnly ?? this.showWebOnly,
-    scope: scope ?? this.scope,
     sort: sort ?? this.sort,
   );
 }
 
-/// Independent filters for 「DSH Go 市场」 and 「社区目录」 with a shared search query.
+/// The community directory's filter state with its search query.
 class MarketBrowseState {
-  const MarketBrowseState({
-    this.view = MarketView.official,
-    this.query = '',
-    this.official = const MarketFilter(),
-    this.community = const MarketFilter(),
-  });
+  const MarketBrowseState({this.query = '', this.filter = const MarketFilter()});
 
-  final MarketView view;
   final String query;
-  final MarketFilter official;
-  final MarketFilter community;
+  final MarketFilter filter;
 
-  MarketFilter get active => filterFor(view);
+  MarketFilter get active => filter.copyWith(query: query);
 
-  MarketFilter filterFor(MarketView which) =>
-      (which == MarketView.official ? official : community).copyWith(query: query);
-
-  MarketBrowseState copyWith({
-    MarketView? view,
-    String? query,
-    MarketFilter? official,
-    MarketFilter? community,
-  }) => MarketBrowseState(
-    view: view ?? this.view,
-    query: query ?? this.query,
-    official: official ?? this.official,
-    community: community ?? this.community,
-  );
+  MarketBrowseState copyWith({String? query, MarketFilter? filter}) =>
+      MarketBrowseState(query: query ?? this.query, filter: filter ?? this.filter);
 }
 
 class MarketBrowseController extends Notifier<MarketBrowseState> {
@@ -890,110 +608,44 @@ class MarketBrowseController extends Notifier<MarketBrowseState> {
   MarketBrowseState build() {
     ref.listen(communityMarketSourceProvider, (previous, next) {
       if (previous != null && previous.id != next.id) {
-        state = state.copyWith(
-          community: state.community.copyWith(category: () => null, tags: const {}),
-        );
+        state = state.copyWith(filter: state.filter.copyWith(category: () => null, tags: const {}));
       }
     });
     return const MarketBrowseState();
   }
 
-  void setView(MarketView view) {
-    if (state.view != view) state = state.copyWith(view: view);
-  }
-
   void setQuery(String query) => state = state.copyWith(query: query);
 
-  void _updateActive(MarketFilter Function(MarketFilter current) transform) {
-    if (state.view == MarketView.official) {
-      state = state.copyWith(official: transform(state.official));
-    } else {
-      state = state.copyWith(community: transform(state.community));
-    }
+  void setCategory(String? category) =>
+      state = state.copyWith(filter: state.filter.copyWith(category: () => category));
+
+  void toggleTag(String tag) {
+    final next = {...state.filter.tags};
+    if (!next.remove(tag)) next.add(tag);
+    state = state.copyWith(filter: state.filter.copyWith(tags: Set.unmodifiable(next)));
   }
 
-  void setScope(OfficialMarketScope scope) =>
-      state = state.copyWith(official: state.official.copyWith(scope: scope));
+  void setShowWebOnly(bool show) => state = state.copyWith(filter: state.filter.copyWith(showWebOnly: show));
 
-  void setCategory(String? category) => _updateActive((f) => f.copyWith(category: () => category));
+  void setSort(MarketSort sort) => state = state.copyWith(filter: state.filter.copyWith(sort: sort));
 
-  void toggleTag(String tag) => _updateActive((f) {
-    final next = {...f.tags};
-    if (!next.remove(tag)) next.add(tag);
-    return f.copyWith(tags: Set.unmodifiable(next));
-  });
-
-  void setShowWebOnly(bool show) =>
-      state = state.copyWith(community: state.community.copyWith(showWebOnly: show));
-
-  void setSort(MarketSort sort) => _updateActive((f) => f.copyWith(sort: sort));
-
-  void resetFilters() => _updateActive(
-    (f) => f.copyWith(category: () => null, tags: const {}, scope: OfficialMarketScope.all),
-  );
+  void resetFilters() =>
+      state = state.copyWith(filter: state.filter.copyWith(category: () => null, tags: const {}));
 }
 
 final marketBrowseProvider = NotifierProvider<MarketBrowseController, MarketBrowseState>(MarketBrowseController.new);
 
-/// The active view's effective [MarketFilter] (with the shared search query).
+/// The community directory's effective [MarketFilter] (with the search query).
 final marketFilterProvider = Provider<MarketFilter>((ref) => ref.watch(marketBrowseProvider).active);
 
-List<MarketEntry> _sortMarketEntries(
-  List<MarketEntry> entries,
-  MarketSort sort, {
-  MarketStatsSnapshot? stats,
-  MarketEngagementState? engagement,
-}) => sortByEngagement<MarketEntry>(
+List<MarketEntry> _sortMarketEntries(List<MarketEntry> entries, MarketSort sort) => sortByEngagement<MarketEntry>(
   entries,
   sort,
-  statsOf: (entry) {
-    final base = stats?.pluginStats(entry.name);
-    if (engagement == null) return base;
-    return engagement.resolve(
-      pluginStatsTarget(entry.name),
-      base,
-      snapshotGeneratedAt: stats?.generatedAt,
-    );
-  },
   dateOf: (entry) => entry.plugin.latest.published,
 );
 
-/// Official-market entries passing [filter], ordered by [filter.sort].
-/// Includes all listed packages under [OfficialMarketScope.all], or narrows to
-/// 「官方」 / 「适配 DSH Go」.
-List<MarketEntry> filterOfficialMarket(
-  MarketCatalog official,
-  MarketFilter filter, {
-  MarketStatsSnapshot? stats,
-  MarketEngagementState? engagement,
-}) {
-  final terms = filter.terms;
-  final category = filter.category;
-  final tags = filter.tags;
-  final matched = [
-    for (final entry in official.entries)
-      if (_matchesScope(entry, filter.scope) &&
-          (category == null || entry.plugin.category == category) &&
-          (tags.isEmpty || tags.every(entry.plugin.labels.contains)) &&
-          (terms.isEmpty || entry.matches(terms)))
-        entry,
-  ];
-  return _sortMarketEntries(matched, filter.sort, stats: stats, engagement: engagement);
-}
-
-bool _matchesScope(MarketEntry entry, OfficialMarketScope scope) => switch (scope) {
-  OfficialMarketScope.all => true,
-  OfficialMarketScope.official => entry.section == MarketSection.official,
-  OfficialMarketScope.adapted => entry.section == MarketSection.adapted,
-};
-
 /// Community entries passing [filter], ordered by [filter.sort]. Pure for testing.
-List<MarketEntry> filterMarket(
-  MarketCatalog catalog,
-  MarketFilter filter, {
-  MarketStatsSnapshot? stats,
-  MarketEngagementState? engagement,
-}) {
+List<MarketEntry> filterMarket(MarketCatalog catalog, MarketFilter filter) {
   final terms = filter.terms;
   final category = filter.category;
   final tags = filter.tags;
@@ -1005,7 +657,7 @@ List<MarketEntry> filterMarket(
           (terms.isEmpty || entry.matches(terms)))
         entry,
   ];
-  return _sortMarketEntries(matched, filter.sort, stats: stats, engagement: engagement);
+  return _sortMarketEntries(matched, filter.sort);
 }
 
 /// How many entries the web-only switch hides for the current filter.
@@ -1034,10 +686,8 @@ List<MarketDeclaration> marketCategoriesFor(
 
 /// Tag/label chips available for [entries].
 ///
-/// For the official market, keep index declaration order with no limit.
-/// For community catalogs (e.g. DSH Market Pro's 86 labels), strip numeric
-/// `stars-*` and `npm`/`git` buckets, sort by hit count, and cap at [limit]
-/// while always preserving currently [selected] tags.
+/// Strips numeric `stars-*` and `npm`/`git` buckets, sorts by hit count, and
+/// caps at [limit] while always preserving currently [selected] tags.
 List<MarketDeclaration> marketTagsFor(
   MarketCatalog catalog,
   Iterable<MarketEntry> entries, {

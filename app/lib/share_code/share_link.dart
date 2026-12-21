@@ -9,16 +9,16 @@
 // server. `<code>` is `<data>.<sum>` (share_codec.dart).
 
 import '../links/link_router.dart' show appLinkScheme;
-import '../share_hosted/hosted_config.dart' show legacyShareHostOrigin, shareHostOrigin;
 import 'share_models.dart';
 
-/// The static landing page (site/share/), served by the share host next to
-/// hosted conversation links (docs/design/sharing.md). App Links would
-/// also need the manifest and an assetlinks.json on that domain.
-const shareLandingUrl = '$shareHostOrigin/share/';
+/// The static landing page (site/share/) for local share codes
+/// (docs/design/sharing.md). App Links would also need the manifest and an
+/// assetlinks.json on that domain.
+const _shareHostOrigin = 'https://ccch1mneyyy.github.io/dsh-go';
+const shareLandingUrl = '$_shareHostOrigin/share/';
 
 /// Previous landing addresses that the app still reads.
-const legacyShareLandingUrls = ['$legacyShareHostOrigin/share/', 'https://ccch1mneyyy.github.io/dsh-go/share/'];
+const legacyShareLandingUrls = ['https://go.chimneys.ai/share/', 'https://go.dshtui.com/share/'];
 
 /// The current landing page first, then the old ones.
 const _landingUrls = [shareLandingUrl, ...legacyShareLandingUrls];

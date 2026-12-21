@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dsh_app/companion/companion_agent.dart';
 import 'package:dsh_app/companion/companion_agent_task_ui.dart';
+import 'package:dsh_app/companion/companion_auxiliary_model.dart';
 import 'package:dsh_app/companion/companion_mind.dart';
 import 'package:dsh_app/companion/companion_hive.dart';
 import 'package:dsh_app/companion/companion_initiative.dart';
@@ -471,7 +472,7 @@ class TestCompanion {
         activeHostProvider.overrideWith(_Host.new),
         companionMemoryOwnerProvider(root.absolute.path).overrideWith((ref) => memory),
         companionHiveNowProvider.overrideWithValue(() => now),
-        companionSocialRouteProvider.overrideWithValue(() async => words),
+        companionAuxiliaryRouteProvider.overrideWithValue(() async => words),
         activeConnectionProvider.overrideWithValue(
           AsyncData(HostConnection(client: DshClient(DshConnection(Uri.parse('http://127.0.0.1:9'))), isLocal: false)),
         ),

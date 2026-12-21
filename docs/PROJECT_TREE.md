@@ -51,7 +51,6 @@ dsh-go-lite/
 │   ├── phone_task_benchmark/手机操控评测
 │   └── check_*.py / test_*.py 文档卫生、运行时包、APK 检查与测试
 ├── services/                云端服务（200 文件）
-│   ├── share-worker/        Cloudflare Worker：分享、市场、工坊、盲信箱、鲸屿认领、统计
 │   └── gateway-relay/       零知识网关盲中继（Node/Docker 与 Cloudflare Workers）
 ├── sdk/plugin-kit/          原生插件作者 SDK（MIT，96 文件）
 ├── examples/plugins/        原生插件示例（MIT，94 文件）
@@ -92,18 +91,16 @@ dsh-go-lite/
 | `themes/` | 10 | 主题包与强调色 |
 | `update/` | 10 | 应用更新 |
 | `forum/` | 10 | 论坛（Discourse）客户端 |
-| `share_code/` / `share_hosted/` | 19 / 5 | 分享码脱敏导出、端到端加密托管链接 |
+| `share_code/` | 19 | 分享码脱敏导出与本地回放 |
 | `launch/` / `notify/` / `wallpaper/` | 8 / 6 / 7 | 启动入口、通知、壁纸 |
-| `whale_island/` | 4 | 鲸屿 3D 盒庭 |
-| `workshop/` | 8 | 创意工坊 |
-| `usage/` | 4 | 匿名使用统计 |
+| `workshop/` | 7 | 本地 pack 模型/导出/receipt、HTTP 与 GitHub 登录支撑（在线工坊客户端已移除） |
 | `feel/` / `performance/` / `media/` / `secrets/` / `clipboard/` | 2 / 3 / 4 / 1 / 3 | 触感、性能、媒体、安全存储、剪贴板 |
 | `root/` | 2 | Root 门控终端 Dart 层 |
 | 顶层文件 | — | `main.dart`、`app.dart` |
 
 ### `app/lib/ui/` 页面域
 
-`access/`、`account/`、`agents/`、`bots/`、`chat/`（202 文件）、`common/`、`community/`、`companion/`、`cordis/`、`engine/`、`engine_settings/`、`features/`、`files/`、`forum/`、`fx/`、`hive/`、`launch/`、`modes/`、`notify/`、`onboarding/`、`pets/`、`phone/`、`plugins/`（79 文件）、`providers/`、`remote/`（44 文件）、`replay/`、`root/`、`safe_mode/`、`session/`、`settings/`（52 文件）、`share/`、`share_code/`、`share_hosted/`、`shell/`、`speech/`、`star/`、`tavern/`（67 文件）、`terminal/`、`theme/`、`update/`、`wallpaper/`、`web/`、`whale_island/`、`workshop/`、`workspace/`。
+`access/`、`account/`、`agents/`、`bots/`、`chat/`（202 文件）、`common/`、`community/`、`companion/`、`cordis/`、`engine/`、`engine_settings/`、`features/`、`files/`、`forum/`、`fx/`、`hive/`、`launch/`、`modes/`、`notify/`、`onboarding/`、`pets/`、`phone/`、`plugins/`（79 文件）、`providers/`、`remote/`（44 文件）、`replay/`、`root/`、`safe_mode/`、`session/`、`settings/`（52 文件）、`share/`、`share_code/`、`shell/`、`speech/`、`tavern/`（67 文件）、`terminal/`、`theme/`、`update/`、`wallpaper/`、`web/`、`workshop/`、`workspace/`。
 
 ## 3. Android 原生层 `app/android/`
 

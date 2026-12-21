@@ -57,7 +57,6 @@ import '../../state/app_mode_state.dart';
 import '../../state/android_features.dart';
 import '../../state/chat_state.dart';
 import '../../state/connection_state.dart';
-import '../../state/easter_egg_state.dart';
 import '../../state/hive_state.dart' show hiveProvider;
 import '../../state/hosts_state.dart';
 import '../../state/models_state.dart';
@@ -67,8 +66,6 @@ import '../../state/settings_state.dart';
 import '../../state/voice_model_state.dart';
 import '../../state/voice_settings.dart';
 import '../../state/voice_state.dart';
-import '../../state/workshop_catalog_state.dart' show WorkshopKindFilter, workshopCatalogProvider;
-import '../../usage/usage_stats.dart';
 import '../../state/artifacts.dart' show sessionArtifactsProvider;
 import '../chat/chat_screen.dart';
 import '../chat/artifact_preview.dart' show PreviewHost;
@@ -80,7 +77,6 @@ import '../chat/render/markdown_image.dart' show MarkdownImageScope;
 import '../chat/voice/voice_controller.dart';
 import '../common/app_dialog.dart';
 import '../common/app_sheet.dart';
-import '../common/brief_notice.dart';
 import '../common/discard_guard.dart';
 import '../common/empty_view.dart';
 import '../common/fade_in.dart';
@@ -96,7 +92,6 @@ import '../theme/semantic_colors.dart';
 import '../theme/motion.dart';
 import '../theme/surfaces.dart';
 import '../shell/page_frame.dart';
-import '../workshop/workshop_screen.dart';
 import '../workspace/directory_picker.dart';
 import 'companion_appearance_sheet.dart';
 import 'companion_ask.dart';
@@ -124,11 +119,6 @@ import '../speech/voice_call_page.dart' show openVoiceCall;
 import 'companion_voice_page.dart';
 import 'companion_stage.dart';
 import 'companion_tasks_page.dart';
-import '../../companion/social/social_models.dart';
-import 'social/porch_page.dart';
-import 'social/porch_sheets.dart';
-import 'social/porch_style.dart' show socialFailureText;
-import 'social/postcard.dart';
 
 /// The person removed her pack: the one inside the app waits to be asked for.
 const _packRemovedKey = 'companion_pack_removed';
@@ -521,19 +511,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   void initState() {
     super.initState();
     _mapHandoff = CompanionMapHandoff(ref.read(companionMapsProvider));
-    // Anonymous usage statistics: the room was opened once more.
-    ref.read(usageStatsProvider.notifier).count(UsageCount.room);
-    // Say whether a visit has paused or failed before acknowledging the notice.
-    ref.listenManual(companionSocialProvider.select((s) => s.visitFailure), (_, failure) {
-      if (failure == null || !mounted) return;
-      final social = ref.read(companionSocialProvider);
-      final paused = failure == SocialFailure.visitFailed && social.outing != null && social.hasRetryableVisits;
-      showBriefNotice(
-        _themedContext ?? context,
-        paused ? context.l10n.porchVisitStalled : socialFailureText(context.l10n, failure),
-      );
-      ref.read(companionSocialProvider.notifier).acknowledgeHomecoming();
-    });
     _initiative = ref.read(companionInitiativeProvider);
     // How often she may speak up: the person's pick, followed as it changes.
     // The gate keeps the owner's clocks, so a line's deadline means the same to both.
@@ -1101,39 +1078,9 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   Future<void> _greet(DateTime? lastVisit, bool Function() current) async {
     final now = DateTime.now();
     final greeting = companionGreeting(now, lastVisit ?? await companionLastSeen());
-    final easterEgg = ref.read(easterEggProvider.notifier);
-    await easterEgg.ready;
     unawaited(companionMarkSeen(now));
     if (!mounted || !_takeGreeting(current)) return;
     final l10n = context.l10n;
-    if (easterEgg.takeStargazerEcho(now: now)) {
-      _stage.command('emotion', {'name': 'happy', 'hold': 3800});
-      _stage.command('action', {'name': 'wave'});
-      _say(l10n.companionGreetStargazer);
-      return;
-    }
-    if (easterEgg.takeCompanionEcho(now: now)) {
-      _stage.command('emotion', {'name': 'happy', 'hold': 3600});
-      _stage.command('action', {'name': 'hop'});
-      _say(l10n.companionGreetEasterEgg);
-      return;
-    }
-    if (easterEgg.takeWorkshopEcho(now: now) case final echo?) {
-      _stage.command('emotion', {'name': 'happy', 'hold': 3800});
-      _stage.command('action', {'name': 'hop'});
-      _say(switch (echo.kind) {
-        WorkshopMilestoneKind.likes =>
-          echo.topWorkTitle != null
-              ? l10n.companionGreetWorkshopLikesWork(echo.topWorkTitle!, echo.total)
-              : l10n.companionGreetWorkshopLikes(echo.total),
-        WorkshopMilestoneKind.downloads =>
-          echo.topWorkTitle != null
-              ? l10n.companionGreetWorkshopDownloadsWork(echo.topWorkTitle!, echo.total)
-              : l10n.companionGreetWorkshopDownloads(echo.total),
-      });
-      return;
-    }
-    easterEgg.syncAmbientBadges(now: now, hasCompanion: true);
     final (line, emotion, action) = switch (greeting) {
       CompanionGreeting.firstTime => (_firstHello(l10n), 'shy', 'wave'),
       CompanionGreeting.morning => (l10n.companionGreetMorning, 'happy', 'wave'),
@@ -1623,19 +1570,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         probe: probe,
         note: note,
         current: probe.adapted ? await companionAdapterRead(store.pack) : null,
-        onUsage: (usage) {
-          final input = usage.reportedInputTokens;
-          if (mounted && (input != null || usage.outputTokens != null)) {
-            // Add only reported components; zero here means no telemetry
-            // increment. The usage receipt retains unknown fields as null.
-            ref.read(usageStatsProvider.notifier).tokens(input ?? 0, usage.outputTokens ?? 0);
-          }
-        },
-        onUsageSettled: (usage, {required partial}) {
-          if (mounted) {
-            ref.read(usageStatsProvider.notifier).tokenUsage(UsageTokenSource.companion, usage, partial: partial);
-          }
-        },
       );
       await companionAdapterWrite(store.pack, probe, adapter);
       if (!mounted) return;
@@ -1981,46 +1915,11 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     if (mounted) _queueObserve();
   }
 
-  // ── 门廊: back from a visit ───────────────────────────────────────────────
-
-  /// The postcard of the trip she last told the owner about, and the words she
-  /// said: its pill shows only while those words are still on screen.
-  String? _homecomingId;
-  String? _homecomingLine;
-
-  void _welcomeHome(VisitPostcard postcard) {
-    _homecomingId = postcard.id;
-    _homecomingLine = postcard.report;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _say(postcard.report);
-      ref.read(companionSocialProvider.notifier).acknowledgeHomecoming();
-    });
-  }
-
-  void _openPostcard(String id) {
-    final postcard = ref.read(companionSocialProvider).postcards.where((p) => p.id == id).firstOrNull;
-    if (postcard == null) return;
-    final sheetContext = _themedContext ?? context;
-    unawaited(
-      showPostcardSheet(
-        sheetContext,
-        postcard: postcard,
-        onVisitIsland: (card) => openNeighborIsland(sheetContext, card),
-        onVisitBack: (neighbor) {
-          Navigator.of(sheetContext).pop();
-          unawaited(showVisitSendSheet(sheetContext, neighbor));
-        },
-      ),
-    );
-  }
-
   CompanionActivity get _activity {
     if (_asleep) return CompanionActivity.sleeping;
     if (_sending || (_running && _bubble == null)) return CompanionActivity.thinking;
     if (_running) return CompanionActivity.speaking;
     if (_focus.hasFocus || _voice.active) return CompanionActivity.listening;
-    if (ref.read(companionSocialProvider).outing != null) return CompanionActivity.away;
     return switch (_home) {
       'snack' => CompanionActivity.snacking,
       'play' => CompanionActivity.playing,
@@ -2330,8 +2229,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
       if (!mounted) return;
       setState(() {
         // A report still waiting is the one who left's: never told under the next one's name.
-        _homecomingId = ref.read(companionSocialProvider).homecoming?.id ?? _homecomingId;
-        _homecomingLine = null;
         _setCharacter(identity.character, identity.key);
         _failure = null;
         _stageRun++;
@@ -2402,66 +2299,10 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     }
   }
 
-  /// Another companion: from a file, or from 创意工坊.
+  /// Another companion: from a file.
   Future<void> _addCompanion() async {
-    final l10n = context.l10n;
-    final workshop = ref.read(workshopAvailableProvider);
-    final choice = await showAppSheet<String>(
-      context,
-      builder: (sheet) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SettingsTile(
-              icon: AppIcons.folder,
-              tinted: false,
-              title: l10n.companionSetupImport,
-              onTap: () => Navigator.pop(sheet, 'file'),
-            ),
-            if (workshop)
-              SettingsTile(
-                icon: AppIcons.workshop,
-                tinted: false,
-                title: l10n.companionSetupWorkshop,
-                onTap: () => Navigator.pop(sheet, 'workshop'),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (!mounted) return;
-    switch (choice) {
-      case 'file':
-        await _import();
-        if (mounted && widget.sections) _selectTab(_CompanionTab.room);
-      case 'workshop':
-        ref.read(workshopCatalogProvider.notifier).setKind(WorkshopKindFilter.companion);
-        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WorkshopScreen()));
-        await _afterRosterWorkshop();
-    }
-  }
-
-  /// Back from 创意工坊: whoever it put in the room moves in.
-  Future<void> _afterRosterWorkshop() async {
-    final store = _store;
-    if (store == null || !mounted) return;
-    final identity = await store.characterIdentity();
-    if (!mounted) return;
-    if (identity.key != _characterSourceKey) {
-      setState(() {
-        _setCharacter(identity.character, identity.key);
-        _failure = null;
-        _stageReady = false;
-        _stageRun++;
-        _phase = _Phase.stage;
-      });
-      _attachment.updateCharacter(_character, _moves, sourceKey: _characterSourceKey);
-      if (widget.sections) _selectTab(_CompanionTab.room);
-    } else {
-      await _loadRoster();
-      // The same character updated: her stage was stopped for it.
-      await _afterWorkshop();
-    }
+    await _import();
+    if (mounted && widget.sections) _selectTab(_CompanionTab.room);
   }
 
   void _resetConversation() {
@@ -3588,47 +3429,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     _attachment.updateCharacter(_character, _moves, sourceKey: _characterSourceKey);
   }
 
-  /// No companion yet: one from 创意工坊, opened on its companions. Whoever
-  /// comes back installed moves straight in.
-  Future<void> _workshopFromSetup() async {
-    ref.read(workshopCatalogProvider.notifier).setKind(WorkshopKindFilter.companion);
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WorkshopScreen()));
-    final store = _store;
-    if (!mounted || _phase != _Phase.setup || store == null || !await store.installed()) return;
-    final identity = await store.characterIdentity();
-    if (!mounted || _phase != _Phase.setup) return;
-    setState(() {
-      _setCharacter(identity.character, identity.key);
-      _failure = null;
-      _installError = null;
-      _stageReady = false;
-      _stageRun++;
-      _phase = _Phase.stage;
-    });
-    _attachment.updateCharacter(_character, _moves, sourceKey: _characterSourceKey);
-  }
-
-  /// Back from the workshop. A companion installed or uninstalled there
-  /// changed the pack under her and the stage left: show whoever is in the
-  /// pack now, or the setup screen when nobody is.
-  Future<void> _afterWorkshop() async {
-    if (!mounted || _phase != _Phase.failed || _failure != companionStagePackChanged) return;
-    final here = await _store?.installed() ?? false;
-    if (!mounted || _phase != _Phase.failed || _failure != companionStagePackChanged) return;
-    if (here) {
-      await _retryStage();
-      return;
-    }
-    setState(() {
-      _phase = _Phase.setup;
-      _failure = null;
-      _stageReady = false;
-      _setCharacter(const CompanionCharacter(), null);
-    });
-    _attachment.updateCharacter(_character, _moves, sourceKey: _characterSourceKey);
-    _syncSignals();
-  }
-
   /// Why she couldn't load, in words: a model too new for the runtime says so.
   String _loadFailureText(L10n l10n) {
     final why = _failure ?? '';
@@ -4411,23 +4211,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
                 : null,
             onTap: () => run(_openAdapt, stage: true),
           ),
-          // 创意工坊: companions other people made. Only where this build has one to open.
-          if (ref.read(workshopAvailableProvider))
-            SettingsTile(
-              icon: AppIcons.workshop,
-              tint: 5,
-              title: l10n.workshopTitle,
-              subtitle: l10n.workshopEntrySubtitle,
-              onTap: () => run(
-                () => unawaited(
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WorkshopScreen())).then((_) {
-                    // She may have been updated there, her cover with her.
-                    if (_rosterWanted) unawaited(_loadRoster());
-                    return _afterWorkshop();
-                  }),
-                ),
-              ),
-            ),
         ],
       ),
       // 对话: where her words go and what she can look back on.
@@ -4802,15 +4585,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     final navSpace = navShown ? CompanionSectionNav.height + 10 : 0.0;
     final appearance = ref.watch(companionAppearanceProvider);
     final roomSurfaces = DshSurfaces.of(context);
-    final social = ref.watch(companionSocialProvider);
-    // Told only with her room in front: a page over it, or another of her
-    // pages, keeps the report waiting.
-    if (social.homecoming case final postcard?
-        when showStage && _stageReady && _routeShown && _tab == _CompanionTab.room && _homecomingId != postcard.id) {
-      _welcomeHome(postcard);
-    }
     final activity = _activity;
-    final awayAt = social.outing?.neighbor.card;
     final hiveReachable = _watchHiveReachable();
     final hiveAutoApprove = ref.watch(companionHiveAutoApproveProvider);
     final hiveRooms = ref.watch(companionHiveProvider.select((s) => s.rooms));
@@ -4837,9 +4612,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
                 ? CompanionNamePlate(
                     name: name,
                     activity: activity,
-                    status: activity == CompanionActivity.away && awayAt != null
-                        ? l10n.porchAwayStatus(awayAt.ownerAlias.trim().isEmpty ? awayAt.fishName : awayAt.ownerAlias)
-                        : null,
                     onTap: () => unawaited(_openAppearance()),
                   )
                 : const SizedBox.shrink(),
@@ -4899,15 +4671,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
       onDecline: () => _answerRawErase(rawErase, erase: false),
     );
     final links = <Widget>[
-      if (_homecomingId case final id? when _bubble != null && _bubble == _homecomingLine)
-        CompanionPill(
-          icon: AppIcons.postcards,
-          label: l10n.porchHomecomingOpen,
-          onTap: () {
-            _acted();
-            _openPostcard(id);
-          },
-        ),
       if (_bubble != null)
         for (final result in _lookupResults)
           CompanionPill(
@@ -5022,8 +4785,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
             onAction: _bundledHere ? _installBundled : _import,
             secondary: _bundledHere ? l10n.companionSetupImportOther : null,
             onSecondary: _import,
-            tertiary: ref.read(workshopAvailableProvider) ? l10n.companionSetupWorkshop : null,
-            onTertiary: () => unawaited(_workshopFromSetup()),
           ),
         if (_phase == _Phase.failed)
           CompanionWelcome(
@@ -5208,15 +4969,11 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     }
     final tabDuration = AppMotion.of(context, AppMotion.quick);
     final navDuration = AppMotion.of(context, AppMotion.standard);
-    final tabs = [
-      for (final tab in _CompanionTab.values)
-        if (tab != _CompanionTab.porch || social.ready) tab,
-    ];
+    final tabs = _CompanionTab.values;
     final sectionNav = CompanionSectionNav(
       selected: max(0, tabs.indexOf(_tab)),
       overNativeView: _tab == _CompanionTab.room && showStage,
       onSelect: (index) => _selectTab(tabs[index]),
-      dots: {if (social.unread > 0) tabs.indexOf(_CompanionTab.porch)},
       items: [
         for (final tab in tabs)
           switch (tab) {
@@ -5227,7 +4984,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
               label: l10n.companionTabMemory,
             ),
             _CompanionTab.tasks => (icon: AppIcons.reminder, activeIcon: null, label: l10n.companionTabTasks),
-            _CompanionTab.porch => (icon: AppIcons.porch, activeIcon: AppIcons.porchActive, label: l10n.porchTab),
             _CompanionTab.her => (
               icon: AppIcons.postLike,
               activeIcon: AppIcons.postLikeActive,
@@ -5305,7 +5061,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   final _visited = <_CompanionTab>{};
 
   Widget _sectionPage(BuildContext context, _CompanionTab tab) {
-    if (tab == _CompanionTab.porch) return PorchPage(herName: _name(context.l10n));
     if (tab == _CompanionTab.her) {
       final l10n = context.l10n;
       final groups = _panel(l10n, (action, {stage = false}) {
@@ -5349,9 +5104,8 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   }
 }
 
-/// The pages of the 伙伴小屋 section, in the order of its bar. 门廊 only
-/// once this phone's social side is up.
-enum _CompanionTab { room, memory, tasks, porch, her }
+/// The pages of the 伙伴小屋 section, in the order of its bar.
+enum _CompanionTab { room, memory, tasks, her }
 
 /// The original Page's real pickers, captured for one submitted turn. An
 /// unrelated route or lifecycle exit retires it even if the room returns.

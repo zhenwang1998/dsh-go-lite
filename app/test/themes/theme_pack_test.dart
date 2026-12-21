@@ -7,7 +7,6 @@ import 'package:dsh_app/state/appearance_state.dart';
 import 'package:dsh_app/themes/theme_library.dart';
 import 'package:dsh_app/themes/theme_pack_validator.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_app/workshop/workshop_preview.dart';
 import 'package:dsh_app/workshop/workshop_receipt.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -404,26 +403,6 @@ void main() {
     expect(savedPrefixed.publicId, 'user-warm-editorial');
     expect((await library.list()).map((t) => t.id).toSet(), {'user-warm-editorial', 'user-user-warm-editorial'});
 
-    // Adding a Workshop cover renames colliding artwork named preview.png automatically.
-    final withPreviewArtwork = custom.copyWith(
-      id: 'cover-rename',
-      surfaces: const ThemeSurfaceSpec(preset: ThemeSurfacePreset.paper, backdropImage: 'preview.png'),
-    );
-    final savedCollision = await library.saveCustom(
-      withPreviewArtwork,
-      assets: {'preview.png': textureBytes},
-      allowOverwrite: false,
-    );
-    final collisionExport = File('${temp.path}/collision.zip');
-    await library.exportZip(savedCollision.id, collisionExport, publicId: 'cover-rename');
-    final renamedCoverZip = workshopThemePreviewZip((
-      await collisionExport.readAsBytes(),
-      WorkshopPreviewInput.themePng(workshopPng(24, 24)),
-    ));
-    final validatedCoverZip = ThemePackValidator.validateArchive(renamedCoverZip);
-    expect(validatedCoverZip.pack.surfaces.backdropImage, 'theme-asset-preview.png');
-    expect(ZipDecoder().decodeBytes(renamedCoverZip).files.any((f) => f.name == 'preview.png'), isTrue);
-
     final exportedFile = File('${temp.path}/exported.zip');
     await library.exportZip(
       saved.id,
@@ -447,10 +426,6 @@ void main() {
     final receipts = await library.workshopReceipts();
     expect(receipts['user-warm-editorial']?.receipt?.same(receipt), isTrue);
 
-    final cover = WorkshopPreviewInput.themePng(workshopPng(24, 24));
-    final previewZipBytes = workshopThemePreviewZip((await exportedFile.readAsBytes(), cover));
-    final decoded = ZipDecoder().decodeBytes(previewZipBytes);
-    expect(decoded.files.any((f) => f.name == 'preview.png'), isTrue);
   });
 
   test('AppearanceController activates and persists theme packs and clears on preset selection', () async {

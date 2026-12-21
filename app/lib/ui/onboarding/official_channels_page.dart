@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/app_info.dart';
-import '../../state/star_prompt.dart' show starLinkOpenerProvider;
+import '../../state/external_links.dart' show linkOpenerProvider;
 import '../common/fade_in.dart';
 import '../settings/settings_widgets.dart';
 import '../theme/app_icons.dart';
@@ -139,7 +139,7 @@ class OfficialChannelsPage extends ConsumerWidget {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {
-      if (await ref.read(starLinkOpenerProvider)(url)) return;
+      if (await ref.read(linkOpenerProvider)(url)) return;
     } catch (_) {
       // Fall back to copying the URL when no browser can open it.
     }

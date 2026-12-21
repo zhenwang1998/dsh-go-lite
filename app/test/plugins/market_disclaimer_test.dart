@@ -1,9 +1,7 @@
 import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/links/plugin_links.dart';
 import 'package:dsh_app/ui/plugins/installed_tab.dart';
 import 'package:dsh_app/ui/plugins/market_disclaimer.dart';
 import 'package:dsh_app/ui/plugins/market_tab.dart';
-import 'package:dsh_app/ui/plugins/plugin_detail_sheet.dart';
 import 'package:dsh_app/ui/plugins/plugins_screen.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
@@ -90,20 +88,4 @@ void main() {
     expect(_market, findsOneWidget);
   });
 
-  testWidgets('declining a plugin market deep link never opens its detail sheet', (tester) async {
-    usePhoneView(tester);
-    await tester.pumpWidget(app(const Scaffold(body: Text('首页'))));
-    final context = tester.element(find.text('首页'));
-    final opening = openMarketPluginLink(context, Uri.parse(marketPluginLink('novel-writer')));
-    await tester.pumpAndSettle();
-    expect(_notice, findsOneWidget);
-    final detail = find.byType(MarketPluginSheet, skipOffstage: false);
-    expect(detail, findsNothing);
-
-    await _choose(tester, '暂不进入');
-    expect(await opening, isTrue);
-    expect(_notice, findsNothing);
-    expect(detail, findsNothing);
-    expect(find.text('首页'), findsOneWidget);
-  });
 }

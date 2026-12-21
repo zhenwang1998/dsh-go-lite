@@ -14,7 +14,7 @@
 
 ## 2. 进入第三方社区目录（DSH Market Pro 与 dshfind）
 
-App 的插件市场分为互不阻塞的两个视图：**DSH Go 市场**（官方维护的锁定版本目录）与**社区目录**（第三方社区发现索引）。社区目录默认接入 **DSH Market Pro**，并保留 **dshfind** 供用户在页内一键切换。两者均由第三方独立维护，**非 DeepSeek 或 DSH Go 官方，收录不代表安全审查**。
+App 的插件市场展示第三方社区目录：默认接入 **DSH Market Pro**，并保留 **dshfind** 供用户在页内一键切换。两者均由第三方独立维护，**非 DeepSeek 或 DSH Go 官方，收录不代表安全审查**。
 
 - **DSH Market Pro（默认社区源）**：
   - format-1 索引：`https://dsh-market-pro.com/index.json`（App 内置 Fastly / jsDelivr 镜像兜底与本地 ETag 文件缓存）。
@@ -25,9 +25,9 @@ App 的插件市场分为互不阻塞的两个视图：**DSH Go 市场**（官�
   - 特点：覆盖全量 npm 插件包（均为 npm 源），但国内直连可能受阻。
   - 进入条件（2026-10）：先给公开仓库加 `dsh-plugin` topic，核对 npm 的 `repository` 回链，发现任务会在刷新时处理（不承诺固定时间到账）；需满足识别为插件、未被标记风险、带 bundle、已发布到 npm、回链匹配、包名与版本有效；`@deepseek-ai/*` 不收录。版本兼容性由安装端另外检查，风险标记由市场给出、作者不能自设。
 
-## 3. 上架官方市场（dsh-go-market）
+## 3. 上游官方市场（Lite App 不接入）
 
-App 的**DSH Go 市场**视图展示官方市场索引收录的全部插件，支持按范围（全部 / 官方 / 适配 DSH Go）、一级分类和二级标签筛选与搜索。同名包在社区目录里也优先使用官方市场经过检查的固定版本；详情展示标签、原生适配能力（`dshGo.features`）、风险标记、最低 App 版本、截图和双语介绍。
+Lite App 已移除官方在线市场，不再读取官方索引或 sidecar，也不再显示固定版本、风险标记和自动检查结果。仓库的 `market/` 目录仍保留上游目录数据供后续清理；下面保留上游投稿规则备查，但投稿后不会出现在 Lite App 的插件市场。
 
 ### 投稿步骤
 
@@ -37,7 +37,7 @@ App 的**DSH Go 市场**视图展示官方市场索引收录的全部插件，�
    ```sh
    node scripts/check.mjs plugins/<文件名>.json
    ```
-4. 预检通过后提交 PR。审核与自动合并按该仓库的规则执行。**规则以仓库为准**，本文只描述 App 怎样使用这些数据。
+4. 预检通过后提交 PR。审核与自动合并按该仓库的规则执行。**规则以仓库为准**，本文只描述上游数据格式；Lite App 不再读取这些数据。
 
 ### 分类、标签与搜索词
 
@@ -66,8 +66,8 @@ App 的**DSH Go 市场**视图展示官方市场索引收录的全部插件，�
 - 截图只用 HTTPS，最多 4 张。
 - 许可必须是 OSI 认可；包体积有上限（50 MiB 量级，以仓库规则为准）。
 - **官方身份只来自该仓库的 `policy.json`**，作者无法自行声明「官方」。
-- 风险标记描述包具备的能力，**不代表安全保证**；中、高风险的安装会先列出原因，确认后才继续。
-- **合并后生效时间**：PR 自动合并后，需等待 GitHub Pages 定时发布（约 10 分钟）以及 CDN / Worker 刷新（约 10 分钟）才会进入线上索引；App 本地缓存官方目录 6 小时，在市场页**下拉刷新**可立即重新验证。
+- 上游市场的风险标记描述包具备的能力，**不代表安全保证**；Lite App 已不再展示这些标记或据此确认安装。
+- **合并后生效时间**：PR 自动合并后，需等待 GitHub Pages 定时发布（约 10 分钟）以及 CDN / Worker 刷新（约 10 分钟）才会进入上游索引；Lite App 不再读取该索引。
 
 ## 4. 四个独立状态
 
@@ -76,18 +76,14 @@ App 的**DSH Go 市场**视图展示官方市场索引收录的全部插件，�
 | 状态 | 怎么确认 |
 |---|---|
 | npm 已发布 | `npm view … --json` |
-| 社区目录索引有条目 | 用精确包名查 DSH Market Pro 索引 `https://dsh-market-pro.com/index.json`（默认）或 dshfind 索引 `https://api.dshfind.com/market/dsh-index.json`（见 from-zero 示例）；它决定「社区目录」视图 |
-| 官方市场索引有条目 | 用精确包名查官方市场的 format-1 索引 `https://dl.chimneys.ai/market/index.json`（或 Worker 后备 `https://go.chimneys.ai/market/index.json`）；它决定「DSH Go 市场」视图及同名包的锁定版本 |
-| App 市场能看到 | App 里搜包名，核对当前视图（DSH Go 市场 / 社区目录）、数据源、分类与标签筛选及版本号；刚上架可先下拉刷新 |
+| 社区目录索引有条目 | 用精确包名查 DSH Market Pro 索引 `https://dsh-market-pro.com/index.json`（默认）或 dshfind 索引 `https://api.dshfind.com/market/dsh-index.json`（见 from-zero 示例）；它决定 App 的「社区目录」 |
+| App 市场能看到 | App 里搜包名，核对社区数据源、分类与标签筛选及版本号；刚上架可先下拉刷新 |
 | 能安装并运行 | 装到目标主机，做一次真实工具调用 |
 
 ## 常见问题
 
 | 现象 | 先核对 |
 |---|---|
-| 网站能搜到，App 没有 | 索引结果、当前视图与社区数据源、分类/标签筛选、精确版本、npm 回链；刚合并官方市场 PR 需等 Pages（约 10 分钟）和 CDN/Worker（约 10 分钟）刷新后再下拉刷新 |
-| 官方市场没有，只在社区目录 | 投稿条目是否已合入 `dsh-go-market`、是否已过发布与刷新窗口、条目版本是否与 npm 一致 |
-| 装的时候要求确认风险 | 风险标记来自对包内容的自动扫描（安装脚本、原生二进制、子进程、文件写入、网络等特征），不只看能力声明；到 `https://ccch1mneyyy.github.io/dsh-go-market/audit.json` 按包名查具体文件路径；确认后仍可安装 |
-| 已安装版本被下架 | 详情页会提醒；发布修复版本并更新条目 |
+| 网站能搜到，App 没有 | 索引结果、社区数据源、分类/标签筛选、精确版本、npm 回链；也可点「切换数据源」换一个社区目录 |
 
 发布层的通用规则见 [DSH 官方 bundle 发布说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md)。

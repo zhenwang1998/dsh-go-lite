@@ -53,18 +53,18 @@
 | F022 | 终端与后台作业 | `app/lib/ui/terminal/`、`app/lib/ui/features/jobs_page.dart`、`runtime/bridge/.../terminals/` | DSH 终端/作业 API、PTY、Bridge | 中 | KEEP |
 | F023 | Bot 与定时自动化 | `app/lib/ui/bots/`、`app/lib/ui/features/schedules_page.dart`、`app/lib/state/bots_state.dart`、`schedule_editor_state.dart` | DSH 调度/Bot 接口、RRULE、时区 | 中 | KEEP |
 | F024 | Agent Hive 多 Agent 协作 | `app/lib/ui/hive/`、`app/lib/state/hive_state.dart`、`runtime/bridge/.../hive/`、`runtime/agent-host/lib/` | Bridge/Host WS、peer 发现、外部 Agent | 中 | REMOVE |
-| F025 | 原生插件协议、座位、面板与市场 | `app/lib/ui/plugins/`、`app/lib/plugins/`、`runtime/bridge/.../native/`、`sdk/plugin-kit/`、`market/` | Bridge `/dsh-go/v1/*`、SDK、插件包、市场 | 中 | SIMPLIFY |
+| F025 | 原生插件协议、座位、面板与社区目录（官方在线市场已移除） | `app/lib/ui/plugins/`、`app/lib/plugins/`、`runtime/bridge/.../native/`、`sdk/plugin-kit/` | Bridge `/dsh-go/v1/*`、SDK、插件包、社区目录源 | 中 | SIMPLIFY |
 | F026 | Cordis 与官方 Web UI | `app/lib/ui/cordis/`、`app/lib/ui/web/`、`runtime/patches/cordis*.diff` | DSH Web UI、Cordis 插件、WebView | 中 | KEEP |
 | F027 | 外部 Agent 后端 | `app/lib/ui/remote/agents_page.dart`、`app/lib/state/agent_backend_state.dart`、`runtime/bridge/.../agents/`、`runtime/agent-host/lib/agents/` | Bridge/Agent Host、外部 CLI/SDK、凭据库 | 中 | REMOVE |
 | F028 | 独立 Agent Host | `runtime/agent-host/`、`app/lib/remote/ssh/agent_host_package.dart`、`app/lib/state/agent_host_state.dart` | SSH、Node ≥22、远程主机 | 中 | REMOVE |
-| F029 | 创意工坊 | `app/lib/ui/workshop/`、`app/lib/workshop/`、`services/share-worker/src/workshop.ts` | share-worker、市场服务、资源包格式 | 中 | REMOVE |
+| F029 | 创意工坊（已移除） | 保留本地 `workshop_models/export/receipt/http.dart`、`github_device_flow.dart`、登录 sheet 与文本；远程 UI/状态已移除 | share-worker 已随 F036 删除；本地 pack 格式保留 | 中 | REMOVE |
 | F030 | 插件 SDK 与示例 | `sdk/plugin-kit/`、`examples/plugins/`、`app/assets/skills/dsh-go-plugin/` | Node/npm、JSON Schema、SDK 生成链 | 低 | KEEP |
 | F031 | Android 本地 DSH Engine 运行时 | `runtime/build-runtime.sh`、`runtime/boot/`、`runtime/direct/`、`runtime/tawcroot/`、`app/android/.../runtime/` | Node 24.22.3、DSH 0.3.0-rc.2、Ubuntu rootfs、PRoot、前台服务 | 高 | KEEP |
 | F032 | 引擎设置、模型发现与插件管理 | `app/lib/ui/engine_settings/`、`runtime/provider-discovery/`、`runtime/patches/dsh-plugin-manager.diff` | DSH 设置/插件管理器、Bridge、npm 源 | 中 | KEEP |
 | F033 | 多主机、SSH、DSH Remote 与中继连接 | `app/lib/ui/remote/`、`app/lib/state/hosts_state.dart`、`connection_state.dart`、`packages/dsh_remote/`、`packages/dartssh2/` | SSH、Relay、WebRTC、Noise、Android 后台服务 | 高 | SIMPLIFY |
 | F034 | 远程备份、远程 WebUI 与配对 | `app/lib/ui/remote/session_backup_page.dart`、`remote_web/`、`app/lib/state/session_backup_state.dart` | 远程隧道、账号/配对、DSH 备份 API | 中 | REMOVE |
 | F035 | 设备管理、账号与多主机同步 | `app/lib/state/account_state.dart`、`device_hub_state.dart`、`hosts_state.dart`、`packages/dsh_client/lib/src/device_hub_api.dart` | 账号服务、设备中心、Relay、凭据签发者 | 中 | REMOVE |
-| F036 | share-worker 云端服务 | `services/share-worker/` | Cloudflare Worker、存储/数据库、分享/市场/伙伴/鲸屿/统计 | 中 | REMOVE |
+| F036 | share-worker 云端服务（已移除） | `services/share-worker/` 已删除 | Cloudflare Worker、存储/数据库、分享/市场/伙伴/鲸屿/统计；客户端已移除 | 中 | REMOVE |
 | F037 | gateway-relay 零知识网关中继 | `services/gateway-relay/` | Node 22/Docker、Cloudflare Workers、STUN/TURN | 中 | REMOVE |
 | F038 | 手机操控（Android） | `app/android/.../phone/`、`app/lib/ui/phone/`、`app/lib/state/phone_state.dart`、`app/lib/phone/` | Accessibility、Shizuku/ADB、ML Kit OCR、SafetyGate、MCP | 中 | KEEP |
 | F039 | Root 门控终端（Android） | `app/android/.../root/`、`app/lib/root/`、`app/lib/state/root_state.dart`、`runtime/root-pty/` | Root 权限、RootPlugin、RootAccessGate、PTY | 中 | REMOVE |
@@ -78,9 +78,9 @@
 | F047 | 伙伴门廊社交 | `app/lib/ui/companion/social/`、`app/lib/companion/social/`、`services/share-worker/src/blind-mailbox.ts` | share-worker、端到端加密、邀请码 | 中 | REMOVE |
 | F048 | 鲸屿 3D 盒庭 | `app/lib/ui/whale_island/`、`app/lib/whale_island/`、`tooling/whale-island/` | share-worker 认领、3D/WebView 资源、字体 | 中 | REMOVE |
 | F049 | 酒馆 Tavern | `app/lib/ui/tavern/`、`app/lib/tavern/`、`packages/dsh_tavern/` | 纯 Dart 酒馆引擎；可选 DSH 宿主 | 中 | REMOVE |
-| F050 | 分享、分享码与加密托管回放 | `app/lib/ui/share/`、`share_code/`、`share_hosted/`、`app/lib/share_code/`、`services/share-worker/` | 端到端加密、share-worker、回放查看器 | 中 | SIMPLIFY |
+| F050 | 分享、分享码与本地回放 | `app/lib/ui/share/`、`share_code/`、`app/lib/share_code/` | 本地分享码、回放查看器；托管链接已移除 | 中 | SIMPLIFY |
 | F051 | 论坛与社区 | `app/lib/ui/forum/`、`app/lib/ui/community/`、`app/lib/forum/`、`infra/forum/` | Discourse、原社区、RSA 登录 | 低 | REMOVE |
-| F052 | 匿名使用统计与用量 | `app/lib/usage/`、`app/lib/state/usage_state.dart`、`runtime/bridge/.../usage.js` | share-worker、Bridge、引擎用量数据 | 低 | REMOVE |
+| F052 | 本地用量查询（匿名上报已移除） | `app/lib/state/usage_state.dart`、`app/lib/ui/chat/usage_sheet.dart` | 本地用量数据；匿名统计已移除 | 低 | REMOVE |
 | F053 | 星标提示、纪念与彩蛋 | `app/lib/ui/star/`、`app/lib/state/star_prompt.dart`、`app/assets/star/` | GitHub API、原品牌素材、本地偏好 | 低 | REMOVE |
 | F054 | Android 构建、打包与发布 | `tooling/build-apk.sh`、`tooling/apk_delta.py`、`app/android/app/build.gradle.kts`、`.github/workflows/release-apk.yml` | Android SDK/NDK、Flutter、GitHub Actions、签名密钥 | 中 | KEEP |
 | F055 | 测试、验证与质量门禁 | `app/test/`、`packages/*/test/`、`runtime/tests/`、`.github/workflows/ci.yml` | Dart/Flutter/Node/Python、测试夹具、CI | 中 | KEEP |

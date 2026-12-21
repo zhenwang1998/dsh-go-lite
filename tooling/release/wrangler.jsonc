@@ -1,0 +1,16 @@
+// Release publishing configuration. The Cloudflare Worker that used to serve
+// sharing, market and Workshop routes has been removed; this file now only
+// names the public download bucket and the account placeholder read by the
+// publisher. Secrets never live here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dshgo-release",
+  "account_id": "00000000000000000000000000000000",
+  "compatibility_date": "2026-10-01",
+  "r2_buckets": [
+    { "binding": "DL", "bucket_name": "dshgo-dl" }
+  ],
+  "vars": {
+    "DL_BASE_URL": "https://dl.chimneys.ai/"
+  }
+}

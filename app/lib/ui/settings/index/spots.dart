@@ -45,9 +45,6 @@ enum SpotCondition {
   /// Only with animations on.
   animationsOn,
 
-  /// Only in builds that come with a Workshop.
-  workshopBuilt,
-
   /// Only while 精简模式 hasn't put the pet away.
   petsShown,
 
@@ -61,7 +58,6 @@ enum SpotCondition {
     engineField => l10n.searchNeedsEngineField,
     openChat => l10n.searchNeedsChat,
     animationsOn => l10n.searchNeedsAnimations,
-    workshopBuilt => l10n.searchNeedsWorkshop,
     petsShown || communityShown => l10n.searchNeedsSlimShown,
   };
 }
@@ -96,7 +92,6 @@ enum SettingsPageId {
   background,
   systemAccess,
   privacy,
-  sharedLinks,
   engine,
   remote,
   engineParams,
@@ -600,13 +595,6 @@ final _pages = <SettingsPageMeta>[
     keywords: (l) => l.searchKwPrivacy,
     links: const ['privacy'],
   ),
-  SettingsPageMeta(
-    SettingsPageId.sharedLinks,
-    title: (l) => l.remoteHostedMyLinks,
-    parent: SettingsPageId.privacy,
-    keywords: (l) => l.searchKwSharedLinks,
-    links: const ['shared-links'],
-  ),
   // 主机
   SettingsPageMeta(
     SettingsPageId.engine,
@@ -971,14 +959,6 @@ abstract final class Spots {
     title: (l) => l.botsPetMake,
     keywords: (l) => l.searchKwPets,
   );
-  static final workshop = SettingSpot(
-    'workshop',
-    page: SettingsPageId.pets,
-    title: (l) => l.workshopTitle,
-    keywords: (l) => l.searchKwWorkshop,
-    condition: SpotCondition.workshopBuilt,
-  );
-
   // 界面.
   static final slimMode = SettingSpot(
     'slim-mode',
@@ -1200,13 +1180,6 @@ abstract final class Spots {
     title: (l) => l.hubSettingsShareConfig,
     keywords: (l) => l.searchKwShareConfig,
   );
-  static final usageStats = SettingSpot(
-    'usage-stats',
-    page: SettingsPageId.privacy,
-    title: (l) => l.usageStatsTitle,
-    keywords: (l) => l.searchKwUsageStats,
-    link: 'usage-stats',
-  );
   static final chatLogUpload = SettingSpot(
     'chat-log-upload',
     page: SettingsPageId.privacy,
@@ -1359,12 +1332,6 @@ abstract final class Spots {
     title: (l) => l.updateAutoCheck,
     keywords: (l) => l.searchKwUpdateAuto,
   );
-  static final star = SettingSpot(
-    'star',
-    page: SettingsPageId.about,
-    title: (l) => l.starSettingsTitle,
-    keywords: (l) => l.searchKwStar,
-  );
   static final licenses = SettingSpot(
     'licenses',
     page: SettingsPageId.about,
@@ -1410,7 +1377,6 @@ final _rows = <SettingSpot>[
   Spots.petOverlayShows,
   Spots.petOverlayFraming,
   Spots.petMake,
-  Spots.workshop,
   Spots.slimMode,
   Spots.uiMode,
   Spots.hardwareEnterSends,
@@ -1443,7 +1409,6 @@ final _rows = <SettingSpot>[
   Spots.notifyLive,
   Spots.notifySystem,
   Spots.shareConfig,
-  Spots.usageStats,
   Spots.chatLogUpload,
   Spots.autoStart,
   Spots.autoSafe,
@@ -1465,6 +1430,5 @@ final _rows = <SettingSpot>[
   Spots.version,
   Spots.updateCheck,
   Spots.updateAuto,
-  Spots.star,
   Spots.licenses,
 ];

@@ -221,8 +221,6 @@ void main() {
     expect(tester.getRect(find.text('已安装').last).left, closeTo(24, 0.01));
     await tester.tap(find.text('插件市场'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('社区目录'));
-    await tester.pumpAndSettle();
     expect(tester.getRect(find.byType(PluginAvatar).first).left, closeTo(installed.left, 0.01));
     expect(tester.getRect(find.textContaining('个插件 · 来自 DSH Market Pro')).left, closeTo(24, 0.01));
     final switchText = find.textContaining('个网页版插件');
@@ -312,8 +310,6 @@ void main() {
       HostConnection? host,
     }) async {
       await pumpScreen(tester, tab: PluginsTab.market, host: host);
-      await tester.tap(find.text('社区目录'));
-      await tester.pumpAndSettle();
     }
 
     testWidgets('search, categories and the web-only switch', (tester) async {
@@ -542,7 +538,6 @@ void main() {
             marketDisclaimerProvider.overrideWithBuild((ref, notifier) => true),
             activeConnectionProvider.overrideWithValue(AsyncData(fakeHost(client))),
             localSafeModeProvider.overrideWithValue(false),
-            officialMarketFetcherProvider.overrideWithValue(() async => emptyOfficialMarket),
             marketIndexFetcherProvider.overrideWithValue((url) async {
               if (fail) {
                 throw const MarketFetchException('网络连不上插件目录，请检查网络');
@@ -552,8 +547,6 @@ void main() {
           ],
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('社区目录'));
       await tester.pumpAndSettle();
       expect(find.text('插件目录没打开'), findsOneWidget);
       expect(find.text('网络连不上插件目录，请检查网络'), findsOneWidget);

@@ -45,7 +45,7 @@ Rules (enforced in `companion_pack.dart`'s install path):
 
 ### 2.2 Character-only packs
 
-This is the standard authoring form, and the format of a "Companion" entry in the Workshop. It carries no runtime and reuses the one already installed on the phone. Therefore:
+This is the standard authoring form for a companion pack. It carries no runtime and reuses the one already installed on the phone. Therefore:
 
 - The user's phone must already have a full asset pack (bundled or official) installed; otherwise: "This pack only has a character and there's no runtime on this phone yet."
 - Full packs (with `runtime/`) are built only by the official pipeline; authors ship `character/` content only.
@@ -58,7 +58,7 @@ Put `character.json` at the model folder root. Every field is optional; with non
 |---|---|---|
 | `schema` | int | `1` |
 | `model` | string | Model path relative to `character/`; defaults to the first `.model3.json` |
-| `name`/`author`/`license`/`source` | string | Shown at the bottom of the character menu; checked when publishing to the Workshop |
+| `name`/`author`/`license`/`source` | string | Shown at the bottom of the character menu |
 | `framing` | `{zoom, y}` | Default framing; zoom ~0.3–3, y is a vertical offset |
 | `mark` | `[x, y]` | Where emotes (hearts, sweat drops) appear, model coordinates |
 | `tail` | string[] | Tail parameter ids, root to tip |
@@ -208,13 +208,9 @@ Semantics: `set(v) = clamp(v*scale + offset, nativeMin, nativeMax)`; `add(d) = c
 | `node --test tooling/companion/replay-model-corpus.test.mjs` | Replays rule bindings against historical 24-model facts with a pinned stage SHA | **Developer evaluation**; doesn't evaluate new models, produces no adapter |
 | `node tooling/companion/sync-adapt-skill.mjs --check` | Checks the `companion-adapt` skill prompt matches the in-app contract byte for byte | Maintainer tool |
 
-## 7. Publishing and sharing
+## 7. Sharing
 
-- **Workshop (implemented in code, not live)**: Companion room menu **Workshop** → **My submissions** → **Submit**, then pick the current companion under **Choose what to submit**. Fill in name, author, license, source; the app tries to capture a cover showing only the character, which you can replace or remove; tick **I confirm I have the right to share this**; wait for review. Only approved entries go public, and a submission can be withdrawn. Submitting needs a forum account, and no companion is listed locally when the phone has none installed.
-- **Workshop companion packs are `character/` only**: no runtime; the installer must already have one on the phone (otherwise an error, no auto-download). Server limits: ≤1000 files, ≤32 MiB per file, ≤8 MiB per JSON, textures ≤8192 per side, ≤256 MiB expanded, ≤50 MiB zipped; moc3 must have the `MOC3` header with enum 1–6; `character.json` must have `name`/`model`, with consistent `author`/`license`/`source`; every reference in every model3 must exist in the character directory.
-- **Workshop export rebuilds data**: only referenced files and known fields are kept; unknown config, UserData, motion event text, audio and Sound references are dropped; explicitly named `LICENSE`/`COPYING`/`NOTICE` texts are kept. The fitting keeps params/emotions/actions/zones/tail/pose/framing.
-- **Sharing the zip directly** also works: the other person imports it manually. Model copyrights, permissions and Live2D terms remain the sharer's responsibility.
-- **Workshop endpoint**: the Workshop is hosted at `go.chimneys.ai` and enabled by default. If the "Workshop" entry is missing, the build was compiled with `DSH_WORKSHOP_ORIGIN` set to an empty string.
+- **Share the ZIP directly**: the recipient imports it manually in the app. The model's copyright, license and Live2D terms are the sharer's responsibility.
 - **Live2D terms**: an application that can load arbitrary user models falls under Live2D's Expandable Application terms; Live2D states that fully free applications are in principle not approved. The bundled whale-girl was separately licensed from its author. Before publicly distributing third-party models, clarify the terms with Live2D (the repo still lists this as unconfirmed).
 
 ## 8. Explicitly unsupported / refused
@@ -223,12 +219,10 @@ Semantics: `set(v) = clamp(v*scale + offset, nativeMin, nativeMax)`; `add(d) = c
 - Pixel-level automatic verification, screenshot-based multi-round repair, automatic "up to three rounds" scheduling: not implemented.
 - Full-mode (host agent) fitting page wiring: the contract and skill exist, page orchestration doesn't; current AI fitting runs in light mode (app calls DeepSeek directly).
 - Online model validation/upload service: none.
-- Workshop going live and real-device verification: not done.
 
 ## 9. UNVERIFIED
 
-- Workshop launch timing, review details and real-device behaviour: compiled from code/design docs, not measured.
 - Final Live2D Expandable Application terms: still marked unconfirmed in the repo.
 - Exact mapping between moc enum 1–6 and Cubism Editor product versions: the repo only records latestMocVersion 6; no version table.
 - Whether authors will ever get a probe export for `adapt-dry-run.dart`: no export exists today, so this guide treats it as unavailable.
-- End-to-end behaviour of a hand-written `adapter.json` (Workshop export rebuilds fields; the server adds stricter validation): not tested end to end.
+- End-to-end behaviour of a hand-written `adapter.json`: not tested end to end.

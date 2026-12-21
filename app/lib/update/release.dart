@@ -129,7 +129,7 @@ class ReleaseInfo {
   final String notes;
 
   /// The same notes per language (`zh`, `en`), when the source splits them
-  /// (the beta channel's `update.json`).
+  /// (the release manifest's `update.json`).
   final Map<String, String> notesByLocale;
   final String? title;
   final DateTime? publishedAt;

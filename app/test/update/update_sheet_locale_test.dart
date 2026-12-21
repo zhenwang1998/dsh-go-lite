@@ -1,5 +1,5 @@
-// The update sheet's release notes in the app's language only: the beta
-// channel's `notesByLocale` first, else that language's section of notes
+// The update sheet's release notes in the app's language only: the release
+// manifest's `notesByLocale` first, else that language's section of notes
 // written as 「### 中文 … ### English …」, Chinese when the release has
 // nothing in the app's language. The split survives the cached offer.
 
@@ -26,11 +26,11 @@ ReleaseInfo _release({String notes = _both, Map<String, String>? byLocale}) => p
   'assets': {
     'arm64': {
       'name': 'dsh-go-0.9.2-arm64.apk',
-      'url': 'https://go.dshtui.com/beta/0.9.2/dsh-go-0.9.2-arm64.apk',
+      'url': 'https://dl.chimneys.ai/download/0.9.2/dsh-go-0.9.2-arm64.apk',
       'size': 1,
     },
   },
-}, base: Uri.parse('https://go.dshtui.com/beta/'));
+}, base: Uri.parse('https://dl.chimneys.ai/download/0.9.2/'));
 
 class _Offer extends AppUpdateController {
   _Offer(this.release);

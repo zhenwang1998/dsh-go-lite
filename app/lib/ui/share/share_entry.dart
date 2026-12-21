@@ -158,7 +158,7 @@ Future<ShareContent?> _artifactExtras(
 }
 
 /// A market plugin as a card: what the plugin share sheet's 「图片」 draws.
-ShareContent pluginCardContent(BuildContext context, MarketEntry entry, {String? webLink}) {
+ShareContent pluginCardContent(BuildContext context, MarketEntry entry) {
   final plugin = entry.plugin;
   final stars = plugin.sortKeys['stars'];
   final published = plugin.latest.published.toLocal();
@@ -168,7 +168,7 @@ ShareContent pluginCardContent(BuildContext context, MarketEntry entry, {String?
     // plugin, usually too long to scan at the card's size: the card then goes
     // without a QR code (ShareCard.qrFor); the text shared with it carries the
     // install command and the plugin page.
-    link: webLink ?? marketPluginShareWebLink(plugin) ?? dshGoProjectUrl,
+    link: marketPluginShareWebLink(plugin) ?? dshGoProjectUrl,
     blocks: [
       SharePlugin(
         name: plugin.name,
@@ -188,10 +188,9 @@ ShareContent pluginCardContent(BuildContext context, MarketEntry entry, {String?
 
 /// What goes with a plugin card: name, one line, the install command and
 /// where to read more.
-String pluginShareText(MarketEntry entry, {String? webLink}) {
+String pluginShareText(MarketEntry entry) {
   final plugin = entry.plugin;
   final page =
-      webLink ??
       plugin.homepage ??
       plugin.repositoryUrl ??
       (plugin.latest.source is MarketNpmSource ? 'https://www.npmjs.com/package/${plugin.name}' : null);
@@ -199,9 +198,7 @@ String pluginShareText(MarketEntry entry, {String? webLink}) {
   return [
     appL10n.viewSharePluginTitle(entry.title(AppLocale.current.languageCode)),
     if (description != null && description.isNotEmpty) description,
-    appL10n.viewShareInstallCommand(
-      entry.listing == null ? plugin.name : plugin.latest.installTarget(plugin.name).spec,
-    ),
+    appL10n.viewShareInstallCommand(plugin.latest.installTarget(plugin.name).spec),
     ?page,
     appL10n.viewSharePhoneInstall(dshGoProjectUrl),
   ].join('\n');

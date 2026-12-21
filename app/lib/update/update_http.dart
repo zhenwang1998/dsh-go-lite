@@ -50,19 +50,8 @@ class UpdateHttpResponse {
   }
 }
 
-/// The updater's User-Agent everywhere but the beta channel.
+/// The updater's User-Agent.
 const updaterAgent = 'dsh-app-updater';
-
-/// The User-Agent of a check on the beta channel, with as much of the
-/// installed build as is known: `dsh-app-updater/0.9.9+10301000 (arm64-v8a)`.
-/// The share host takes the version and ABI from it (docs/design/sharing.md).
-String updaterUserAgent({String? version, int? build, String? abi}) {
-  final v = version?.trim() ?? '';
-  if (!RegExp(r'^[0-9][0-9A-Za-z.-]{0,29}$').hasMatch(v)) return updaterAgent;
-  final b = build != null && build > 0 ? '+$build' : '';
-  final a = abi != null && RegExp(r'^[a-z0-9_-]{1,16}$').hasMatch(abi) ? ' ($abi)' : '';
-  return '$updaterAgent/$v$b$a';
-}
 
 /// The real thing, on `dart:io`.
 class IoUpdateHttp implements UpdateHttp {

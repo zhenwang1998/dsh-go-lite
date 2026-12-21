@@ -246,7 +246,6 @@ class ApkDownloader {
       response = await http.get(
         url.url,
         headers: {
-          ...url.headers,
           // Ranges count raw bytes; no transparent gzip.
           'accept-encoding': 'identity',
           'range': ?(offset > 0 ? 'bytes=$offset-' : null),
@@ -393,7 +392,7 @@ class ApkDownloader {
 Future<String?> fetchSha256FromSums(UpdateHttp http, List<DownloadUrl> urls, String assetName) async {
   for (final url in urls) {
     try {
-      final response = await http.get(url.url, headers: url.headers, timeout: const Duration(seconds: 12));
+      final response = await http.get(url.url, timeout: const Duration(seconds: 12));
       if (response.status != HttpStatus.ok) {
         await response.discard();
         continue;

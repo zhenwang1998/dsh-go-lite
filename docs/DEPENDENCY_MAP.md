@@ -16,7 +16,7 @@
 flowchart TB
   subgraph Flutter["Flutter 共享层 app/lib"]
     UI["ui/ 页面与组件"] --> State["state/ 状态"]
-    State --> Domain["companion / tavern / plugins / speech / pets / whale_island"]
+    State --> Domain["companion / tavern / plugins / speech / pets"]
     UI --> Domain
     Domain --> Pkgs["packages: dsh_client / dsh_remote / dsh_tavern / dartssh2"]
   end
@@ -30,7 +30,7 @@ flowchart TB
   Bridge --> Domain
   Pkgs -->|"SSH / Relay / WebRTC / Noise"| Remote["远程 DSH Engine / Agent Host"]
 
-  Cloud["services/share-worker / gateway-relay"] -.-> Domain
+  Cloud["gateway-relay"] -.-> Domain
   Cloud -.-> Remote
 
   subgraph Optional["非 Android 平台（删除候选）"]
@@ -195,7 +195,6 @@ flowchart TB
   Phone["手机操控"] --> AndroidPhone["Android phone/*"]
   Phone --> Bridge
 
-  Workshop["创意工坊"] --> ShareWorker["services/share-worker"]
   Share["分享/托管"] --> ShareWorker
   Usage["匿名统计"] --> ShareWorker
   Forum["论坛/社区"] --> Discourse["Discourse 外部服务"]
@@ -246,7 +245,7 @@ flowchart TB
 ### 未确认 / 需要 INVESTIGATE
 
 - Live2D 素材包的授权与可下载性（不在仓库内）。
-- `services/share-worker`、`gateway-relay`、`market`、`site`、`infra/forum` 的实际部署归属与凭据。
+- `gateway-relay`、`market`、`site`、`infra/forum` 的实际部署归属与凭据。
 - `app/lib/state/app_info.dart` 中的账号/设备/更新外部服务（`dsh.r2049.cn`、`chimneys.ai` 等）。
 - iOS/OHOS/桌面删除对共享 Dart 与通道契约的影响；共享 Dart 中 125 个文件含平台判断。
 - Root 门控、手机操控、屏幕捕获、语音模型在不同 Android 版本的可用性，需真机验证。

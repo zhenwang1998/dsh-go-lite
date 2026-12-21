@@ -9,7 +9,6 @@ import '../companion/companion_agent.dart';
 import '../companion/companion_mind.dart';
 import '../companion/companion_memory_worker.dart';
 import '../companion/companion_state.dart';
-import '../usage/usage_stats.dart';
 import 'connection_state.dart';
 import 'hosts_state.dart';
 import 'provider_keys.dart';
@@ -29,18 +28,6 @@ final companionAgentProvider = Provider<CompanionAgent>((ref) {
       return ref.read(companionLightClientProvider)();
     },
     mind: () => ref.read(settingsProvider).companionMind,
-    onUsage: (usage) {
-      if (!ref.mounted) return;
-      final input = usage.reportedInputTokens;
-      if (input != null || usage.outputTokens != null) {
-        ref.read(usageStatsProvider.notifier).tokens(input ?? 0, usage.outputTokens ?? 0);
-      }
-    },
-    onUsageSettled: (usage, {required partial}) {
-      if (ref.mounted) {
-        ref.read(usageStatsProvider.notifier).tokenUsage(UsageTokenSource.companion, usage, partial: partial);
-      }
-    },
   );
   ref.onDispose(agent.dispose);
   return agent;
@@ -87,14 +74,6 @@ final companionProviderMindsProvider = FutureProvider.autoDispose<List<Companion
     ]);
   }
   return minds;
-});
-
-/// The porch's text-only model route (her card, her visits): her own, so whatever model she talks
-/// with (a third-party one the engine serves included) works there too; the phone's own
-/// route when she has no Host session. Throws CompanionHostError when there is neither.
-final companionSocialRouteProvider = Provider<Future<CompanionMemoryTransport> Function()>((ref) {
-  return () async =>
-      await ref.read(companionAgentProvider).auxiliaryRoute() ?? ref.read(companionAgentMemoryTransportProvider);
 });
 
 typedef CompanionAgentHost = ({HostRef host, DshClient? client});

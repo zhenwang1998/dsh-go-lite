@@ -22,7 +22,15 @@ void main() {
   late DshClient client;
   late ProviderContainer container;
   late Completer<String?> integrity;
-  final entry = officialFixtureMarket().byName['@dsh-go/media']!;
+  const expectedIntegrity = 'sha512-expected';
+  final entry = MarketCatalog(parseMarketIndex(sampleIndex, Uri.parse(dshfindIndexUrl))).byName['dsh-approval-gate']!;
+
+  PluginInstallRequest request({bool replace = false}) => PluginInstallRequest(
+    name: entry.name,
+    spec: entry.plugin.latest.installTarget(entry.name).spec,
+    replaceInstalled: replace,
+    integrity: (version: entry.plugin.latest.version, integrity: expectedIntegrity),
+  );
 
   setUp(() async {
     integrity = Completer<String?>();
@@ -48,12 +56,12 @@ void main() {
   });
 
   test('a host switch during verification cancels without touching either host', () async {
-    final result = container.read(pluginInstallsProvider.notifier).install(marketInstallRequest(entry));
+    final result = container.read(pluginInstallsProvider.notifier).install(request());
     await pumpEventQueue();
     expect(container.read(pluginInstallsProvider)[entry.name]!.phase, PluginInstallPhase.verifying);
     container.read(_hostProvider.notifier).set(null);
     container.read(pluginInstallsProvider);
-    integrity.complete(entry.listing!.integrity);
+    integrity.complete(expectedIntegrity);
     expect((await result).phase, PluginInstallPhase.cancelled);
     expect(carrier.argsOf('pluginManager/installBundle'), isEmpty);
     expect(carrier.argsOf('pluginManager/removeBundle'), isEmpty);
@@ -61,10 +69,10 @@ void main() {
 
   test('cancel during verification leaves the installed version untouched', () async {
     final controller = container.read(pluginInstallsProvider.notifier);
-    final result = controller.install(marketInstallRequest(entry, replace: true));
+    final result = controller.install(request(replace: true));
     await pumpEventQueue();
     await controller.cancel(entry.name);
-    integrity.complete(entry.listing!.integrity);
+    integrity.complete(expectedIntegrity);
     expect((await result).phase, PluginInstallPhase.cancelled);
     expect(carrier.argsOf('pluginManager/installBundle'), isEmpty);
     expect(carrier.argsOf('pluginManager/removeBundle'), isEmpty);
@@ -72,9 +80,7 @@ void main() {
 
   for (final reported in <String?>[null, 'sha512-different']) {
     test('verification $reported fails before removing an installed version', () async {
-      final result = container
-          .read(pluginInstallsProvider.notifier)
-          .install(marketInstallRequest(entry, replace: true));
+      final result = container.read(pluginInstallsProvider.notifier).install(request(replace: true));
       integrity.complete(reported);
       expect((await result).phase, PluginInstallPhase.failed);
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty);
@@ -92,25 +98,32 @@ void main() {
   });
 
   test('local import enables a new bundle from the staged path', () async {
-    const request = PluginInstallRequest(name: 'local-fixture', spec: '/local/package.tgz', localArchive: true);
-    carrier.handlers['pluginManager/installBundle'] = (_) => installResult(target: request.name);
-    final job = await container.read(pluginInstallsProvider.notifier).install(request);
+    const localRequest = PluginInstallRequest(name: 'local-fixture', spec: '/local/package.tgz', localArchive: true);
+    carrier.handlers['pluginManager/installBundle'] = (_) => installResult(target: localRequest.name);
+    final job = await container.read(pluginInstallsProvider.notifier).install(localRequest);
 
     expect(job.phase, PluginInstallPhase.succeeded);
     final args = carrier.argsOf('pluginManager/installBundle').single;
-    expect(args['spec'], request.spec);
+    expect(args['spec'], localRequest.spec);
     expect(args['options'], containsPair('enabled', true));
     expect(carrier.argsOf('pluginManager/removeBundle'), isEmpty);
   });
 
-  test('a verified update removes then installs the pinned version', () async {
-    final result = container.read(pluginInstallsProvider.notifier).install(marketInstallRequest(entry, replace: true));
-    integrity.complete(entry.listing!.integrity);
+  test('a verified update removes then installs the newest version', () async {
+    final result = container.read(pluginInstallsProvider.notifier).install(request(replace: true));
+    integrity.complete(expectedIntegrity);
     expect((await result).phase, PluginInstallPhase.succeeded);
     expect(
       carrier.calls.where((call) => call.$1.contains('Bundle') && !call.$1.contains('list')).map((call) => call.$1),
       ['pluginManager/removeBundle', 'pluginManager/installBundle'],
     );
-    expect(carrier.argsOf('pluginManager/installBundle').single['spec'], '@dsh-go/media@0.2.0');
+    expect(carrier.argsOf('pluginManager/installBundle').single['spec'], 'dsh-approval-gate@0.4.0');
+  });
+
+  test('market install requests carry no official-market digest pin', () {
+    final marketRequest = marketInstallRequest(entry, replace: true);
+    expect(marketRequest.integrity, isNull);
+    expect(marketRequest.replaceInstalled, isTrue);
+    expect(marketRequest.spec, 'dsh-approval-gate@0.4.0');
   });
 }

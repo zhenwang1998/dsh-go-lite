@@ -4,10 +4,9 @@
 // The state layer (lib/state/workshop_*.dart) only hands out codes; every
 // sentence a page shows comes from here, so one code reads the same on every
 // page. A code this file doesn't know gets the generic line, never a guess
-// from its name (docs/design/workshop.md).
+// from its name.
 
 import '../../l10n/l10n.dart';
-import '../../state/workshop_catalog_state.dart' show workshopCategoryLabelForL10n;
 import '../../workshop/workshop_models.dart';
 
 /// What [code] means, in a sentence. Null in, null out.
@@ -91,7 +90,20 @@ String workshopKindText(L10n l10n, String kind) => switch (kind) {
 };
 
 /// Localized display label for a controlled Workshop category ID.
-String workshopCategoryText(L10n l10n, String category) => workshopCategoryLabelForL10n(l10n, category);
+String workshopCategoryText(L10n l10n, String category) => switch (category) {
+  'ai' => l10n.workshopCategoryAi,
+  'game' => l10n.workshopCategoryGame,
+  'animal' => l10n.workshopCategoryAnimal,
+  'anime' => l10n.workshopCategoryAnime,
+  'dsh' => l10n.workshopCategoryDsh,
+  'fandom' => l10n.workshopCategoryFandom,
+  'minimal' => l10n.workshopCategoryMinimal,
+  'glass' => l10n.workshopCategoryGlass,
+  'retro' => l10n.workshopCategoryRetro,
+  'original' => l10n.workshopCategoryOriginal,
+  'other' => l10n.workshopCategoryOther,
+  _ => category,
+};
 
 /// The address as the person would recognise it: the host, with its port
 /// when it has one. An IPv6 host keeps its brackets, so the port cannot be

@@ -192,7 +192,6 @@ void main() {
     // 分享: the share panel, whose 文件 sends the file itself.
     await _menuAction(tester, '分享');
     expect(find.byType(SharePanel), findsOneWidget);
-    expect(find.byKey(const ValueKey('share-to-link')), findsNothing, reason: 'links are for conversations');
     expect(find.byKey(const ValueKey('share-to-text')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('share-to-image')));
     await tester.pumpAndSettle();

@@ -1,15 +1,12 @@
 /// Where in-app updates come from. Everything network-facing about updates is
 /// configured here; the conventions and trade-offs are in `docs/release.md`.
 ///
-/// Checks compare our own release feed and GitHub's manifest. Beta builds
-/// also compare their channel ([UpdateChannel], `go.chimneys.ai/beta/update.json`).
-/// The GitHub API backs up its manifest; public accelerators are a last resort.
+/// Checks compare our own release feed and GitHub's manifest. The GitHub API
+/// backs up its manifest; public accelerators are a last resort.
 ///
 /// Build-time overrides (no code change needed):
 /// - `--dart-define=DSH_UPDATE_CHANNEL=run` locks the build to the public
 ///   preview track (`dl.chimneys.ai/run/update.json`, no GitHub or mirrors);
-/// - `--dart-define=DSH_BETA_CHANNEL_ORIGIN=https://example.com` moves the beta
-///   channel;
 /// - `--dart-define=DSH_UPDATE_MIRROR=https://example.com` moves the copy of
 ///   the release files (empty string = none);
 /// - `--dart-define=DSH_UPDATE_FEED=https://example.com/dsh/update.json`
@@ -36,8 +33,8 @@ Uri githubLatestAsset(String name) => Uri.parse('https://github.com/$updateRepo/
 Uri githubReleaseAsset(String tag, String name) =>
     Uri.parse('https://github.com/$updateRepo/releases/download/$tag/$name');
 
-/// The share host (services/share-worker). It serves the beta channel under
-/// `/beta/`; public files come from [updateDownloadOrigin].
+/// The project's official website; public release files come from
+/// [updateDownloadOrigin].
 const updateMirrorOrigin = 'https://go.chimneys.ai';
 
 /// Our public copy of the release files (an R2 bucket): `/update.json`, the
@@ -49,45 +46,6 @@ const updateDownloadOrigin = 'https://dl.chimneys.ai';
 /// own manifest at `/run/update.json` and files under `/run/<version>/`.
 const runUpdateChannel = 'run';
 const runUpdateFeedPath = '/run/$updateManifestName';
-
-/// The beta channel: `<origin>/beta/update.json` and `<origin>/beta/<version>/<file>`,
-/// both behind `Authorization: Bearer <token>`. The token is compiled into beta
-/// builds; it only ever goes to [origin] over HTTPS, under `/beta/` (dart:io
-/// also drops it on a redirect to another origin).
-class UpdateChannel {
-  UpdateChannel._(this.origin, this.token);
-
-  /// Null when [token] is empty or [origin] isn't an HTTPS origin (plain HTTP
-  /// only for a loopback test server).
-  static UpdateChannel? tryCreate({required String token, String origin = updateMirrorOrigin}) {
-    final t = token.trim();
-    final uri = Uri.tryParse(origin.trim().replaceFirst(RegExp(r'/+$'), ''));
-    if (t.isEmpty || uri == null || uri.host.isEmpty || (uri.path.isNotEmpty && uri.path != '/')) return null;
-    final loopback = uri.host == 'localhost' || uri.host == '127.0.0.1';
-    if (uri.scheme != 'https' && !(uri.scheme == 'http' && loopback)) return null;
-    return UpdateChannel._(uri.replace(path: ''), t);
-  }
-
-  final Uri origin;
-  final String token;
-
-  static const endpointId = 'beta';
-
-  Uri get manifest => origin.replace(path: '/beta/$updateManifestName');
-
-  /// Whether [url] is one of the channel's files, i.e. may carry the token.
-  bool covers(Uri url) =>
-      url.scheme == origin.scheme &&
-      url.host == origin.host &&
-      url.port == origin.port &&
-      url.path.startsWith('/beta/') &&
-      !url.path.contains('/../');
-
-  Map<String, String> get headers => {'authorization': 'Bearer $token'};
-
-  @override
-  String toString() => 'UpdateChannel <$origin>';
-}
 
 /// A way to reach github.com release files. [prefix] null is GitHub itself;
 /// otherwise a "prefix + full URL" accelerator (`https://ghfast.top/https://github.com/…`).
@@ -152,8 +110,6 @@ const _mirrorDefine = String.fromEnvironment('DSH_UPDATE_MIRROR', defaultValue: 
 const _feedDefine = String.fromEnvironment('DSH_UPDATE_FEED', defaultValue: _unset);
 const _mirrorsDefine = String.fromEnvironment('DSH_UPDATE_MIRRORS', defaultValue: _unset);
 const _channelDefine = String.fromEnvironment('DSH_UPDATE_CHANNEL');
-const _betaTokenDefine = String.fromEnvironment('DSH_BETA_CHANNEL_TOKEN');
-const _betaOriginDefine = String.fromEnvironment('DSH_BETA_CHANNEL_ORIGIN', defaultValue: updateMirrorOrigin);
 
 /// Whether this build is pinned to the standalone `DSH Run` preview track.
 bool get isRunUpdateChannel => _channelDefine.trim().toLowerCase() == runUpdateChannel;
@@ -164,29 +120,23 @@ UpdateSources defaultUpdateSources() => buildUpdateSources(
   feed: _feedDefine == _unset ? null : _feedDefine,
   accelerators: _mirrorsDefine == _unset ? null : _mirrorsDefine,
   updateChannel: _channelDefine,
-  channelToken: _betaTokenDefine,
-  channelOrigin: _betaOriginDefine,
 );
 
 /// [defaultUpdateSources] from the defines' values: [mirror] is the origin of
 /// a copy of the release files ('' = none); [feed] another manifest to ask
 /// (null = the mirror's, '' = none); [accelerators] a comma list replacing
 /// [publicMirrors] (null = keep them); [updateChannel] `'run'` pins updates
-/// strictly to `<mirror>/run/update.json` (no GitHub, no mirrors, no beta
-/// token); [channelToken] turns on the beta channel at [channelOrigin] ('' = off).
+/// strictly to `<mirror>/run/update.json` (no GitHub, no mirrors).
 UpdateSources buildUpdateSources({
   String mirror = updateDownloadOrigin,
   String? feed,
   String? accelerators,
   String updateChannel = '',
-  String channelToken = '',
-  String channelOrigin = updateMirrorOrigin,
 }) {
   final origin = mirror.trim().replaceFirst(RegExp(r'/+$'), '');
   if (updateChannel.trim().toLowerCase() == runUpdateChannel) {
     final runFeedUrl = feed ?? (origin.isEmpty ? '' : '$origin$runUpdateFeedPath');
     return UpdateSources(
-      channel: null,
       feed: runFeedUrl.isEmpty ? null : Uri.tryParse(runFeedUrl),
       useGithubApi: false,
       mirrors: const [],
@@ -201,7 +151,6 @@ UpdateSources buildUpdateSources({
         ];
   final feedUrl = feed ?? (origin.isEmpty ? '' : '$origin/$updateManifestName');
   return UpdateSources(
-    channel: UpdateChannel.tryCreate(token: channelToken, origin: channelOrigin),
     feed: feedUrl.isEmpty ? null : Uri.tryParse(feedUrl),
     mirrors: [?own, UpdateMirror.github, ...public],
   );
@@ -223,7 +172,6 @@ class UpdateEndpoint {
     required this.kind,
     required this.url,
     required this.mirrorId,
-    this.headers = const {},
   });
 
   /// Stable id, used to remember a working accelerator for equal versions.
@@ -234,9 +182,6 @@ class UpdateEndpoint {
   /// Mirror the endpoint goes through; downloads prefer the same one.
   final String? mirrorId;
 
-  /// Sent with the request (the beta channel's token). Never printed.
-  final Map<String, String> headers;
-
   bool get isAccelerator => mirrorId != null && mirrorId != UpdateMirror.github.id;
 
   @override
@@ -245,13 +190,12 @@ class UpdateEndpoint {
 
 /// The ordered list of update sources.
 ///
-/// Metadata ties prefer the beta channel, then our feed, then GitHub, then
-/// accelerators. A previously selected accelerator wins ties among accelerators.
+/// Metadata ties prefer our feed, then GitHub, then accelerators. A previously
+/// selected accelerator wins ties among accelerators.
 /// Downloads use the asset URL and its configured mirrors as before.
 class UpdateSources {
-  const UpdateSources({this.channel, this.feed, this.useGithubApi = true, this.mirrors = const [UpdateMirror.github]});
+  const UpdateSources({this.feed, this.useGithubApi = true, this.mirrors = const [UpdateMirror.github]});
 
-  final UpdateChannel? channel;
   final Uri? feed;
   final bool useGithubApi;
   final List<UpdateMirror> mirrors;
@@ -264,14 +208,6 @@ class UpdateSources {
           UpdateEndpoint(id: 'manifest:${mirror.id}', kind: EndpointKind.manifest, url: url, mirrorId: mirror.id),
     ];
     return [
-      if (channel case final channel?)
-        UpdateEndpoint(
-          id: UpdateChannel.endpointId,
-          kind: EndpointKind.manifest,
-          url: channel.manifest,
-          mirrorId: null,
-          headers: channel.headers,
-        ),
       ...manifests.where((e) => !e.isAccelerator),
       if (useGithubApi)
         UpdateEndpoint(id: 'api', kind: EndpointKind.githubApi, url: githubLatestApi, mirrorId: UpdateMirror.github.id),
@@ -281,7 +217,7 @@ class UpdateSources {
 
   /// Where to download [urls] from (the asset's own URL first, then any
   /// fallbacks), expanded through the mirrors with [preferredMirror] first.
-  /// Non-GitHub URLs are used as they are; the beta channel's carry its token.
+  /// Non-GitHub URLs are used as they are.
   List<DownloadUrl> downloadUrls(List<Uri> urls, {String? preferredMirror}) {
     final ordered = _preferFirst(mirrors, (m) => m.id == preferredMirror);
     final seen = <Uri>{};
@@ -289,9 +225,7 @@ class UpdateSources {
     for (final url in urls) {
       if (url.host != 'github.com') {
         if (seen.add(url)) {
-          final channel = this.channel;
-          final headers = channel != null && channel.covers(url) ? channel.headers : const <String, String>{};
-          out.add(DownloadUrl(url, mirrorId: null, label: url.host, headers: headers));
+          out.add(DownloadUrl(url, mirrorId: null, label: url.host));
         }
         continue;
       }
@@ -314,14 +248,11 @@ class UpdateSources {
 
 /// One candidate URL for a file download.
 class DownloadUrl {
-  const DownloadUrl(this.url, {required this.mirrorId, required this.label, this.headers = const {}});
+  const DownloadUrl(this.url, {required this.mirrorId, required this.label});
 
   final Uri url;
   final String? mirrorId;
   final String label;
-
-  /// Sent with every request for it (the beta channel's token). Never printed.
-  final Map<String, String> headers;
 
   @override
   String toString() => url.toString();

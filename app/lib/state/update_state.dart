@@ -16,7 +16,6 @@ import '../update/update_config.dart';
 import '../update/update_http.dart';
 import '../update/version.dart';
 import '../update/windows_installer.dart';
-import '../usage/usage_net.dart' show UsageDeviceChannel;
 import 'android_features.dart' show operatingSystemProvider;
 import 'app_info.dart';
 import 'artifacts.dart';
@@ -350,10 +349,6 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   /// one, or a check that started before it, can't change what it works on.
   int _run = 0;
 
-  /// What a check on the beta channel calls itself: the installed version,
-  /// build and ABI once the native side said them.
-  String _userAgent = updaterUserAgent(version: AppInfo.version.split('+').first);
-
   bool get _noticeOnly => ref.read(operatingSystemProvider) == 'ohos';
 
   UpdateInstaller get _installer => ref.read(updateInstallerProvider);
@@ -408,9 +403,6 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     }
     if (!ref.mounted) return;
     _prefs = prefs;
-    if (app?.versionName case final name?) {
-      _userAgent = updaterUserAgent(version: name, build: app?.versionCode, abi: app?.androidAbi ?? app?.abi);
-    }
     final isDesktopUpdater = app?.abi == desktopAssetKey;
     final current = AppVersion.tryParse(app?.versionName)?.withBuild(isDesktopUpdater ? null : app?.versionCode) ??
         (isDesktopUpdater ? state.current.withBuild(null) : state.current);
@@ -578,14 +570,12 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   Future<void> _loadNotice(SharedPreferences prefs) async {
     var current = state.current;
     try {
-      // Device facts only: this does not start the usage statistics controller.
-      final device = await const UsageDeviceChannel().read();
-      final version = AppVersion.tryParse(device.app);
+      final device = await _installer.installedApp();
+      final version = AppVersion.tryParse(device.versionName ?? '');
       if (version != null) {
-        // The existing channel uses zero when the native versionCode is absent.
-        // Keep the compiled build on that fallback instead of inventing build 0.
-        current = device.build > 0
-            ? version.withBuild(device.build)
+        final build = device.versionCode ?? 0;
+        current = build > 0
+            ? version.withBuild(build)
             : version.name == current.name ? current : version;
       }
     } catch (_) {
@@ -689,7 +679,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     final run = _run;
     final prefs = _prefs;
     final now = _now();
-    final checker = UpdateChecker(http: _http, sources: ref.read(updateSourcesProvider), userAgent: _userAgent);
+    final checker = UpdateChecker(http: _http, sources: ref.read(updateSourcesProvider));
     final result = await checker.check(preferred: prefs?.getString(_endpointKey));
     if (!ref.mounted) return UpdateCheckPhase.idle;
     unawaited(prefs?.setInt(_attemptKey, now.millisecondsSinceEpoch));

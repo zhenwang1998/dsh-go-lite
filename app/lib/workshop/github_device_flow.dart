@@ -14,9 +14,12 @@
 
 import 'dart:convert';
 
-import 'workshop_client.dart' show workshopResponseJson, workshopTransportError;
 import 'workshop_http.dart';
 import 'workshop_models.dart';
+
+/// The public GitHub OAuth App client id used for device flow (the same app
+/// the PR account reads repositories with).
+const githubOAuthClientId = 'Ov23liTzDLV00cgtMBqG';
 
 final githubWebOrigin = Uri.parse('https://github.com');
 final githubApiOrigin = Uri.parse('https://api.github.com');

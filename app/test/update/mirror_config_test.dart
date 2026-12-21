@@ -1,5 +1,5 @@
-// Update sources without a beta channel token: compare our release feed and
-// GitHub, with accelerators as a last resort. Never use go.chimneys.ai here.
+// Update sources: compare our release feed and GitHub, with accelerators as a
+// last resort. Never use go.chimneys.ai here.
 // The copy can be moved or dropped at build time
 // (DSH_UPDATE_MIRROR).
 
@@ -27,13 +27,11 @@ void main() {
     final sources = buildUpdateSources();
 
     test('dl.chimneys.ai and GitHub first; nothing on go.chimneys.ai', () {
-      expect(sources.channel, isNull);
       expect(sources.feed.toString(), _dlFeed);
       expect(sources.mirrors.map((m) => m.id), ['dshgo', 'github', 'ghfast', 'gh-proxy']);
       final endpoints = sources.metadataEndpoints();
       expect(endpoints.map((e) => e.id), ['feed', 'manifest:github', 'api', 'manifest:ghfast', 'manifest:gh-proxy']);
       expect(endpoints.map((e) => e.url.toString()).take(3), [_dlFeed, _manifest, _api]);
-      expect(endpoints.every((e) => e.headers.isEmpty), isTrue);
       final urls = sources.downloadUrls([Uri.parse(_githubApk)]);
       expect(urls.map((u) => u.url.toString()), [
         _dlApk,
@@ -42,13 +40,11 @@ void main() {
         'https://gh-proxy.com/$_githubApk',
       ]);
       expect(urls.first.label, 'dl.chimneys.ai');
-      expect(urls.every((u) => u.headers.isEmpty), isTrue);
       expect([for (final e in endpoints) e.url.host], isNot(contains('go.chimneys.ai')));
     });
 
-    test('the shipped configuration (no token in tests) is the same', () {
+    test('the shipped configuration is the same', () {
       final shipped = defaultUpdateSources();
-      expect(shipped.channel, isNull);
       expect(shipped.feed.toString(), _dlFeed);
       expect(shipped.metadataEndpoints().map((e) => e.id), sources.metadataEndpoints().map((e) => e.id));
       expect(shipped.mirrors.map((m) => m.id), sources.mirrors.map((m) => m.id));
@@ -229,24 +225,21 @@ void main() {
   group('DSH Run preview track (DSH_UPDATE_CHANNEL=run)', () {
     const runFeed = 'https://dl.chimneys.ai/run/update.json';
     const runApk = 'https://dl.chimneys.ai/run/1.6.2-run.1/dsh-run-1.6.2-run.1-arm64.apk';
-    final sources = buildUpdateSources(updateChannel: 'run', channelToken: 'dshc_should_be_ignored');
+    final sources = buildUpdateSources(updateChannel: 'run');
 
-    test('asks only dl.chimneys.ai/run/update.json; never GitHub, mirrors, or beta channel', () {
-      expect(sources.channel, isNull);
+    test('asks only dl.chimneys.ai/run/update.json; never GitHub or mirrors', () {
       expect(sources.feed.toString(), runFeed);
       expect(sources.useGithubApi, isFalse);
       expect(sources.mirrors, isEmpty);
       final endpoints = sources.metadataEndpoints();
       expect(endpoints.map((e) => e.id), ['feed']);
       expect(endpoints.single.url.toString(), runFeed);
-      expect(endpoints.single.headers, isEmpty);
     });
 
     test('downloads only the run APK URL and drops any GitHub fallback URL', () {
       final urls = sources.downloadUrls([Uri.parse(runApk), Uri.parse(_githubApk)]);
       expect(urls.map((u) => u.url.toString()), [runApk]);
       expect(urls.single.label, 'dl.chimneys.ai');
-      expect(urls.single.headers, isEmpty);
     });
 
     test('checker reads the run feed only and fails cleanly without falling back to GitHub', () async {

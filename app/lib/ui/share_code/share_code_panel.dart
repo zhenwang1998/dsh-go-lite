@@ -18,7 +18,6 @@ import '../../share_code/share_codec.dart';
 import '../../share_code/share_link.dart';
 import '../../share_code/share_models.dart';
 import '../../share_code/share_net.dart';
-import '../../usage/usage_stats.dart';
 import '../common/app_sheet.dart';
 import '../common/discard_guard.dart';
 import '../common/expand_reveal.dart';
@@ -31,7 +30,7 @@ import 'share_out.dart';
 
 /// The link (or file) for [payload], and the ways out.
 class ShareCodePanel extends ConsumerStatefulWidget {
-  const ShareCodePanel({super.key, required this.payload, required this.title, this.onImage, this.webLink});
+  const ShareCodePanel({super.key, required this.payload, required this.title, this.onImage});
 
   final SharePayload payload;
 
@@ -40,10 +39,6 @@ class ShareCodePanel extends ConsumerStatefulWidget {
 
   /// 「图片」: a picture card of it (a plugin the market knows).
   final VoidCallback? onImage;
-
-  /// A link of its own (a plugin's page in the official market) copied,
-  /// shown and shared instead of the share code's.
-  final String? webLink;
 
   @override
   ConsumerState<ShareCodePanel> createState() => _ShareCodePanelState();
@@ -76,7 +71,7 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
   void _encode() {
     _code = encodeShareCode(widget.payload);
     final inline = ShareLink.inline(widget.payload.kind, _code);
-    _fits = widget.webLink != null || inline.webLink.length <= maxInlineLinkChars;
+    _fits = inline.webLink.length <= maxInlineLinkChars;
     _link = _fits ? inline : null;
   }
 
@@ -98,8 +93,8 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
     });
   }
 
-  /// The link that goes out: [ShareCodePanel.webLink], else the code's.
-  String? get _web => widget.webLink ?? _link?.webLink;
+  /// The link that goes out: the code's.
+  String? get _web => _link?.webLink;
 
   String get _shareText {
     final what = widget.payload is PluginShare ? appL10n.pluginsPluginShareTitle : appL10n.pluginsProfileTitle;
@@ -137,9 +132,7 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
     }
   }
 
-  /// It went out (usage statistics).
   void _shared() {
-    if (mounted) ref.read(usageStatsProvider.notifier).count(UsageCount.share);
   }
 
   Future<void> _share() async {

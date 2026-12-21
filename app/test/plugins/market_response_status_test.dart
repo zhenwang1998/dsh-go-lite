@@ -149,25 +149,4 @@ void main() {
     },
   );
 
-  test('the official catalog accepts a missing sidecar even if its error body breaks', () async {
-    final index = await File('test/plugins/fixtures/official-index.json')
-        .readAsString();
-    final server = await _Server.start(
-      (uri) => uri.path.endsWith('/index.json')
-          ? _Reply(200, index)
-          : const _Reply(404, 'not published', truncated: true),
-    );
-    addTearDown(server.close);
-
-    final catalog = await fetchOfficialMarket(
-      refresh: true,
-      get: (url, {etag}) => fetchMarketFile(server.url(url.path), etag: etag),
-    );
-    expect(catalog.entries, isNotEmpty);
-    expect(catalog.entries.every((entry) => entry.listing == null), isTrue);
-    expect(
-      server.paths,
-      unorderedEquals(['/market/index.json', '/market/dsh-go.json']),
-    );
-  });
 }

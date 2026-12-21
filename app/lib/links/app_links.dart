@@ -20,12 +20,8 @@
 //   toasts), null while the home shell isn't on screen.
 //
 // Reserved hosts: `share` (分享码, lib/share_code), `forum` (community login,
-// e.g. `dshgo://forum/auth?payload=…`), `open` (a page of the app,
-// links/page_links.dart), and the share host's own name for
-// hosted conversation links (`dshgo://go.dshtui.com/c/…`, the same as its
-// https links; registered by [LinkHost] itself, lib/ui/share_hosted/) and
-// the official market's plugin pages (`dshgo://go.dshtui.com/p/…`,
-// links/plugin_links.dart).
+// e.g. `dshgo://forum/auth?payload=…`), and `open` (a page of the app,
+// links/page_links.dart).
 //
 // ── Delivery ────────────────────────────────────────────────────────────────
 //
@@ -42,20 +38,13 @@
 // - After that window, unhandled links get the toast right away.
 // - A handler that throws counts as `false`.
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../companion/social/social_models.dart' show resumeExistingSocial;
 import '../state/sessions_state.dart' show currentSessionProvider;
-import '../state/slim_mode_state.dart';
-import '../ui/share_hosted/hosted_link_host.dart' show registerHostedLinks;
 import 'link_router.dart';
 import 'page_links.dart' show pageLinkResolverProvider, registerPageLinks;
-import 'plugin_links.dart' show registerPluginLinks;
 import 'computer_links.dart';
-import 'social_invite_links.dart';
 
 export 'link_router.dart';
 
@@ -71,10 +60,7 @@ class LinkHost extends ConsumerStatefulWidget {
 
 class _LinkHostState extends ConsumerState<LinkHost> {
   late final LinkRouter _router;
-  late final VoidCallback _offHosted;
-  late final VoidCallback _offPlugins;
   late final VoidCallback _offPages;
-  late final VoidCallback _offSocial;
   late final VoidCallback _offComputers;
 
   @override
@@ -82,16 +68,6 @@ class _LinkHostState extends ConsumerState<LinkHost> {
     super.initState();
     _router = ref.read(linkRouterProvider);
     _offComputers = registerComputerLinks(_router);
-    _offSocial = registerSocialInviteLinks(_router, ref.read(pendingSocialInviteProvider.notifier));
-    unawaited(resumeExistingSocial(ref));
-    // Her room back from 精简模式: the porch syncs again without a restart.
-    ref.listenManual(slimModeProvider.select((s) => s.shows(SlimFeature.companion)), (was, shown) {
-      if (was == false && shown) unawaited(resumeExistingSocial(ref));
-    });
-    // Hosted conversation links: no feature page owns them, the replay opens.
-    _offHosted = registerHostedLinks(_router);
-    // A plugin's page in the official market: its detail sheet.
-    _offPlugins = registerPluginLinks(_router);
     // `dshgo://open/<page>`: the guide's links to the app's own pages.
     _offPages = registerPageLinks(
       _router,
@@ -111,10 +87,7 @@ class _LinkHostState extends ConsumerState<LinkHost> {
 
   @override
   void dispose() {
-    _offSocial();
     _offComputers();
-    _offHosted();
-    _offPlugins();
     _offPages();
     _router.detach(context);
     super.dispose();

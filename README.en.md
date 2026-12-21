@@ -177,7 +177,7 @@ DSH Go is an unofficial community mobile client built on [DeepSeek Harness](http
 - **Chat, interactive cards & voice:** switch models and custom providers, use voice dictation or live voice calls, steer multi-step runs from the Timeline, render live interactive cards and HTML mini-apps, and toggle between native UI and the web interface.
 - **Plugins, connectors & MCP:** built-in Plugin Market and native plugin UI, plus in-app management for custom MCP servers and official connectors (Feishu, WeCom, DingTalk, Notion, etc.); SDK and examples are included in this repo.
 - **Phone control & system actions:** after you grant permissions, let the local engine assist on-device (Accessibility + Shizuku/ADB on Android, CoreDevice/XCTest on iOS, System actions on HarmonyOS) and stop it anytime.
-- **Companion room, Tavern & Workshop:** status pets, Live2D Companion room with cross-phone Porch visits, character-card Tavern, and a Creative Workshop; hide anything you don't need in **Simple mode**.
+- **Companion room & Tavern:** status pets, Live2D Companion room and character-card Tavern; hide anything you don't need in **Simple mode**.
 - **Sharing & appearance:** share cards, end-to-end encrypted replay links, custom themes, icons, wallpapers, and full Chinese/English UI.
 
 See the [user guide](docs/guide/README.md) ([HarmonyOS guide](docs/guide/harmony/README.md)) for full details and per-platform notes.
@@ -211,7 +211,7 @@ No. DSH Go is a free, open-source community client built on [DeepSeek Harness](h
 <summary><b>How do Android, iOS, and HarmonyOS differ?</b></summary>
 <br>
 
-All three share the same Flutter UI, DSH `0.3.0-rc.2` local engine, SSH / DSH Remote connections, plugins/MCP/connectors, Companion room & Porch, Tavern, and encrypted sharing. Key OS-level differences:
+All three share the same Flutter UI, DSH `0.3.0-rc.2` local engine, SSH / DSH Remote connections, plugins/MCP/connectors, Companion room, Tavern, and encrypted sharing. Key OS-level differences:
 
 - **Android:** full built-in Ubuntu runtime, Accessibility + Shizuku/ADB phone control (plus non-disruptive mode on Android 14+), floating home-screen pets, and in-app APK updates.
 
@@ -277,7 +277,7 @@ Yes. DSH Go supports DeepSeek accounts/API keys and any OpenAI-compatible third-
 <summary><b>Can I hide modules I don't use (Companion room, Tavern, Pets, etc.)?</b></summary>
 <br>
 
-Yes. During onboarding or anytime under **Settings › Interface › Simple mode**, you can hide Companion room, Tavern, Pet, the Whale Island card, or Community. Hidden modules keep all data and memories intact and can be re-enabled anytime.
+Yes. During onboarding or anytime under **Settings › Interface › Simple mode**, you can hide Companion room, Tavern, Pet, or Community. Hidden modules keep all data and memories intact and can be re-enabled anytime.
 
 </details>
 
@@ -285,7 +285,7 @@ Yes. During onboarding or anytime under **Settings › Interface › Simple mode
 <summary><b>What data does the app send? How do I turn off usage statistics?</b></summary>
 <br>
 
-Model requests go only to the provider you configure. "Send anonymous usage stats" is on by default on Android and iOS and can be turned off during onboarding or under **Settings › Privacy and sharing** (on HarmonyOS it stays off and sends nothing). Telemetry contains only app/device metadata and aggregate feature counts—never accounts, API keys, chats, prompts, or files. See [What the app sends](docs/guide/en/11-faq.md#what-the-app-sends).
+Model requests go only to the provider you configure. This build does not collect anonymous usage statistics and never sends accounts, API keys, chats, prompts, or files to the project. See [What the app sends](docs/guide/en/11-faq.md#what-the-app-sends).
 
 </details>
 
@@ -322,7 +322,7 @@ Output: `app/build/app/outputs/flutter-apk/app-arm64-release.apk` (uses debug si
 | `market/` | Plugin market catalog and static compatibility scanner |
 | `docs/` | User guides (`guide/`), architecture map ([architecture.md](docs/architecture.md)), plugin/pet/Live2D docs, and page assets |
 | `tooling/` | Multi-platform toolchain, build, gate, and diagnostic scripts |
-| `services/`, `site/`, `infra/` | Sharing/Workshop Worker, website, and deployment materials |
+| `site/`, `infra/` | Website and deployment materials (the Cloudflare share Worker has been removed) |
 
 ## Privacy and risks
 
@@ -330,7 +330,7 @@ DSH Go is an unofficial community project and is not affiliated with or endorsed
 
 - **AI is fallible:** answers, code, and actions may be wrong or misled by untrusted web pages or files. Verify important results and do not rely solely on AI for medical, legal, or financial decisions.
 - **Tools have real effects:** local/remote commands, file changes, and phone control can cause data loss or account/financial harm. Keep default protections and avoid lifting limits on devices with payment or banking access (see the [phone-control guide](docs/guide/en/04-phone-control.md)).
-- **Data flow and sharing:** running locally does not mean the model is offline—model requests and relevant phone-control screen content go to your configured provider. Review previews before sharing; anyone with a shared link or file can save its contents. See [Troubleshooting](docs/guide/en/11-faq.md) for anonymous usage stats details.
+- **Data flow and sharing:** running locally does not mean the model is offline—model requests and relevant phone-control screen content go to your configured provider. Review previews before sharing; anyone with a shared link or file can save its contents. See [Troubleshooting](docs/guide/en/11-faq.md) for details.
 - **Third-party services and no warranty:** back up important data, connect only to trusted hosts, and monitor provider charges. Provided "as is" under sections 15–17 of [LICENSE](LICENSE) (without limiting your statutory rights).
 
 ## Contribute

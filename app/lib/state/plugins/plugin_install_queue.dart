@@ -30,9 +30,9 @@ class PluginInstallRequest {
   final List<String> approvedBuilds;
   final DateTime? published;
 
-  /// What the official market recorded for the npm version being installed:
-  /// checked against what the registry reports before anything is removed or
-  /// installed ([PluginInstallPhase.verifying]).
+  /// What a caller recorded for the npm version being installed: checked
+  /// against what the registry reports before anything is removed or installed
+  /// ([PluginInstallPhase.verifying]).
   final ({String version, String integrity})? integrity;
 
   /// An update needs an engine restart even when the Host answers `applied`:
@@ -296,7 +296,6 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
           break;
       }
     });
-    final settleUsage = ref.read(usageStatsProvider.notifier).beginOperation(UsageOperation.pluginInstall);
     PluginInstallJob finish(PluginInstallJob Function(PluginInstallJob) change) {
       _update(name, requestId, change);
       final current = ref.mounted ? state[name] : null;
@@ -304,12 +303,6 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
       // never the result of this request, including duplicate callers.
       final finished = current?.requestId == requestId ? current! : change(job);
       _settle(finished);
-      settleUsage?.call(switch (finished.phase) {
-        PluginInstallPhase.succeeded => UsageOutcome.ready,
-        PluginInstallPhase.failed => UsageOutcome.failed,
-        PluginInstallPhase.cancelled => UsageOutcome.cancelled,
-        _ => UsageOutcome.unknown,
-      });
       return finished;
     }
 
@@ -360,7 +353,7 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
                 PluginFailureKind.mismatch,
                 appL10n.marketMismatchTitle,
                 appL10n.marketMismatchMessage(expected.version),
-                detail: 'dsh-go.json  ${expected.integrity}\nnpm          $reported',
+                detail: 'pinned  ${expected.integrity}\nnpm     $reported',
               ),
             ),
           );
@@ -420,9 +413,6 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
         );
       }
       if (result.succeeded) {
-        if (!job.request.replaceInstalled && !job.request.finishesUpdate && !job.request.localArchive && ref.mounted) {
-          unawaited(ref.read(marketEngagementProvider.notifier).reportInstall(pluginStatsTarget(name)));
-        }
         return finish((j) => j.copyWith(phase: PluginInstallPhase.succeeded, result: result));
       }
       final failure = describeOperationFailure(result, isLocal: host.isLocal, published: job.request.published);

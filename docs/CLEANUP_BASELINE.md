@@ -36,7 +36,7 @@
 | F004 | 多语言与内置用户指南 | 保留 l10n 生成链、`guide_sync`、内置指南技能；删除功能时同步删除对应文案/指南段落，不能手改生成物。 |
 | F007 | 性能、刷新率与后台保活 | 保留本机引擎 `DshService`、刷新率策略和必要前后台切换；远程后台保活可随远程简化再评估，但不得让本机引擎退化为无保活实现。 |
 | F008 | 诊断、日志与安全模式 | 保留诊断通道、脱敏、日志导出、安全模式/救援启动；不得随平台清理删除 Android 诊断入口。 |
-| F009 | Android 应用内更新 | 保留更新通道、签名校验与安装流程；稳定更新走 dl+GitHub。删除 Share Worker 前必须把 `services/share-worker/scripts/publish-release.sh` 等发版/内测工具迁到 `tooling/release/`（或保留最小 release/beta 服务），否则 F054 发版链会断；更新源 `go.chimneys.ai` 的品牌替换另在发布阶段处理。 |
+| F009 | Android 应用内更新 | 保留更新通道、签名校验与安装流程；稳定更新走 dl+GitHub。删除 Share Worker 前必须把 `tooling/release/scripts/publish-release.sh` 等发版/内测工具迁到 `tooling/release/`（或保留最小 release/beta 服务），否则 F054 发版链会断；更新源 `go.chimneys.ai` 的品牌替换另在发布阶段处理。 |
 | F010 | 对话与流式渲染 | 保留 `ChatState`、`ChatList`、`ChatRows`、`ChatRowsCache`、`chat_screen.dart` 与 `DshClient`/`Mux`/`Transcript` 链路；不得为了删其他功能破坏流式事件与缓存语义。 |
 | F011 | 消息输入、引导、排队与语音入口 | 保留输入、steer/queue、草稿、`@`/斜杠命令与语音入口；F040 可简化语音实现，但不得删除基础输入链路。 |
 | F012 | 会话列表、搜索与安全删除 | 保留会话抽屉、搜索、删除接缝与 Host 语义；不得绕过 `/sessions/deletion` 的 `supported` 检查。 |
@@ -143,3 +143,30 @@
 4. `gateway-relay` 与 `dsh_remote` 的 DSH Remote Relay 是两套东西；删除 `services/gateway-relay` 时不要误删 `packages/dsh_remote` 的 relay transport 和 `app/lib/remote/relay/`。
 5. F009 更新源、F013 回放、F025 插件市场、F061 文档/指南中还有原品牌/原云端链接；替换属于后续品牌与发布清理，本轮不删除 F009/F061 的核心能力。
 6. 品牌清理项目 B001–B029 仍未最终决定；不得以代码瘦身为由删除许可证、版权、第三方声明和上游署名。
+
+## 8. 批次验证记录
+
+### 第一批：iOS / HarmonyOS / Windows / Linux
+
+- 分支 `cleanup/batch1-platforms` 的 CI run `50766974345`：`Android JVM`、`Flutter analyze`、`Dart packages`、`Generated files, tooling, SDK, web`、`checks` 与其余 Flutter 分片通过；`Runtime` 与基线相同，仍是 4 个单测与 replay 失败。
+- `Flutter 2` 首轮出现 `companion_stream_state_test.dart` 的 1 秒等待时序失败，重跑通过；属于需留意的偶发用例，不是编译错误。
+- 期间修复了 `attachments.dart` / `live_activity_state.dart` 的共享 import 与 provider、HarmonyOS 指南/视觉技能/设置导航测试，以及 `README*.md` 的已删除平台条目。
+- 已 fast-forward 合并到 `main` 的 `024f1357a`；main push CI run `50771042751` 当时仍在排队。
+
+### 第二批：gateway-relay
+
+- 分支 `cleanup/batch2-cloud` 提交 `84d15d646` 删除 `services/gateway-relay/` 与 `docs/design/gateway-relay.md`。
+- 保留 `packages/dsh_remote` 的 DSH Remote Relay 传输、`app/lib/remote/relay/` 与客户端自建 `dsh-go-relay/1` 协议；未删客户端 relay card。
+- 用户已确认：退役 beta、保留 dl+GitHub 稳定更新、发布器迁到 `tooling/release/`；移除官方在线市场；第二批只删除 Share Worker 依赖客户端，伙伴核心留到第三批。
+
+### 第二批：Share Worker 依赖客户端与服务
+
+- 分支 `cleanup/batch2-cloud` 的完成提交链（2026-12-21）：`84d15d646` gateway-relay；`130511e4f` 退役 beta；`3bab72016`/`9b1494010` 移除 F050 托管分享；`c52304a4b`/`63f97ae7a`/`42f91fd58` 移除 F052 匿名用量统计；`fd3e286ad`/`b3a3d7e1a` 移除 F047 社交、F048 鲸屿、F053 星标/求 Star/彩蛋（访问/对话天数暂留）；`9c3d61ca9`/`7b1d16a43` 移除 F025 官方在线市场；`30cd9cb75`/`da6049f5c` 移除 F029 创意工坊在线客户端；`b8b651221` 删除 `services/share-worker/` 并同步 CI、发布配置与文档。
+- 保留：F014 PR 面板的 GitHub 登录（账号模块改用公开 client ID，不依赖 Worker capabilities）、F044/F005 的本地 pack 模型/导出/receipt、F038 手机操控、F060 引擎/桥、F062 许可证与第三方声明；本地分享码/回放与主题/宠物导入导出保留。
+- 分享码网页落地页已从 Worker 切到 GitHub Pages，并保留旧 `go.chimneys.ai`/`go.dshtui.com` 链接解析。
+- 本机验证：`check_docs_hygiene`、`guide_sync --check`、`l10n_merge --check`、`test_build_apk_runtime.py`（20）、`test_release_assets.py`（23）、`tooling/release` `npm test`（16）通过。
+- 已知基线失败仍为 Runtime 4 个单测/replay BLOCKED_SCOPE 与 gateway P2P 偶发；golden 更新后需以最新 CI 为准。
+- 后续追加：`4d9d06296`/`5a373099d` 删除 F025 互动统计客户端（`market_stats.dart`、`engagement_widgets.dart`、统计/点赞 UI 与测试），保留本地排序与社区目录。F053 访问/对话天数按既定决定暂留，F059 站点/市场目录部署清理留待后续。
+- 最终验证 CI run `50797923352`（`1678f0ef8`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy`、除 `Flutter 3` 外全部 Flutter 分片通过；仅余已知基线 `Runtime` 4 个单测/replay BLOCKED_SCOPE 与 `Flutter 3` 的 gateway P2P relay→p2p 偶发用例。
+- Golden 更新：经 `goldens.yml` 分两轮生成并提交 36 张图（settings/shell/pets/landscape/onboarding/share_code/icons），均已包含在 `1678f0ef8`。
+- 最终验证 CI run `50801465025`（`5a373099d`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy` 与除 `Flutter 2` 外全部 Flutter 分片通过；仅剩已知基线 `Runtime` 与 `Flutter 2` 的 gateway P2P 偶发。F053 访问/对话天数暂留，F059 站点/市场目录部署清理留待后续。

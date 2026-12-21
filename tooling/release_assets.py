@@ -468,10 +468,9 @@ def main() -> None:
         print("  " + line)
     print("  update.json")
     if channel == "run":
-        print(f"\nCF_TOKEN_FILE=<file> services/share-worker/scripts/publish-release.sh {args.out} --run")
+        print(f"\nCF_TOKEN_FILE=<file> tooling/release/scripts/publish-release.sh {args.out} --run")
     else:
-        notes = f" --notes-file {args.notes}" if args.notes else ""
-        print(f"\ngh release create {tag} {args.out}/* --repo {REPO} --title 'DSH Go {name}'{notes}")
+        print(f"\nCF_TOKEN_FILE=<file> tooling/release/scripts/publish-release.sh {args.out} --github")
 
 
 if __name__ == "__main__":

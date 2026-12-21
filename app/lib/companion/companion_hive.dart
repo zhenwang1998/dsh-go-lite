@@ -23,7 +23,7 @@ import 'companion_hive_news.dart';
 import 'companion_initiative.dart' show companionNightKey;
 import 'companion_initiative_owner.dart' show companionInitiativeEnabledProvider;
 import 'companion_reply.dart' show companionWithoutMarks;
-import 'social/social_model_transport.dart' show socialModel;
+import 'companion_auxiliary_model.dart';
 
 /// The present; a test sets it.
 final companionHiveNowProvider = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -409,7 +409,8 @@ class CompanionHive extends Notifier<CompanionHiveState> {
   Future<String> _word(CompanionHiveRoom room, CompanionHiveNews news) async {
     final plain = companionHiveLine(appL10n, room.title, news), over = Completer<void>();
     try {
-      final reply = await socialModel(ref)(
+      final reply = await companionAuxiliaryReply(
+        ref,
         system: '${await _agent!.tellingPersona()}\n\n$companionHiveTellRules',
         input: jsonEncode({
           'language': appL10n.localeName,

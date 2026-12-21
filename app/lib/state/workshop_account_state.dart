@@ -1,5 +1,5 @@
 // The GitHub account a person publishes to the Creative Workshop as
-// (docs/design/workshop.md). Only this file touches the token:
+// Only this file touches the token:
 // it lives in secure storage and reaches workshopAccessProvider as an opaque
 // credential object, never as text a page could show.
 //
@@ -140,10 +140,8 @@ class WorkshopAccountController extends Notifier<WorkshopAccountState> {
     final wait = ref.read(workshopAccountWaitProvider);
     final store = _store;
     try {
-      final client = await ref.read(workshopClientProvider.future);
-      final clientId = (await client.capabilities()).account.clientId;
+      final clientId = githubOAuthClientId;
       if (!_live(attempt)) return;
-      if (clientId == null) workshopInvalid('workshop_account_unconfigured');
       final code = await github.requestCode(clientId, scope: scope);
       if (!_live(attempt)) return;
       state = WorkshopAccountState(phase: WorkshopAccountPhase.awaitingCode, userCode: code.userCode,

@@ -45,14 +45,10 @@ final class CheckFailed extends CheckResult {
 
 /// Finds the newest release reported by the available metadata endpoints.
 class UpdateChecker {
-  const UpdateChecker({required this.http, required this.sources, this.userAgent});
+  const UpdateChecker({required this.http, required this.sources});
 
   final UpdateHttp http;
   final UpdateSources sources;
-
-  /// Sent to the beta channel only ([updaterUserAgent]); the other sources
-  /// get the plain [updaterAgent].
-  final String? userAgent;
 
   static const _timeout = Duration(seconds: 12);
 
@@ -121,8 +117,6 @@ class UpdateChecker {
               ? const {'accept': 'application/vnd.github+json', 'x-github-api-version': '2022-11-28'}
               : const {'accept': 'application/json'},
           'cache-control': 'no-cache',
-          ...endpoint.headers,
-          if (userAgent case final agent? when endpoint.id == UpdateChannel.endpointId) 'user-agent': agent,
         },
         timeout: _timeout,
       );
