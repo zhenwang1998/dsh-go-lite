@@ -52,12 +52,12 @@ COPY 的正确性不依赖对 zip 结构的理解：只要旧 APK 那一段和�
 
 - 没有补丁时没有 `patches` 字段；`--delta-from 0` 不联网、不出补丁。旧版 App 不认识这个字段，照常下整包。
 
-`publish-release.sh` 把 `SHA256SUMS` 里的每个文件（APK 和补丁）传到每条线路并逐个下载回来核对；三份清单（R2 `beta/update.json`、公开桶 `dl.chimneys.ai/update.json`、GitHub 的 `update.json`）都带同样的 `patches`。GitHub Release 正文说明 `*.dshdelta` 不用手动下载。
+`publish-release.sh` 把 `SHA256SUMS` 里的每个文件（APK 和补丁）传到 dl 和（加 `--github` 时）GitHub Release，并逐个下载回来核对；dl 的清单和 GitHub 的 `update.json` 都带同样的 `patches`。GitHub Release 正文说明 `*.dshdelta` 不用手动下载。
 
 ## App 端的规则（契约）
 
 1. **选**：本机 flavor 的 `patches` 里 `from` 等于已装 APK（`ApplicationInfo.sourceDir`）SHA-256 的那一条。没有就下整包。
-2. **地址**：补丁没有 `url`。它在每条线路上都和 APK 在同一目录（公开桶 `download/<版本>/`、R2 `beta/<版本>/`、GitHub Release、香港桶 `<版本>/`），按推 APK 地址的同一套办法推：把 APK 地址里的文件名换成补丁的 `name`；清单里 APK 也没有 `url` 时就是 GitHub 的 tag + 文件名。
+2. **地址**：补丁没有 `url`。它在 dl 和 GitHub Release 上都和 APK 在同一目录（`download/<版本>/`、GitHub Release），按推 APK 地址的同一套办法推：把 APK 地址里的文件名换成补丁的 `name`；清单里 APK 也没有 `url` 时就是 GitHub 的 tag + 文件名。
 3. **下载**：和 APK 一样续传、换源；下完按清单的 `size`、`sha256` 校验补丁本身。
 4. **应用前**：头的 magic 是 `DSHDLT01`；旧 APK 的 SHA-256 现算一遍、等于头里的；头里的目标 SHA-256 和长度等于清单里 APK 的 `sha256`、`size`。
 5. **应用**：流式读补丁、按 COPY 读旧 APK，写到临时文件；写的总量超过目标长度立即停。只需要一个复制缓冲区（参考实现 1 MiB）。

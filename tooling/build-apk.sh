@@ -18,7 +18,6 @@
 #   --build-name X.Y.Z               version name instead of app/pubspec.yaml's
 #   --keep-daemon                    leave the Gradle daemon running afterwards
 #   --no-companion                   release without the licensed companion pack
-#   --beta                           embed the beta channel token (internal builds only)
 #   --side                           test build that installs next to the released app
 #                                    (package ...dsh_app.test, named DSH Go 测试, own data)
 #   --run                            preview track that installs next to DSH Go and updates
@@ -28,10 +27,7 @@
 #
 # The version name comes from app/pubspec.yaml; its `+N` is only a placeholder.
 # Public release builds ask GitHub only, and enable the star prompt (DSH_STAR_PROMPT);
-# --beta, --side, --run and --no-star builds don't. `--beta` embeds the beta channel token
-# (lib/update/update_config.dart) for internal builds; the token file is
-# ~/keys/dshgo-beta-channel.token (mode 600), DSH_BETA_TOKEN_FILE points
-# elsewhere. Never printed, never part of a public release.
+# --side, --run and --no-star builds don't.
 # Release builds carry the companion pack, which stays out of the repository:
 # app/assets/companion/whale-girl.zip, else ~/keys/dsh-go/companion-pack-whale-girl.zip
 # (DSH_COMPANION_PACK points elsewhere), credited by tooling/companion_pack.py.
@@ -45,7 +41,7 @@ OUT="$APP/build/app/outputs/flutter-apk"
 usage() { sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 die() { echo "build-apk: $*" >&2; exit 1; }
 
-flavor=arm64 mode=release target='' code='' name='' dry=0 keep_daemon=0 want_beta=0 side=0 run=0 companion=1 no_companion=0 star=1
+flavor=arm64 mode=release target='' code='' name='' dry=0 keep_daemon=0 side=0 run=0 companion=1 no_companion=0 star=1
 extra=()
 while (($#)); do
   case "$1" in
@@ -59,7 +55,6 @@ while (($#)); do
     --build-name) name=${2:?--build-name needs a version}; shift 2 ;;
     --build-name=*) name=${1#*=}; shift ;;
     --keep-daemon) keep_daemon=1; shift ;;
-    --beta) want_beta=1; shift ;;
     --side) side=1; shift ;;
     --run) run=1; shift ;;
     --no-star) star=0; shift ;;
@@ -107,34 +102,14 @@ when=$(python3 "$ROOT/tooling/build_number.py" --decode "$code" 2>/dev/null || e
 
 platform_of() { case "$1" in arm64) echo android-arm64 ;; x64) echo android-x64 ;; esac; }
 
-# Beta channel token: handed to flutter in a JSON file (600, shredded on exit),
-# so it never shows up in the commands printed here.
-beta_file=${DSH_BETA_TOKEN_FILE-$HOME/keys/dshgo-beta-channel.token}
-beta_json="$APP/build/.beta-channel.json"
-beta=0
-# Public builds never carry the channel token: a stale beta feed would outrank
-# the GitHub release in the update checker (that is how 1.0.4 stayed "latest").
-if ((want_beta)) && [[ ! -s $beta_file ]]; then
-  die "--beta needs a token file ($beta_file)"
-fi
-if ((want_beta)) && [[ $mode == release && -n $beta_file && -s $beta_file ]]; then
-  # Same rule as beta-keys.sh: Git Bash (MSYS) makes the mode up, so it is only checked elsewhere.
-  case "$(uname -s)" in
-    MINGW*|MSYS*) ;;
-    *) bits=$(stat -c %a "$beta_file")
-       [[ $bits == 600 || $bits == 400 ]] || die "$beta_file is mode $bits; chmod 600 it" ;;
-  esac
-  beta=1
-fi
-
 # The star prompt: on in every public release build. Handed to flutter as a file
 # ahead of the extra flags, so a DSH_STAR_PROMPT among them (inline, or in a later
 # file) still wins: flutter merges files in order, then inline defines over them.
 star_on=0
-((star && !want_beta && !side && !run)) && [[ $mode == release ]] && star_on=1
+((star && !side && !run)) && [[ $mode == release ]] && star_on=1
 
-if ((run)) && ((side || want_beta)); then
-  die "--run cannot be combined with --side or --beta"
+if ((run)) && ((side)); then
+  die "--run cannot be combined with --side"
 fi
 
 commands=()
@@ -143,7 +118,6 @@ for f in "${flavors[@]}"; do
     --build-name "$name" --build-number "$code" "--dart-define=DSH_APP_VERSION=$name+$code")
   [[ -n $target ]] && cmd+=(-t "$target")
   ((run)) && cmd+=("--dart-define=DSH_UPDATE_CHANNEL=run")
-  ((beta)) && cmd+=("--dart-define-from-file=$beta_json")
   ((star_on)) && cmd+=("--dart-define-from-file=../tooling/star-prompt-on.json")
   cmd+=("${extra[@]}")
   commands+=("$(printf '%q ' "${cmd[@]}")")
@@ -162,7 +136,7 @@ elif ((side)); then
 else
   unset DSH_SIDE_BUILD DSH_RUN_BUILD
 fi
-echo "dsh-go $name ($code, $when) · $mode · ${flavors[*]}$( ((beta)) && echo ' · beta channel')$( ((side)) && echo ' · side (dsh_app.test)')$( ((run)) && echo ' · run (dsh_app.run)')$( ((star_on)) && echo ' · star prompt')"
+echo "dsh-go $name ($code, $when) · $mode · ${flavors[*]}$( ((side)) && echo ' · side (dsh_app.test)')$( ((run)) && echo ' · run (dsh_app.run)')$( ((star_on)) && echo ' · star prompt')"
 if ((dry)); then
   for c in "${commands[@]}"; do echo "(cd app && ${c% })"; done
   ((keep_daemon)) || echo "(cd app/android && ./gradlew --stop)"
@@ -198,21 +172,15 @@ stop_daemon() {
   ((keep_daemon)) && return 0
   (cd "$APP/android" && ./gradlew --stop -q >/dev/null 2>&1) || true
 }
-drop_beta() { [[ -f $beta_json ]] && shred -u "$beta_json" 2>/dev/null || rm -f "$beta_json"; }
 # --no-companion: a pack an earlier build placed waits outside the assets meanwhile.
 pack_asset="$APP/assets/companion/whale-girl.zip" pack_held="$APP/build/.whale-girl.zip.held"
 pack_moved=0 # only this build's own move is put back, never one a killed build left
 put_back_pack() { ((!pack_moved)) || mv -f "$pack_held" "$pack_asset"; }
-trap 'drop_beta; stop_daemon; put_back_pack' EXIT
+trap 'stop_daemon; put_back_pack' EXIT
 if ((no_companion)) && [[ -f $pack_asset ]]; then
   mkdir -p "$APP/build"
   mv -f "$pack_asset" "$pack_held"
   pack_moved=1
-fi
-if ((beta)); then
-  mkdir -p "$APP/build"
-  (umask 077; python3 -c 'import json, sys; print(json.dumps({"DSH_BETA_CHANNEL_TOKEN": open(sys.argv[1]).read().strip()}))' \
-    "$beta_file" >"$beta_json")
 fi
 
 # libtawcroot.so for the tawcroot launch method (the default where available), from the pinned tawc commit.

@@ -306,11 +306,7 @@ apk.write_bytes(b'fake APK: shell flow only')
         self.assertEqual(result.returncode, 0, result.stderr)
         args = self.calls()[0]
         self.assertLess(args.index(star), args.index("--dart-define-from-file=release.json"))
-        token = self.root / "beta.token"
-        token.write_text("dshc_fixture\n")
-        token.chmod(0o600)
-        self.env["DSH_BETA_TOKEN_FILE"] = str(token)
-        for args in (("--no-star",), ("--side",), ("--beta",), ("--debug",)):
+        for args in (("--no-star",), ("--side",), ("--debug",)):
             with self.subTest(args=args):
                 result = self.run_script(*args)
                 self.assertEqual(result.returncode, 0, result.stderr)

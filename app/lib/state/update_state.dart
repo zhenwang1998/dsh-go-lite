@@ -350,10 +350,6 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   /// one, or a check that started before it, can't change what it works on.
   int _run = 0;
 
-  /// What a check on the beta channel calls itself: the installed version,
-  /// build and ABI once the native side said them.
-  String _userAgent = updaterUserAgent(version: AppInfo.version.split('+').first);
-
   bool get _noticeOnly => ref.read(operatingSystemProvider) == 'ohos';
 
   UpdateInstaller get _installer => ref.read(updateInstallerProvider);
@@ -408,9 +404,6 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     }
     if (!ref.mounted) return;
     _prefs = prefs;
-    if (app?.versionName case final name?) {
-      _userAgent = updaterUserAgent(version: name, build: app?.versionCode, abi: app?.androidAbi ?? app?.abi);
-    }
     final isDesktopUpdater = app?.abi == desktopAssetKey;
     final current = AppVersion.tryParse(app?.versionName)?.withBuild(isDesktopUpdater ? null : app?.versionCode) ??
         (isDesktopUpdater ? state.current.withBuild(null) : state.current);
@@ -689,7 +682,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     final run = _run;
     final prefs = _prefs;
     final now = _now();
-    final checker = UpdateChecker(http: _http, sources: ref.read(updateSourcesProvider), userAgent: _userAgent);
+    final checker = UpdateChecker(http: _http, sources: ref.read(updateSourcesProvider));
     final result = await checker.check(preferred: prefs?.getString(_endpointKey));
     if (!ref.mounted) return UpdateCheckPhase.idle;
     unawaited(prefs?.setInt(_attemptKey, now.millisecondsSinceEpoch));
