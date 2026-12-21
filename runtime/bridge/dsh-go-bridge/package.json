@@ -11,6 +11,7 @@
   },
   "files": [
     "lib/index.js",
+    "lib/request-admission.js",
     "lib/plugin-config.js",
     "lib/web-promise.js",
     "lib/web-array.js",
