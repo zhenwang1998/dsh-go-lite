@@ -168,15 +168,6 @@ class FakeShareNet implements ShareNet {
   Future<NpmFacts?> npmFacts(String name, String version) async => npm['$name@$version'];
 
   @override
-  Future<String> createGist({required String token, required String fileName, required String content}) async {
-    if (token != 'good') throw const GistException('GitHub 令牌无效或没有 Gist 权限', unauthorized: true);
-    created.add((token, fileName, content));
-    const id = 'aa5a315d61ae9438b18d';
-    gists[id] = content;
-    return id;
-  }
-
-  @override
   Future<String> fetchGist(String id) async => gists[id] ?? (throw const GistException('找不到这个 Gist'));
 }
 

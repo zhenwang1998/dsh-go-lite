@@ -1,8 +1,7 @@
 // The second half of every 「分享…」 sheet — the code made, then its ways out in
 // one row of round keys, as on the share panel: 复制链接 · 二维码 · (图片) · 分享,
 // and for a profile 存为文件. A plugin's link always fits, so it has no file key;
-// a profile too large for a link goes out as a `.dshgo` file, or as a Gist link
-// when a GitHub token is given.
+// a profile too large for a link goes out as a `.dshgo` file.
 
 import 'dart:async';
 
@@ -17,10 +16,7 @@ import '../../share_code/share_code_state.dart';
 import '../../share_code/share_codec.dart';
 import '../../share_code/share_link.dart';
 import '../../share_code/share_models.dart';
-import '../../share_code/share_net.dart';
 import '../common/app_sheet.dart';
-import '../common/discard_guard.dart';
-import '../common/expand_reveal.dart';
 import '../common/sheet_navigator.dart';
 import '../share/qr_code.dart';
 import '../theme/app_icons.dart';
@@ -190,10 +186,6 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
     if (error == null) _flash(_Done.saved);
   }
 
-  void _gistMade(String id) {
-    setState(() => _link = ShareLink.gist(id, _code.split('.').last));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -204,15 +196,6 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!_fits) ...[
-          _GistLink(
-            fileName: _fileName,
-            fileText: () => encodeShareFile(widget.payload, code: _code),
-            made: hasLink,
-            onMade: _gistMade,
-          ),
-          const SizedBox(height: 20),
-        ],
         ShareActionRow(
           actions: [
             ShareAction(
@@ -263,163 +246,6 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// For a profile too large to inline: 「生成链接」 through a secret Gist with
-/// the person's GitHub token (kept for this app session only).
-class _GistLink extends ConsumerStatefulWidget {
-  const _GistLink({required this.fileName, required this.fileText, required this.made, required this.onMade});
-
-  final String fileName;
-  final String Function() fileText;
-  final bool made;
-  final ValueChanged<String> onMade;
-
-  @override
-  ConsumerState<_GistLink> createState() => _GistLinkState();
-}
-
-class _GistLinkState extends ConsumerState<_GistLink> {
-  /// The token kept from an earlier Gist this app session: not lost on close.
-  late final String _kept = ref.read(gistTokenProvider) ?? '';
-  late final TextEditingController _token = TextEditingController(text: _kept);
-  bool _open = false;
-  bool _busy = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _token.dispose();
-    super.dispose();
-  }
-
-  /// A token typed into the open field and not yet used: closing the sheet
-  /// (drag, scrim, back) asks first. Empty, folded or used, it closes as is.
-  bool _unsaved() {
-    if (!_open || widget.made) return false;
-    final token = _token.text.trim();
-    return token.isNotEmpty && token != _kept;
-  }
-
-  Future<void> _make() async {
-    final token = _token.text.trim();
-    if (token.isEmpty || _busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final id = await ref
-          .read(shareNetProvider)
-          .createGist(token: token, fileName: widget.fileName, content: widget.fileText());
-      ref.read(gistTokenProvider.notifier).set(token);
-      if (!mounted) return;
-      setState(() => _busy = false);
-      widget.onMade(id);
-    } on GistException catch (e) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = e.message;
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = appL10n.pluginsGistCreateFailed;
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final colors = DshColors.of(context);
-    final scheme = theme.colorScheme;
-    final duration = AppMotion.of(context, AppMotion.standard);
-    return DiscardGuard(
-      listenable: _token,
-      isDirty: _unsaved,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(
-                widget.made ? AppIcons.success : AppIcons.document,
-                size: 18,
-                color: widget.made ? colors.success : colors.textTertiary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  widget.made ? l10n.pluginsGistLinkReady : l10n.pluginsTooLargeShareFile,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-                ),
-              ),
-              if (!widget.made)
-                TextButton(
-                  key: const ValueKey('share-code-gist'),
-                  // Text flush with the gutter, like the field below it.
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(0, 44),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  onPressed: () => setState(() => _open = !_open),
-                  child: Text(_open ? l10n.commonCollapse : l10n.pluginsGenerateLink),
-                ),
-            ],
-          ),
-          ExpandReveal(
-            open: _open && !widget.made,
-            duration: duration,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TextField(
-                    key: const ValueKey('share-code-gist-token'),
-                    controller: _token,
-                    obscureText: true,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    decoration: InputDecoration(
-                      labelText: l10n.pluginsGitHubToken,
-                      hintText: l10n.pluginsGistPermissionNeeded,
-                      errorText: _error,
-                    ),
-                    onSubmitted: (_) => _make(),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    key: const ValueKey('share-code-gist-make'),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-                    onPressed: _busy ? null : _make,
-                    child: _busy
-                        ? SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              strokeCap: StrokeCap.round,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          )
-                        : Text(l10n.pluginsGenerateGistLink),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

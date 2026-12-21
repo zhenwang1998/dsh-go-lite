@@ -1,7 +1,6 @@
-// The network a share code touches, all optional and read-only except an
-// explicit Gist upload: npm version metadata (integrity, publisher, size) and
-// GitHub Gists for profiles too large to inline. A seam so tests answer without
-// a network.
+// The network a share code touches, all optional and read-only: npm version
+// metadata (integrity, publisher, size) and public GitHub Gists for profiles too
+// large to inline. Gist uploads were removed with GitHub authentication.
 
 import 'dart:async';
 import 'dart:convert';
@@ -27,11 +26,10 @@ class NpmFacts {
   final String? description;
 }
 
-/// The Gist could not be created or read.
+/// The Gist could not be read.
 class GistException implements Exception {
-  const GistException(this.message, {this.unauthorized = false});
+  const GistException(this.message);
   final String message;
-  final bool unauthorized;
 
   @override
   String toString() => message;
@@ -40,9 +38,6 @@ class GistException implements Exception {
 abstract class ShareNet {
   /// Null when no registry answered (offline, blocked, unknown version).
   Future<NpmFacts?> npmFacts(String name, String version);
-
-  /// Uploads [content] as a secret Gist with one file; returns its id.
-  Future<String> createGist({required String token, required String fileName, required String content});
 
   /// The text of the Gist's `.dshgo` file.
   Future<String> fetchGist(String id);
@@ -77,46 +72,6 @@ class HttpShareNet implements ShareNet {
       }
     }
     return null;
-  }
-
-  @override
-  Future<String> createGist({required String token, required String fileName, required String content}) async {
-    final http = _client()..connectionTimeout = const Duration(seconds: 15);
-    try {
-      final request = await http.postUrl(Uri.parse('https://api.github.com/gists'));
-      request.headers
-        ..set(HttpHeaders.acceptHeader, 'application/vnd.github+json')
-        ..set(HttpHeaders.authorizationHeader, 'Bearer ${token.trim()}')
-        ..set('X-GitHub-Api-Version', '2022-11-28')
-        ..contentType = ContentType.json;
-      request.add(
-        utf8.encode(
-          jsonEncode({
-            'description': appL10n.pluginsProfileTitle,
-            'public': false,
-            'files': {
-              fileName: {'content': content},
-            },
-          }),
-        ),
-      );
-      final response = await request.close().timeout(const Duration(seconds: 30));
-      final text = await _read(response, 1024 * 1024);
-      if (response.statusCode == 401 || response.statusCode == 403) {
-        throw GistException(appL10n.pluginsGistTokenInvalid, unauthorized: true);
-      }
-      if (response.statusCode != 201) throw GistException(appL10n.pluginsGistCreateHttpFailed(response.statusCode));
-      final json = jsonDecode(text);
-      final id = json is Map ? json['id'] : null;
-      if (id is! String) throw GistException(appL10n.pluginsGistCreateFailed);
-      return id;
-    } on SocketException {
-      throw GistException(appL10n.pluginsGitHubUnreachable);
-    } on TimeoutException {
-      throw GistException(appL10n.pluginsGitHubTimeout);
-    } finally {
-      http.close(force: true);
-    }
   }
 
   @override

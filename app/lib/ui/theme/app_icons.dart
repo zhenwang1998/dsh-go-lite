@@ -361,9 +361,6 @@ abstract final class AppIcons {
   static const timeline = DshGlyphs.treeStructure;
   static const goal = DshGlyphs.flag;
 
-  /// 创意工坊: the place itself, and reporting an item there (ui/workshop).
-  static const workshop = DshGlyphs.package;
-  static const report = DshGlyphs.flag;
   static const plan = DshGlyphs.mapTrifold;
   static const planMode = DshGlyphs.mapTrifold;
   static const jobs = DshGlyphs.clipboardText;
