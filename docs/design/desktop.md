@@ -1,4 +1,4 @@
-# DSH Go 远程电脑与网关
+# DSH Go Lite 远程电脑与网关
 
 手机 App 可以通过独立 Agent 主机和 Noise 网关连接电脑上的 DSH、Claude、Codex、agy 等 Agent（[蜂巢](agent-hive.md)）。Lite 已删除 Windows/Linux 桌面原生宿主，本文保留电脑主机、网关、配对与远程连接的协议设计；共享客户端代码仍服务 Android 端。仓库不再提供该中继服务的实现，客户端保留自建中继协议。
 

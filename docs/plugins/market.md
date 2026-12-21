@@ -14,7 +14,7 @@
 
 ## 2. 进入第三方社区目录（DSH Market Pro 与 dshfind）
 
-App 的插件市场展示第三方社区目录：默认接入 **DSH Market Pro**，并保留 **dshfind** 供用户在页内一键切换。两者均由第三方独立维护，**非 DeepSeek 或 DSH Go 官方，收录不代表安全审查**。
+App 的插件市场展示第三方社区目录：默认接入 **DSH Market Pro**，并保留 **dshfind** 供用户在页内一键切换。两者均由第三方独立维护，**非 DeepSeek 或 DSH Go Lite 官方，收录不代表安全审查**。
 
 - **DSH Market Pro（默认社区源）**：
   - format-1 索引：`https://dsh-market-pro.com/index.json`（App 内置 Fastly / jsDelivr 镜像兜底与本地 ETag 文件缓存）。

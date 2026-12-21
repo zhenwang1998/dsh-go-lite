@@ -21,7 +21,7 @@ Pick a template and whether to show the **Question** and **Model and steps**, th
 
 ### File
 
-Choose a **Chat file** (`.dshgo`, to replay and continue in DSH Go), a **Web page** (opens in any browser, even offline) or Markdown (plain text, readable anywhere). **Preview** it if you like, then **Save** (to Download/DSH-Go) or **Share**.
+Choose a **Chat file** (`.dshgo`, to replay and continue in DSH Go Lite), a **Web page** (opens in any browser, even offline) or Markdown (plain text, readable anywhere). **Preview** it if you like, then **Save** (to Download/DSH-Go) or **Share**.
 
 ### Text
 
@@ -33,7 +33,7 @@ Sharing always masks keys, tokens and passwords in URLs, and replaces your user 
 
 ## Replay and continue
 
-Open a `.dshgo` file or share code with DSH Go to replay it:
+Open a `.dshgo` file or share code with DSH Go Lite to replay it:
 
 - It plays automatically. Pause, drag the progress bar, and switch between 1×, 2× and 4×. When it ends, tap **Replay**.
 - Tap **Full chat** to see the whole conversation at once.

@@ -18,8 +18,8 @@
 #   --build-name X.Y.Z               version name instead of app/pubspec.yaml's
 #   --keep-daemon                    leave the Gradle daemon running afterwards
 #   --side                           test build that installs next to the released app
-#                                    (package ...dsh_app.test, named DSH Go 测试, own data)
-#   --run                            preview track that installs next to DSH Go and updates
+#                                    (package ...dsh_app.test, named DSH Go Lite 测试, own data)
+#   --run                            preview track that installs next to DSH Go Lite and updates
 #                                    only from its own feed (package ...dsh_app.run, named DSH Run)
 #   --dry-run                        print what would run
 #

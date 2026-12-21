@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="self_update_confirm_title">¿Instalar esta actualización de DSH Go?</string>
-    <string name="self_update_confirm">Canal: %1$s (UID %2$d)\nVersión: %3$s (%4$d)\nSHA-256: %5$s\n\nPermite solo esta actualización verificada de DSH Go. La app se cerrará y las tareas en curso pueden interrumpirse. Se conservan tus datos. Siguen aplicándose las políticas de firma y seguridad del sistema; el sistema aún puede rechazar la instalación.</string>
+    <string name="self_update_confirm_title">¿Instalar esta actualización de DSH Go Lite?</string>
+    <string name="self_update_confirm">Canal: %1$s (UID %2$d)\nVersión: %3$s (%4$d)\nSHA-256: %5$s\n\nPermite solo esta actualización verificada de DSH Go Lite. La app se cerrará y las tareas en curso pueden interrumpirse. Se conservan tus datos. Siguen aplicándose las políticas de firma y seguridad del sistema; el sistema aún puede rechazar la instalación.</string>
     <string name="self_update_allow_once">Instalar actualización</string>
     <string name="self_update_wait_title">¿Finalizar la espera de instalación?</string>
     <string name="self_update_wait_confirm">La solicitud anterior podría seguir ejecutándose en el instalador del sistema. Borrar este registro local no la cancela. Verifica primero que no haya ninguna instalación en curso. Borrar este registro no instala ni reintenta nada.</string>
@@ -128,7 +128,7 @@
     <string name="pet_probe_public">Turno finalizado</string>
     <string name="pet_ask">Preguntar</string>
     <string name="pet_new_chat">Nuevo chat</string>
-    <string name="pet_screenshot">Capturar y preguntar a DSH-Go</string>
+    <string name="pet_screenshot">Capturar y preguntar a DSH Go Lite</string>
     <string name="pet_wheel_screenshot">Captura</string>
     <string name="pet_wheel_stop">Detener</string>
     <string name="pet_wheel_hosts">Hosts</string>
@@ -153,8 +153,8 @@
     <string name="pet_companion_task_done">Esa tarea ya terminó. ¿Quieres echarle un vistazo?</string>
     <string name="pet_companion_task_error">Esa tarea tuvo un problema. ¿Lo revisamos juntos?</string>
     <string name="pet_screenshot_unsupported">Las capturas requieren Android 11 o posterior.</string>
-    <string name="pet_screenshot_accessibility">Activa primero la accesibilidad de DSH-Go en los ajustes de control del teléfono.</string>
-    <string name="pet_screenshot_secure">Esta pantalla bloquea capturas. DSH-Go no omitirá su protección.</string>
+    <string name="pet_screenshot_accessibility">Activa primero la accesibilidad de DSH Go Lite en los ajustes de control del teléfono.</string>
+    <string name="pet_screenshot_secure">Esta pantalla bloquea capturas. DSH Go Lite no omitirá su protección.</string>
     <string name="pet_screenshot_busy">Ya hay otra captura en curso. Inténtalo en breve.</string>
     <string name="pet_screenshot_timeout">Se agotó el tiempo de la captura. Inténtalo de nuevo.</string>
     <string name="pet_screenshot_failed">No se pudo capturar esta pantalla. Inténtalo de nuevo.</string>

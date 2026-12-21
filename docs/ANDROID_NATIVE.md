@@ -8,7 +8,7 @@
 | 项 | 当前值 | 位置 |
 |---|---|---|
 | applicationId / namespace | `io.github.ccch1mneyyy.dsh_app` | `app/android/app/build.gradle.kts` |
-| App 显示名 | `DSH Go`（测试构建为 `DSH Go 测试`，Run 构建为 `DSH Run`） | `app/android/app/build.gradle.kts` 的 `manifestPlaceholders["appLabel"]` |
+| App 显示名 | `DSH Go Lite`（测试构建为 `DSH Go Lite 测试`，Run 构建为 `DSH Run`） | `app/android/app/build.gradle.kts` 的 `manifestPlaceholders["appLabel"]` |
 | minSdk | 26（Android 8.0） | `app/android/app/build.gradle.kts` |
 | targetSdk | 28（为允许 rootfs 内二进制执行而保留） | `app/android/app/build.gradle.kts` |
 | compileSdk | 跟随 Flutter | `app/android/app/build.gradle.kts` |
