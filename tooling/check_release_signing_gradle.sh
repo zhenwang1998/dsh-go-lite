@@ -75,7 +75,7 @@ if [[ -z "$signing_task" ]]; then
   echo "release signing check: no validateSigning*Release task found" >&2
   exit 1
 fi
-if ! (cd "$ANDROID" && gradle --console=plain ":$signing_task" >"$TMP_SIGN_LOG" 2>&1); then
+if ! (cd "$ANDROID" && gradle --console=plain ":app:$signing_task" >"$TMP_SIGN_LOG" 2>&1); then
   echo "release signing check: complete test configuration failed $signing_task" >&2
   tail -40 "$TMP_SIGN_LOG" >&2
   exit 1

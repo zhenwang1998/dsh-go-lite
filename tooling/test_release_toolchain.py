@@ -19,6 +19,11 @@ class ReleaseToolchainTest(unittest.TestCase):
         self.assertEqual(CONFIG["cmake"], "3.22.1")
         self.assertEqual(CONFIG["applicationId"], "io.github.ccch1mneyyy.dsh_app")
 
+    def test_gradle_wrapper_pins_the_distribution_and_checksum(self):
+        properties = (ROOT / "app/android/gradle/wrapper/gradle-wrapper.properties").read_text(encoding="utf-8")
+        self.assertIn("gradle-9.3.1-all.zip", properties)
+        self.assertIn("distributionSha256Sum=17f277867f6914d61b1aa02efab1ba7bb439ad652ca485cd8ca6842fccec6e43", properties)
+
     def test_workflows_verify_the_same_toolchain(self):
         ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         release = (ROOT / ".github/workflows/release-apk.yml").read_text(encoding="utf-8")
