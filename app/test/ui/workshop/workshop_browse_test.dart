@@ -25,6 +25,7 @@ import 'package:dsh_app/ui/workshop/workshop_item_sheet.dart';
 import 'package:dsh_app/ui/workshop/workshop_mine.dart';
 import 'package:dsh_app/ui/workshop/workshop_publish_page.dart';
 import 'package:dsh_app/ui/workshop/workshop_screen.dart';
+import 'package:dsh_app/ui/workshop/workshop_widgets.dart';
 import 'package:dsh_app/ui/workshop/workshop_theme_preview_sheet.dart';
 import 'package:dsh_app/workshop/workshop_client.dart';
 import 'package:dsh_app/workshop/workshop_models.dart';
