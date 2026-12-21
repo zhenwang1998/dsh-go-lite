@@ -25423,7 +25423,7 @@ class L10nEn extends L10n {
 
   @override
   String pullRequestRateLimited(String time) {
-    return 'Without a sign-in, GitHub allows 60 requests an hour per network; more at $time. Signed in, it’s 5000 an hour.';
+    return 'GitHub allows 60 requests an hour per network; the limit resets at $time.';
   }
 
   @override

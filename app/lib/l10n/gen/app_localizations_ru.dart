@@ -26470,7 +26470,7 @@ class L10nRu extends L10n {
 
   @override
   String pullRequestRateLimited(String time) {
-    return 'Без входа GitHub даёт 60 запросов в час с одной сети; лимит обновится в $time. После входа — 5000 в час.';
+    return 'GitHub даёт 60 запросов в час с одной сети; лимит обновится в $time.';
   }
 
   @override

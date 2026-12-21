@@ -7395,7 +7395,7 @@
   "pullRequestOpenFailed": "Не удалось открыть браузер",
   "pullRequestRefresh": "Обновить",
   "pullRequestStale": "Сейчас не удаётся связаться с GitHub. Показаны последние полученные данные.",
-  "pullRequestRateLimited": "Без входа GitHub даёт 60 запросов в час с одной сети; лимит обновится в {time}. После входа — 5000 в час.",
+  "pullRequestRateLimited": "GitHub даёт 60 запросов в час с одной сети; лимит обновится в {time}.",
   "pullRequestSignInNeeded": "Репозиторий {repo} может быть приватным. Войдите в GitHub, чтобы видеть PR и проверки.",
   "pullRequestNoAccess": "Аккаунт GitHub @{login} не видит {repo}. Возможно, организация должна одобрить это приложение на GitHub, или нужен другой аккаунт.",
   "pullRequestSignIn": "Войти в GitHub",

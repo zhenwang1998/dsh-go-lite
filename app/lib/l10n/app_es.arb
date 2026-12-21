@@ -7395,7 +7395,7 @@
   "pullRequestOpenFailed": "No se pudo abrir el navegador",
   "pullRequestRefresh": "Actualizar",
   "pullRequestStale": "No se puede conectar con GitHub ahora. Se muestra el último resultado.",
-  "pullRequestRateLimited": "Sin iniciar sesión, GitHub permite 60 solicitudes por hora por red; se restablece a las {time}. Con sesión iniciada son 5000 por hora.",
+  "pullRequestRateLimited": "GitHub permite 60 solicitudes por hora por red; el límite se restablece a las {time}.",
   "pullRequestSignInNeeded": "{repo} puede ser un repositorio privado. Inicia sesión en GitHub para ver sus PR y comprobaciones.",
   "pullRequestNoAccess": "La cuenta de GitHub @{login} no tiene acceso a {repo}. Puede que la organización deba aprobar esta app en GitHub o que debas usar otra cuenta.",
   "pullRequestSignIn": "Iniciar sesión en GitHub",

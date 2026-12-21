@@ -7395,7 +7395,7 @@
   "pullRequestOpenFailed": "브라우저를 열지 못했어요",
   "pullRequestRefresh": "새로고침",
   "pullRequestStale": "지금 GitHub에 연결할 수 없어 마지막으로 조회한 내용을 보여 드려요.",
-  "pullRequestRateLimited": "로그인하지 않으면 GitHub에서 같은 네트워크당 시간당 60회만 허용해요({time}에 초기화). 로그인하면 시간당 5,000회까지 사용할 수 있어요.",
+  "pullRequestRateLimited": "GitHub에서 같은 네트워크당 시간당 60회만 허용해요({time}에 초기화).",
   "pullRequestSignInNeeded": "{repo} 저장소는 비공개일 수 있어요. PR과 검사를 보려면 GitHub에 로그인해 주세요.",
   "pullRequestNoAccess": "GitHub 계정 @{login}으로는 {repo} 저장소에 접근할 수 없어요. 조직 저장소라면 GitHub에서 이 앱을 승인하거나 권한이 있는 계정으로 전환해 주세요.",
   "pullRequestSignIn": "GitHub 로그인",

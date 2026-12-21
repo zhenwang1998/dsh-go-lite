@@ -98,7 +98,7 @@
   "pullRequestOpenFailed": "没能打开浏览器",
   "pullRequestRefresh": "刷新",
   "pullRequestStale": "暂时连不上 GitHub，下面是上次查到的。",
-  "pullRequestRateLimited": "没登录时 GitHub 对同一网络每小时只给 60 次请求，{time} 后恢复。登录后每小时 5000 次。",
+  "pullRequestRateLimited": "GitHub 对同一网络每小时只给 60 次请求，{time} 后恢复。",
   "@pullRequestRateLimited": {
     "placeholders": {
       "time": {

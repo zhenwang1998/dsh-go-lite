@@ -25740,7 +25740,7 @@ class L10nEs extends L10n {
 
   @override
   String pullRequestRateLimited(String time) {
-    return 'Sin iniciar sesión, GitHub permite 60 solicitudes por hora por red; se restablece a las $time. Con sesión iniciada son 5000 por hora.';
+    return 'GitHub permite 60 solicitudes por hora por red; el límite se restablece a las $time.';
   }
 
   @override

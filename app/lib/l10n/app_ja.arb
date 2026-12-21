@@ -7395,7 +7395,7 @@
   "pullRequestOpenFailed": "ブラウザを開けませんでした",
   "pullRequestRefresh": "更新",
   "pullRequestStale": "現在GitHubに接続できません。以下は前回取得した結果です。",
-  "pullRequestRateLimited": "未ログイン時、GitHubは同一ネットワークあたり1時間60回までに制限されます（{time}に回復）。ログインすると1時間5000回になります。",
+  "pullRequestRateLimited": "GitHub は同一ネットワークあたり1時間60回までに制限されます（{time}に回復）。",
   "pullRequestSignInNeeded": "{repo}は非公開リポジトリの可能性があります。PRとチェックを見るにはGitHubにログインしてください。",
   "pullRequestNoAccess": "GitHubアカウント @{login} からは {repo} を閲覧できません。組織リポジトリの場合はGitHub側でこのアプリを承認するか、権限のあるアカウントに切り替えてください。",
   "pullRequestSignIn": "GitHubにログイン",

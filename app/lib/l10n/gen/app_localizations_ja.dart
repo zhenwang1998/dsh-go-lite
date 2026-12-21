@@ -24382,7 +24382,7 @@ class L10nJa extends L10n {
 
   @override
   String pullRequestRateLimited(String time) {
-    return '未ログイン時、GitHubは同一ネットワークあたり1時間60回までに制限されます（$timeに回復）。ログインすると1時間5000回になります。';
+    return 'GitHub は同一ネットワークあたり1時間60回までに制限されます（$timeに回復）。';
   }
 
   @override

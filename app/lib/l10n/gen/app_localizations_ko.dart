@@ -24423,7 +24423,7 @@ class L10nKo extends L10n {
 
   @override
   String pullRequestRateLimited(String time) {
-    return '로그인하지 않으면 GitHub에서 같은 네트워크당 시간당 60회만 허용해요($time에 초기화). 로그인하면 시간당 5,000회까지 사용할 수 있어요.';
+    return 'GitHub에서 같은 네트워크당 시간당 60회만 허용해요($time에 초기화).';
   }
 
   @override

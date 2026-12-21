@@ -24312,7 +24312,7 @@ class L10nZh extends L10n {
 
   @override
   String pullRequestRateLimited(String time) {
-    return '没登录时 GitHub 对同一网络每小时只给 60 次请求，$time 后恢复。登录后每小时 5000 次。';
+    return 'GitHub 对同一网络每小时只给 60 次请求，$time 后恢复。';
   }
 
   @override
