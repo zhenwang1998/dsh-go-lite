@@ -2560,6 +2560,7 @@ class PhoneTaskSessionsTest {
         enabled = false
         sessions.stopAll("master switch disabled")
         enabled = true
+        legacy.clearStop()
         assertTrue(sessions.run(stale, PhoneToolCatalog.APPS, emptyMap()).isError)
         assertFalse(invoke("A", "3").isError)
     }
