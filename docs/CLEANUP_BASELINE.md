@@ -143,3 +143,18 @@
 4. `gateway-relay` 与 `dsh_remote` 的 DSH Remote Relay 是两套东西；删除 `services/gateway-relay` 时不要误删 `packages/dsh_remote` 的 relay transport 和 `app/lib/remote/relay/`。
 5. F009 更新源、F013 回放、F025 插件市场、F061 文档/指南中还有原品牌/原云端链接；替换属于后续品牌与发布清理，本轮不删除 F009/F061 的核心能力。
 6. 品牌清理项目 B001–B029 仍未最终决定；不得以代码瘦身为由删除许可证、版权、第三方声明和上游署名。
+
+## 8. 批次验证记录
+
+### 第一批：iOS / HarmonyOS / Windows / Linux
+
+- 分支 `cleanup/batch1-platforms` 的 CI run `50766974345`：`Android JVM`、`Flutter analyze`、`Dart packages`、`Generated files, tooling, SDK, web`、`checks` 与其余 Flutter 分片通过；`Runtime` 与基线相同，仍是 4 个单测与 replay 失败。
+- `Flutter 2` 首轮出现 `companion_stream_state_test.dart` 的 1 秒等待时序失败，重跑通过；属于需留意的偶发用例，不是编译错误。
+- 期间修复了 `attachments.dart` / `live_activity_state.dart` 的共享 import 与 provider、HarmonyOS 指南/视觉技能/设置导航测试，以及 `README*.md` 的已删除平台条目。
+- 已 fast-forward 合并到 `main` 的 `024f1357a`；main push CI run `50771042751` 当时仍在排队。
+
+### 第二批：gateway-relay
+
+- 分支 `cleanup/batch2-cloud` 提交 `84d15d646` 删除 `services/gateway-relay/` 与 `docs/design/gateway-relay.md`。
+- 保留 `packages/dsh_remote` 的 DSH Remote Relay 传输、`app/lib/remote/relay/` 与客户端自建 `dsh-go-relay/1` 协议；未删客户端 relay card。
+- 用户已确认：退役 beta、保留 dl+GitHub 稳定更新、发布器迁到 `tooling/release/`；移除官方在线市场；第二批只删除 Share Worker 依赖客户端，伙伴核心留到第三批。
