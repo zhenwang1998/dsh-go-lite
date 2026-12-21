@@ -362,8 +362,10 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         try {
             host.requestPermissions(arrayOf(CalendarPermission.READ), CALENDAR_PERMISSION_REQUEST)
         } catch (_: Exception) {
-            calendarPermissionResult = null
-            calendarPermissionInFlight = false
+            synchronized(calendarPermissionLock) {
+                calendarPermissionResult = null
+                calendarPermissionInFlight = false
+            }
             result.success(mapOf("status" to "requestFailed", "granted" to false, "canRequest" to true))
         }
     }
