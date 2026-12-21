@@ -376,17 +376,6 @@ def mode_companion():
     return finish(room(mix, 0.28, 1.4), -14, 1.7)
 
 
-def mode_tavern():
-    # Into the tavern: a lower breath, then a mug set on a wooden table — a low A3 + E4
-    # bar (480 ms) and its little rattle, E5 twice (570, 650 ms).
-    mix = silence(1.3)
-    place(mix, pan(breath(0.5, 0.45, 200, 1200) * 0.06, 0.0), 0.0)
-    place(mix, pan(wood(NOTE["A3"], 0.8, 0.22) + wood(NOTE["E5"] / 2, 0.8, 0.18) * 0.6, 0.0), 0.48)
-    place(mix, pan(wood(NOTE["E5"], 0.4, 0.06) * 0.3, 0.2), 0.57)
-    place(mix, pan(wood(NOTE["E5"], 0.4, 0.05) * 0.16, 0.25), 0.65)
-    return finish(room(mix, 0.2, 0.9), -13, 1.2)
-
-
 def switch(on):
     # A switch on: a small bright tick that lifts, E6 wood then A6 glass 30 ms on, one beat to the
     # hand. Off: the same tick lower and duller, A5 wood then E5 felt.
@@ -443,7 +432,6 @@ SOUNDS = {
     "launch": launch,
     "mode_work": mode_work,
     "mode_companion": mode_companion,
-    "mode_tavern": mode_tavern,
     "switch_on": lambda: switch(True),
     "switch_off": lambda: switch(False),
     "press": press,
