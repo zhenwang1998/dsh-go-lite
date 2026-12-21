@@ -10,9 +10,10 @@ TMP_KEY=$(mktemp)
 TMP_MISSING=$(mktemp)
 rm -f "$TMP_MISSING"
 TMP_JKS=$(mktemp --suffix=.jks)
+TMP_SIGN_LOG=$(mktemp)
 rm -f "$TMP_JKS"
 cleanup() {
-  rm -f "$KEY" "$TMP_KEY" "$TMP_MISSING" "$TMP_JKS"
+  rm -f "$KEY" "$TMP_KEY" "$TMP_MISSING" "$TMP_JKS" "$TMP_SIGN_LOG"
 }
 trap cleanup EXIT
 
@@ -61,7 +62,7 @@ run_release "missing alias"
 
 # Complete configuration with a disposable test keystore. This is not a
 # production key and is deleted by the trap.
-keytool -genkeypair -storetype JKS -keystore "$TMP_JKS" -storepass test-only -keypass test-only \
+keytool -genkeypair -keystore "$TMP_JKS" -storepass test-only -keypass test-only \
   -alias test-only -keyalg RSA -keysize 2048 -validity 1 -dname "CN=DSH Go Lite test" >/dev/null 2>&1
 cat >"$KEY" <<EOF
 storeFile=$TMP_JKS
@@ -74,8 +75,9 @@ if [[ -z "$signing_task" ]]; then
   echo "release signing check: no validateSigning*Release task found" >&2
   exit 1
 fi
-if ! (cd "$ANDROID" && gradle --console=plain ":$signing_task" >/dev/null 2>&1); then
+if ! (cd "$ANDROID" && gradle --console=plain ":$signing_task" >"$TMP_SIGN_LOG" 2>&1); then
   echo "release signing check: complete test configuration failed $signing_task" >&2
+  tail -40 "$TMP_SIGN_LOG" >&2
   exit 1
 fi
 printf 'release signing check: complete test configuration validated (%s)\n' "$signing_task"
