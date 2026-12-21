@@ -205,13 +205,11 @@ Gateway Relay、share-worker、产品账号/设备中心、云端同步、托管
 ```text
 app/                 Android Flutter client and Kotlin native layer
 runtime/             Local DSH Engine, rootfs, startup, patches, and Bridge
-packages/            Dart communication/SSH/Tavern packages retained by the current code
+packages/            Dart communication and SSH packages retained by the current code
 sdk/plugin-kit/      Native plugin author SDK and schema
 tooling/             Build, packaging, release, documentation checks, and phone evaluation tools
 docs/                Architecture, design, user guides, cleanup baseline, and license index
-market/              Upstream marketplace catalog/protocol material (not an in-app online marketplace)
-site/                Static site and share landing-page resources (not a current focus)
-infra/               Site and deployment material (not an app account system)
+site/share/          Static share landing-page resources
 ```
 
 主要入口：`app/lib/main.dart`、`app/lib/app.dart`、`app/android/`、`runtime/build-runtime.sh`、`tooling/build-apk.sh`。
@@ -231,6 +229,7 @@ infra/               Site and deployment material (not an app account system)
 2. **云端基础设施与外围生态清理**：删除 `services/gateway-relay/` 与 `services/share-worker/`，以及托管分享、匿名统计、旧在线内容/社交/品牌彩蛋及其客户端。同时移除 F025 互动统计/点赞客户端。保留本地分享码、回放、本地 pack、GitHub Releases 匿名更新与可选公开插件索引。
 3. **GitHub 登录移除**：移除 GitHub OAuth Device Flow、账号状态与 Token 缓存、登录页、PR 私有仓库登录与 Gist Token 上传。PR 面板改为匿名公开访问。
 4. **README 与项目文档更新**：更新项目文档、用户指南、清理基线、功能决策与这份英文优先的双语 README。F060、F038、F044、F062 等保护项保留；根目录 `LICENSE`、`THIRD_PARTY_NOTICES.md` 与 `ASSETS.md` 未被删除或篡改。
+5. **品牌与外围生态清理（第三批）**：移除原官网、市场与论坛部署，遗留论坛/社区模块，酒馆引擎与界面，Live2D 伙伴及素材，旧品牌展示图片，以及已退役的 Worker/KV 发布辅助脚本。Android 桌宠、手机操控、语音/TTS、本地 pack、本地分享、GitHub Releases 匿名更新与 F060 引擎补丁链保留。
 
 ### 保留能力
 
@@ -255,10 +254,10 @@ infra/               Site and deployment material (not an app account system)
 - 完成实际 APK 构建。
 - 完成 Android 真机回归。
 - 运行 Dart 格式化检查和 Go 测试。
-- 完成剩余的 Live2D、伙伴、酒馆、在线内容平台、遗留品牌与部署清理。
+- 完成剩余的遗留品牌与部署清理（上游仓库/域名引用、应用命名与发布迁移）。
 - 准备稳定版发布就绪。
 
-上述清理事项尚未完成。Live2D、伙伴、酒馆、在线内容平台、遗留品牌与部署工作仍不在当前已完成范围内。
+部分清理事项尚未完成。遗留品牌与部署工作仍不在当前已完成范围内。
 
 ### CI 与测试状态
 

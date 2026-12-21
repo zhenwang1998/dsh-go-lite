@@ -34,7 +34,7 @@ When signed in to DeepSeek or using an API key, DeepSeek's recognizer is used by
 
 ## Read aloud and voice calls
 
-Under each reply there is a **Read aloud** key: tap to hear the reply, tap again to stop. It's also in the reply's long-press menu and on Tavern character messages. Code blocks, tables and raw URLs are skipped. DeepSeek's voice is used by default (billed to your signed-in DeepSeek account, or the API key in Settings when signed out). To switch to the phone's own voice or another service:
+Under each reply there is a **Read aloud** key: tap to hear the reply, tap again to stop. It's also in the reply's long-press menu. Code blocks, tables and raw URLs are skipped. DeepSeek's voice is used by default (billed to your signed-in DeepSeek account, or the API key in Settings when signed out). To switch to the phone's own voice or another service:
 
 <!-- nav: commonSettings,voiceSettingsTitle,speechVoiceTitle -->
 `Settings › Voice › Reading voice` · [Open](dshgo://open/voice-reading)

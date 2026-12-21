@@ -7,28 +7,16 @@
 // it back on brings it back as it was. Nothing is put away until the person
 // says so: an upgrade changes nothing.
 
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../companion/companion_residency.dart';
 import 'app_mode_state.dart';
 
 /// What 精简模式 can put away, in the order it lists them.
 enum SlimFeature {
-  /// 伙伴小屋: her room and 她一直在.
-  companion,
-
-  /// 酒馆: character cards and stories.
-  tavern,
-
-  /// The pet in the chat (not the window over other apps, which 手机操控 and
-  /// she share: it has its own switch).
+  /// The pet in the chat (not the window over other apps, which 手机操控
+  /// shares: it has its own switch).
   pets,
-
-  /// 社区: the forum and the groups.
-  community,
 }
 
 class SlimModeState {
@@ -42,12 +30,8 @@ class SlimModeState {
 
   bool shows(SlimFeature feature) => !hidden.contains(feature);
 
-  /// 工作 always; 伙伴 and 酒馆 while they show.
-  bool showsMode(AppMode mode) => switch (mode) {
-    AppMode.work => true,
-    AppMode.companion => shows(SlimFeature.companion),
-    AppMode.tavern => shows(SlimFeature.tavern),
-  };
+  /// 工作 always.
+  bool showsMode(AppMode mode) => true;
 
   List<AppMode> get modes => [
     for (final mode in AppMode.values)
@@ -84,9 +68,7 @@ class SlimModeController extends Notifier<SlimModeState> {
 
   /// Puts [hidden] away and brings back everything else.
   Future<void> set(Set<SlimFeature> hidden) async {
-    final away = hidden.difference(state.hidden);
     state = SlimModeState(hidden: Set.unmodifiable(hidden), loaded: true);
-    if (away.contains(SlimFeature.companion)) _companionAway();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(key, [
@@ -100,12 +82,6 @@ class SlimModeController extends Notifier<SlimModeState> {
   Future<void> show(SlimFeature feature, bool shown) =>
       set(shown ? state.hidden.difference({feature}) : {...state.hidden, feature});
 
-  /// Her room put away: 她一直在 stops (it is a service of its own, with a
-  /// notification). Her memories and chats stay; 她一直在 is hers to turn on again.
-  void _companionAway() {
-    final residency = ref.read(companionResidencyProvider);
-    if (residency.enabled) unawaited(ref.read(companionResidencyProvider.notifier).setEnabled(false));
-  }
 }
 
 final slimModeProvider = NotifierProvider<SlimModeController, SlimModeState>(SlimModeController.new);

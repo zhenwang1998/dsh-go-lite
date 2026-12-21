@@ -17,7 +17,6 @@
 #   -n, --build-number N             use 2..2100000000 instead of the build minute (never lower than installed)
 #   --build-name X.Y.Z               version name instead of app/pubspec.yaml's
 #   --keep-daemon                    leave the Gradle daemon running afterwards
-#   --no-companion                   release without the licensed companion pack
 #   --side                           test build that installs next to the released app
 #                                    (package ...dsh_app.test, named DSH Go 测试, own data)
 #   --run                            preview track that installs next to DSH Go and updates
@@ -26,9 +25,6 @@
 #
 # The version name comes from app/pubspec.yaml; its `+N` is only a placeholder.
 # Public release builds ask GitHub only; side/run builds use their own feed.
-# Release builds carry the companion pack, which stays out of the repository:
-# app/assets/companion/whale-girl.zip, else ~/keys/dsh-go/companion-pack-whale-girl.zip
-# (DSH_COMPANION_PACK points elsewhere), credited by tooling/companion_pack.py.
 # This script takes no machine locks; callers add their own.
 set -euo pipefail
 
@@ -39,7 +35,7 @@ OUT="$APP/build/app/outputs/flutter-apk"
 usage() { sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 die() { echo "build-apk: $*" >&2; exit 1; }
 
-flavor=arm64 mode=release target='' code='' name='' dry=0 keep_daemon=0 side=0 run=0 companion=1 no_companion=0
+flavor=arm64 mode=release target='' code='' name='' dry=0 keep_daemon=0 side=0 run=0
 extra=()
 while (($#)); do
   case "$1" in
@@ -55,7 +51,6 @@ while (($#)); do
     --keep-daemon) keep_daemon=1; shift ;;
     --side) side=1; shift ;;
     --run) run=1; shift ;;
-    --no-companion) companion=0 no_companion=1; shift ;;
     --dry-run) dry=1; shift ;;
     -h | --help) usage; exit 0 ;;
     --) shift; extra=("$@"); break ;;
@@ -144,17 +139,6 @@ if ! command -v flutter >/dev/null 2>&1; then
   [[ -f $ROOT/tooling/env.sh ]] && source "$ROOT/tooling/env.sh"
   command -v flutter >/dev/null 2>&1 || die "flutter is not on PATH"
 fi
-# The companion pack (docs/design/companion.md); a fresh checkout has none.
-((companion)) && [[ $mode == release ]] || companion=0
-if ((companion)) && [[ ! -f $APP/assets/companion/whale-girl.zip ]]; then
-  pack=${DSH_COMPANION_PACK-$HOME/keys/dsh-go/companion-pack-whale-girl.zip}
-  # A killed --no-companion build may have left the only copy here.
-  if [[ ! -f $pack && -f $APP/build/.whale-girl.zip.held ]]; then
-    pack="$APP/build/.whale-girl.zip.held"
-  fi
-  [[ -f $pack ]] || die "no companion pack at $pack; set DSH_COMPANION_PACK, or pass --no-companion"
-  python3 -I "$ROOT/tooling/companion_pack.py" place "$pack"
-fi
 # A HarmonyOS build's plugin overrides must never reach an APK.
 [[ ! -e "$ROOT/app/pubspec_overrides.yaml" ]] || die "app/pubspec_overrides.yaml is left over from a HarmonyOS build; remove it"
 
@@ -162,16 +146,7 @@ stop_daemon() {
   ((keep_daemon)) && return 0
   (cd "$APP/android" && ./gradlew --stop -q >/dev/null 2>&1) || true
 }
-# --no-companion: a pack an earlier build placed waits outside the assets meanwhile.
-pack_asset="$APP/assets/companion/whale-girl.zip" pack_held="$APP/build/.whale-girl.zip.held"
-pack_moved=0 # only this build's own move is put back, never one a killed build left
-put_back_pack() { ((!pack_moved)) || mv -f "$pack_held" "$pack_asset"; }
-trap 'stop_daemon; put_back_pack' EXIT
-if ((no_companion)) && [[ -f $pack_asset ]]; then
-  mkdir -p "$APP/build"
-  mv -f "$pack_asset" "$pack_held"
-  pack_moved=1
-fi
+trap stop_daemon EXIT
 
 # libtawcroot.so for the tawcroot launch method (the default where available), from the pinned tawc commit.
 # Release builds must carry it; other builds go on without it (the option shows unavailable).
@@ -208,7 +183,6 @@ for i in "${!flavors[@]}"; do
   # R8 renaming what ONNX Runtime's JNI looks up by name aborts the app when a call starts.
   if [[ $mode == release ]]; then
     python3 -I "$ROOT/tooling/check_apk_jni.py" "$apk" || die "$f: see proguard-rules.pro"
-    ((companion)) && { python3 -I "$ROOT/tooling/companion_pack.py" check "$apk" || die "$f: companion pack"; }
   fi
   if [[ -n $aapt2 ]]; then
     badge=$("$aapt2" dump badging "$apk" 2>/dev/null | sed -n '/^package:/p' || true)

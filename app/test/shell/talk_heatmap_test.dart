@@ -158,22 +158,22 @@ void main() {
       final talk = c.read(talkDaysProvider.notifier);
       await talk.ready;
       talk.filling = true;
-      talk.fill('tavern', {20261001: 4}, done: true);
+      talk.fill('test-source', {20261001: 4}, done: true);
       expect(c.read(talkDaysProvider).days, {20261210: 3, 20261001: 4});
       talk.fill('host:local:local', {20261210: 2});
       expect(c.read(talkDaysProvider).days, {20261210: 5, 20261001: 4});
       talk.filling = false;
       expect(c.read(talkDaysProvider).days, {20261210: 3, 20261001: 4});
-      expect(talk.filled('tavern'), isTrue);
+      expect(talk.filled('test-source'), isTrue);
       expect(talk.filled('host:local:local'), isFalse);
       // A source is read back once.
-      talk.fill('tavern', {20261001: 4}, done: true);
+      talk.fill('test-source', {20261001: 4}, done: true);
       expect(c.read(talkDaysProvider).days[20261001], 4);
       // The turns and their source's being done, saved together.
       final prefs = await SharedPreferences.getInstance();
       expect(jsonDecode(prefs.getString('talk.days')!), {
         'days': {'20261210': 3, '20261001': 4},
-        'filled': ['tavern'],
+        'filled': ['test-source'],
       });
     });
   });

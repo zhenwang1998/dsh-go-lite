@@ -40,7 +40,7 @@ The top card shows your DeepSeek account or API key and balance; tap it to open 
 
 - **Interface** ([Open](dshgo://open/interface)):
   - **Simple mode**: at the top of Interface settings to put away features you don't use; see below.
-  - **Mode** and home: set **Open on launch** (Work, Companion or Tavern), choose **Native** or **Web** as home, and adjust DSH Web options; see [Web mode](05-web.md).
+  - **Mode** and home: set **Open on launch** (Work or Companion), choose **Native** or **Web** as home, and adjust DSH Web options; see [Web mode](05-web.md).
   - Chat and shortcuts: toggle new-chat **Chat suggestions**, **Send with hardware Enter**, **Table tint**, and configure **Swipe-left shortcuts** (see [Chat](01-chat.md)).
   - **Sounds & haptics**: **Haptic feedback**, **Haptics while replying**, **UI sounds** and **Launch sound** are all on by default. Completion, approval prompts, questions and errors each have distinct rhythms and cues. Sounds follow media volume on Android and ringer volume on iPhone, and stay silent on silent or vibrate. Turning off system touch vibration usually turns off app haptics too.
 - **Language**: **System**, **简体中文** or **English**.
@@ -58,11 +58,9 @@ The top card shows your DeepSeek account or API key and balance; tap it to open 
 <!-- nav: commonSettings,hubSettingsInterface,slimTitle -->
 `Settings › Interface › Simple mode` · [Open](dshgo://open/slim-mode)
 
-Put away what you won't use: **Companion room**, **Tavern**, **Pet** and **Community**. Turn one off and it leaves the drawer, Mode, Settings, All features and the tips; in a settings search, Pet and Community settings that are put away are marked **Put away in Simple mode**, and tapping one brings you back here. Its data stays, and it comes back when you turn it on.
+Put away what you won't use: **Pet**. Turn it off and it leaves the drawer, Settings, All features and the tips; in a settings search, Pet settings that are put away are marked **Put away in Simple mode**, and tapping one brings you back here. Its data stays, and it comes back when you turn it on.
 
 - On first launch, after you pick **This phone** or **Remote host**, the app asks once: **Keep it simple?** **Everything** changes nothing; **Simple mode** goes on to **What won't you use?**, then **Put these away**.
-- Putting the **Companion room** away also turns off **Stay with me**; her memories and chats stay. Once the room is back, turn it on again in the room if you want it.
-- With both the Companion room and the Tavern put away, the drawer drops its Mode button and Web is switched on the Interface page; if the mode you open on launch is put away, the app opens in Work.
 
 ## Hosts
 
@@ -72,7 +70,6 @@ Put away what you won't use: **Companion room**, **Tavern**, **Pet** and **Commu
 ## Help and about
 
 - **Help**: starts a new chat asking what the app can do so the AI answers from this guide (hidden in Web mode).
-- **Community** ([Open](dshgo://open/community)): user groups and the forum.
 - **Diagnostics** ([Open](dshgo://open/diagnostics)): inspect the environment, export a diagnostics bundle, **Let the AI read diagnostics**, or turn on **Automatic failure analysis** (off by default); see [Troubleshooting](11-faq.md).
 - **About DSH Go** ([Open](dshgo://open/about)):
   - **Version**: current version and build number in parentheses, e.g. `1.8.1 (10251234)`. Shows **Update available** on the Settings hub when a release is ready.

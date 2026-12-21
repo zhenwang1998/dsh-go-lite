@@ -451,7 +451,7 @@ const { z } = require('zod');
 const { AgentModel, modelSelectionProjectionDefinition } = await import(pathToFileURL(join(deps, 'node_modules/@deepseek-ai/dsh-agent/lib/index.js')));
 const { ToolActivationError } = await import(pathToFileURL(join(deps, 'node_modules/@deepseek-ai/dsh-tools/lib/index.js')));
 const sessionApi = await import(pathToFileURL(join(deps, 'node_modules/@deepseek-ai/dsh-session/lib/index.js')));
-// The companion recall gates (runtime/patches/*-companion-recall-gates.diff)
+// The engine recovery gates.
 // add an import of dshGoRecall to the agent loop; the extracted classes need it
 // in scope. With no recall module registered its gates let everything through.
 // From the dependency tree, else from the patched candidate itself (a separate

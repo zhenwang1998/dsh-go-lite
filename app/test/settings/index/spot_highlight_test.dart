@@ -3,13 +3,7 @@
 // yet, and flashes its background twice; the row keeps its size the whole
 // time. With animations off the highlight holds still for a second.
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/links/page_links.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/settings/index/settings_pages.dart';
 import 'package:dsh_app/ui/settings/index/spot_anchor.dart';
-import 'package:dsh_app/ui/settings/settings_screen.dart';
 import 'package:dsh_app/ui/settings/settings_widgets.dart';
 import 'package:dsh_app/ui/shell/page_frame.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
@@ -17,7 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../shell/golden_harness.dart';
 
 final _target = SettingSpot('test-target', page: SettingsPageId.hub, title: (_) => '目标');
 
@@ -123,31 +116,4 @@ void main() {
     expect(tester.getRect(find.text('行 0-0')).top, lessThan(400), reason: 'stays at the top');
   });
 
-  testWidgets('a row link opens the hub near its end', (tester) async {
-    usePhoneSurface(tester);
-    final page = pageForId('chat-text-size', null);
-    expect(page, isA<SpotFocus>());
-    // The hub's last group, by its spot.
-    await tester.pumpWidget(
-      goldenApp(
-        home: spotPage(Spots.community),
-        brightness: Brightness.light,
-        overrides: [
-          localRuntimeProvider.overrideWith(
-            () => FakeRuntime(const LocalRuntimeState(loaded: true, status: runningStatus)),
-          ),
-          settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true))),
-        ],
-      ),
-    );
-    for (var i = 0; i < 30; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    expect(find.byType(SettingsScreen), findsOneWidget);
-    final rect = tester.getRect(find.byKey(SpotKey(Spots.community.id)));
-    expect(rect.top, greaterThan(0));
-    expect(rect.bottom, lessThan(844));
-    expect(find.text(appL10n.hubSettingsCommunity), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
-  });
 }

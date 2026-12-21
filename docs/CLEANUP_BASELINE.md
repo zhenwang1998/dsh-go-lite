@@ -181,3 +181,14 @@
 - 验证：`check_docs_hygiene`、`guide_sync --check`、`l10n_merge --check` 通过；`tooling/test_build_apk_runtime.py` 20 项、`tooling/test_release_assets.py` 23 项通过。
 - 分支 CI run `50816925114`（`ec13df32a`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy` 与除 `Flutter 2` 外全部 Flutter 分片通过；`Flutter 2` 仅剩既有 gateway P2P relay→p2p 偶发失败，`Runtime` 为既有基线失败。
 - 合并后 main CI run `50820666692`（`c6374d16d`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy`、全部 Flutter 分片通过；仅 `Runtime, bridge and memory replay` 历史基线失败。
+
+### 第三批：品牌独立化与外围生态清理
+
+- 工作分支：`cleanup/batch3-brand-ecosystem`，基线 `main` @ `6174ed1a0`；伙伴清理分支 `cleanup/batch3-companion` 通过合并提交 `a9fabcfa8` 合入本分支。
+- 删除：`site/home/`、`market/`、`infra/forum/`、`docs/forum/`；`app/lib/forum/`、`app/lib/ui/forum/`、`app/lib/ui/community/`、`app/lib/state/community_state.dart`；`app/lib/tavern/`、`app/lib/ui/tavern/`、`packages/dsh_tavern/`、`app/assets/tavern/`；`app/lib/companion/`、`app/lib/ui/companion/`、`app/lib/state/companion_*.dart`、Android `companion/` 与伙伴桥、`runtime/bridge/dsh-go-bridge/lib/companion/`、`packages/dsh_client` 伙伴 API/store/测试、伙伴相关测试/fixtures/工具、`docs/live2d/`、`docs/design/companion.md`、指南 19-companion 页；旧品牌展示图片 `docs/assets/`、`voxel_badge.dart`、`make_whale_island_fonts.py`、`mode_tavern.wav`、`tooling/companion/` 等。
+- 迁移/保留：F040 语音从伙伴目录迁出到 `app/lib/speech/speech_voice*.dart`、`app/lib/ui/speech/speech_voice_page.dart` 与 Android `speech/SpeechVoicePlugin.kt`；Bridge 通用请求准入迁到 `lib/request-admission.js`；F044 像素桌宠、`PetTuck`、悬浮窗与基础显示/隐藏保留；F038 手机操控与 `READ_CALENDAR` 日历读取保留；F053 访问/对话天数保留；F062 许可证、第三方声明与上游署名未改。
+- F060 保护：`runtime/patches/companion/` 的 20 个补丁、`series`、`pins.json`、`targetSets` 与 `runtime/locks` 保留；伙伴应用/桥/Android 入口删除，但不改写 DSH 引擎补丁链与哈希锁。Bridge 的 PDF 依赖也保留在 F060 构建链中。
+- 依赖/权限：移除 `dsh_tavern`、`html`、`pointycastle`、`sqlite3` 及相应 lock 条目；Android 移除伙伴专用的 `FOREGROUND_SERVICE_MEDIA_PROJECTION`、`PACKAGE_USAGE_STATS`；保留 F038/F040/F044 所需权限与服务。
+- 旧发布辅助：移除 `tooling/release/scripts/wrangler-config.mjs` 与 Cloudflare Worker/KV 读取；保留 `publish-release.sh`、R2/GitHub Releases 发布器、`site/share` 与本地分享。
+- 验证：`python3 tooling/check_docs_hygiene.py`、`python3 app/tool/guide_sync.py --check`（36 files）、`python3 app/tool/l10n_merge.py --check`（112 parts / 11810 keys）、`tooling/test_check_docs_hygiene.py`、`tooling/test_build_apk_runtime.py`、`tooling/test_release_assets.py`、`tooling/release` npm tests、`site/share` tests、`sdk/plugin-kit` tests 通过。
+- 分支 CI run `50861807586`（`03f7e8098`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Dart packages`、`Android JVM`、`Android startup policy` 与其余 Flutter 分片通过；仅剩 `Runtime and bridge` 的 4 个既有基线环境/网络用例（`agent-host-claude-install` 3 个与 `direct-runtime-pty` 1 个，与 main `50834246991` 一致）以及 `Flutter 0` 的既有 `gateway_p2p_test` 偶发失败。

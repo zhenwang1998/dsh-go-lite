@@ -1,7 +1,7 @@
 # DSH Go Lite 审计文档索引
 
-> 当前阶段：**第一批/第二批清理与 GitHub 登录移除已整合进 main；根 README 为英文默认 `README.md` 与完整简体中文 `README.zh-CN.md`，顶部提供语言切换**。
-> 第一批已合入 main；第二批（`cleanup/batch2-cloud`）与本阶段（`cleanup/remove-github-auth-readme`）已整合进 main。
+> 当前阶段：**第三批品牌独立化与外围生态清理（原官网/市场/论坛、论坛社区、酒馆、Live2D 伙伴、旧品牌素材）已实现并完成代码验证；根 README 为英文默认 `README.md` 与完整简体中文 `README.zh-CN.md`，顶部提供语言切换**。
+> 第一批、第二批与 GitHub 登录移除阶段已整合进 main；第三批在 `cleanup/batch3-brand-ecosystem` 分支验证。
 > F060（Engine/Bridge）、F038（手机操控）、F044（桌宠）、F062（许可证与声明）保持保护。
 
 ## 文档列表

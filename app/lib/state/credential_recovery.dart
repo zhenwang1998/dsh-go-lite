@@ -5,7 +5,6 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../forum/forum_auth.dart';
 import '../secrets/secure_storage.dart';
 import 'android_features.dart';
 import 'hosts_state.dart';
@@ -39,11 +38,10 @@ class CredentialRecovery {
   /// Call only after the person confirmed. Throws what the vault reports.
   ///
   /// What holds saved values in memory: [relayBackendProvider]'s account rotates
-  /// tokens into the store, [forumAuthProvider] has the session and key pair,
-  /// and [settingsProvider] the API key and provider ids. They let go before the
-  /// vault is cleared, so nothing can write old values into the new one, and read
-  /// again after. The stores themselves cache nothing, and saved SSH hosts keep
-  /// only their configuration here.
+  /// tokens into the store and [settingsProvider] the API key and provider ids.
+  /// They let go before the vault is cleared, so nothing can write old values
+  /// into the new one, and read again after. The stores themselves cache
+  /// nothing, and saved SSH hosts keep only their configuration here.
   Future<void> recover() async {
     await _ref.read(credentialStorageProvider).recover(confirmed: true);
     _release();
@@ -55,8 +53,6 @@ class CredentialRecovery {
 
   void _release() {
     _ref.read(readListCredentialEpochProvider.notifier).advance();
-    _ref
-      ..invalidate(relayBackendProvider)
-      ..invalidate(forumAuthProvider);
+    _ref.invalidate(relayBackendProvider);
   }
 }

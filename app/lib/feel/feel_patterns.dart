@@ -142,10 +142,7 @@ enum Haptic {
   modeWork([Beat.swell(0, 420, .25, .60), Beat(480, .78, .85)]),
 
   /// Into 伙伴小屋: a heartbeat, lub — dub.
-  modeCompanion([Beat.swell(0, 420, .22, .15), Beat(480, .65, .20), Beat(630, .42, .15)]),
 
-  /// Into the tavern: a mug set down on wood, and its small rattle.
-  modeTavern([Beat.swell(0, 420, .28, .30), Beat(480, .92, .10), Beat(570, .32, .45), Beat(650, .18, .45)]),
 
   // ── The microphone ──
 

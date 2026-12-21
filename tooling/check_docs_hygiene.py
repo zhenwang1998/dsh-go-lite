@@ -27,8 +27,6 @@ REPO_TOP_DIRS = (
     "sdk/",
     "examples/",
     "services/",
-    "market/",
-    "infra/",
     "site/",
     ".github/",
     ".agents/",

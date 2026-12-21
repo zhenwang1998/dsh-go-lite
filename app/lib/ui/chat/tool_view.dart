@@ -400,16 +400,6 @@ class ToolView {
         return _hiveTaskSummary(oneLine);
       case 'hive_delete':
         return _jsonText(resultJson, 'title') ?? '';
-      case 'remember' || 'recall' || 'forget':
-        return oneLine(arg('content') ?? arg('text') ?? arg('query') ?? arg('summary') ?? arg('topic') ?? '');
-      case 'reminder':
-        return oneLine(arg('title') ?? arg('text') ?? arg('message') ?? '');
-      case 'map_open':
-        return oneLine(arg('address') ?? arg('query') ?? arg('place') ?? arg('name') ?? arg('destination') ?? '');
-      case 'photo_view':
-        return oneLine(arg('question') ?? arg('query') ?? arg('label') ?? '');
-      case final other when other.startsWith('photos_'):
-        return oneLine(arg('query') ?? arg('label') ?? '');
     }
     for (final key in const [
       'command',
