@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n.dart';
 import '../notify/live_activity.dart';
 import '../pets/pet_signals.dart';
 import '../pets/pet_state.dart';
@@ -84,3 +85,8 @@ final liveActivityBridgeProvider = Provider<void>((ref) {
     unawaited(ref.read(notifyChannelProvider).live(next));
   }, fireImmediately: true);
 });
+
+/// What the phone offers; re-read with `ref.invalidate` when the app comes back.
+final liveSystemStatusProvider = FutureProvider<LiveSystemStatus>(
+  (ref) => ref.watch(notifyChannelProvider).liveStatus(fresh: true),
+);
