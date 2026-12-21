@@ -70,13 +70,6 @@ Future<void> _openLink(BuildContext context, String url) async {
   }
 }
 
-String _date(DateTime t) {
-  final local = t.toLocal();
-  return local.year == DateTime.now().year
-      ? appL10n.monthDay(local)
-      : appL10n.hubPluginYearMonth(local.year, '${local.month}');
-}
-
 String _sourceText(MarketVersion version) => switch (version.source) {
   MarketNpmSource(:final registry) => registry == null ? 'npm' : 'npm · ${Uri.tryParse(registry)?.host ?? registry}',
   MarketGitSource(:final url) => 'Git · ${Uri.tryParse(url)?.path.replaceFirst('/', '') ?? url}',
@@ -740,6 +733,50 @@ class PluginHero extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Three equal cells of numbers, app-store style: value on top, a small
+/// label under it, hairlines between.
+class PluginStats extends StatelessWidget {
+  const PluginStats(this.cells, {super.key});
+
+  final List<(String value, String label)> cells;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = DshColors.of(context);
+    final line = theme.colorScheme.outlineVariant.withValues(alpha: 0.7);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, (value, label)) in cells.indexed) ...[
+            if (i > 0)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: VerticalDivider(width: 1, thickness: 0.5, color: line),
+              ),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppType.tabular(theme.textTheme.titleMedium!.copyWith(height: 1.3)),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(label, style: theme.textTheme.labelSmall?.copyWith(color: colors.textTertiary)),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
