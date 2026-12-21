@@ -10,7 +10,7 @@
 | 网页岛与预算控制 | `app/lib/ui/plugins/islands/`、`app/lib/ui/plugins/seats/`、`app/assets/islands/island.{js,css}` |
 | 原生插件宿主与视图 | `app/lib/plugins/native/`、`app/lib/ui/plugins/native/`、`app/lib/ui/chat/dsh_ui/` |
 | 声明式自定义 `ui.json` | `app/lib/ui_config/` |
-| 社区目录客户端与互动统计 | `app/lib/state/plugins/plugin_market.dart`、`app/lib/ui/plugins/market_tab.dart`、`app/lib/state/market_stats.dart` |
+| 社区目录客户端 | `app/lib/state/plugins/plugin_market.dart`、`app/lib/ui/plugins/market_tab.dart` |
 | Bridge 与路由守卫 | `runtime/bridge/dsh-go-bridge/lib/client.js`、`packages/dsh_client/lib/src/client_inventory_api.dart`、WebServer 原生准入（`runtime/patches/dsh-host-webserver.diff`）与桥接守卫兜底（`runtime/bridge/dsh-go-bridge/lib/index.js`） |
 
 ## 1. 三条集成路径与座位规划
@@ -34,10 +34,10 @@
 
 - 只允许声明（显隐、排序、快捷项等），**不可执行任意代码**；配合内置技能 `dsh-go-ui` 供用户通过自然语言微调原生界面。
 
-## 3. 插件市场（社区目录、分类/标签与互动统计）
+## 3. 插件市场（社区目录、分类与标签）
 
 - **社区目录**：默认 **DSH Market Pro** `https://dsh-market-pro.com/index.json` + jsDelivr 镜像回退，页内一键切 **dshfind** `https://api.dshfind.com/market/dsh-index.json`；索引为 format-1，本地按源缓存并用 ETag 重新验证。官方在线市场、官方索引与 sidecar 不再接入 App。
-- **分类/标签与互动统计**：`MarketStats` SQLite DO（`app/lib/state/market_stats.dart`、`app/lib/ui/plugins/engagement_widgets.dart`）提供免登录点赞、口碑短签、匿名去重安装计数与 4 种排序（默认/热门/最多安装/最多赞）。
+- **分类与标签**：社区目录本地按分类/标签筛选；官方在线市场、互动统计、点赞与安装计数客户端已随第二批移除。
 - **平台限制**：社区目录非官方审查源；鸿蒙本机拒绝 pnpm 安装/更新/卸载（见 `docs/design/harmonyos/runtime-architecture.md`）。
 
 ## 最小验证命令

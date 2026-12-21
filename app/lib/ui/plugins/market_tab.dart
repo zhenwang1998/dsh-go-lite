@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
-import '../../state/market_stats.dart';
 import '../../state/plugins_state.dart';
 import '../common/capsule_chip.dart';
 import '../common/edge_fade.dart';
@@ -13,7 +12,6 @@ import '../common/search_capsule.dart';
 import '../features/feature_kit.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
-import 'engagement_widgets.dart';
 import 'plugin_detail_sheet.dart';
 import 'plugin_widgets.dart';
 import 'plugins_screen.dart';
@@ -76,8 +74,6 @@ class _MarketSliverState extends ConsumerState<MarketSliver> {
     final locale = Localizations.localeOf(context).languageCode;
     final source = ref.watch(communityMarketSourceProvider);
     final catalog = ref.watch(marketCatalogProvider);
-    final stats = ref.watch(marketStatsProvider).value;
-    final engagement = ref.watch(marketEngagementProvider);
     final controller = ref.read(marketBrowseProvider.notifier);
 
     String sourceLabel(CommunityMarketSource s) =>
@@ -98,10 +94,6 @@ class _MarketSliverState extends ConsumerState<MarketSliver> {
                   ),
               ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: MarketSortBar(selected: filter.sort, onSelected: controller.setSort),
           ),
         ],
       ),
@@ -145,7 +137,7 @@ class _MarketSliverState extends ConsumerState<MarketSliver> {
         ),
       ],
       data: (catalog) {
-        final results = filterMarket(catalog, filter, stats: stats, engagement: engagement);
+        final results = filterMarket(catalog, filter);
         final hidden = hiddenWebOnlyCount(catalog, filter);
         final categories = marketCategoriesFor(
           catalog,
@@ -406,9 +398,6 @@ class MarketCard extends ConsumerWidget {
     final plugin = entry.plugin;
     final bundles = ref.watch(installedPluginsProvider.select((s) => s.value));
     final job = ref.watch(pluginInstallsProvider.select((jobs) => jobs[plugin.name]));
-    final target = pluginStatsTarget(plugin.name);
-    final itemStats = ref.watch(marketItemStatsProvider(target));
-    final liked = ref.watch(marketEngagementProvider.select((e) => e.isLiked(target)));
     final status = marketInstallStatus(plugin, bundles);
     final title = entry.title(locale);
     final description = entry.summary(locale);
@@ -426,7 +415,7 @@ class MarketCard extends ConsumerWidget {
     // Entries with multiple badges or engagement counts place their meta
     // strip below the summary so translated labels never squeeze out the
     // plugin name.
-    if (badges.length > 1 || itemStats.hasCounts) {
+    if (badges.length > 1) {
       return InkWell(
         onTap: open,
         child: Padding(
@@ -451,7 +440,7 @@ class MarketCard extends ConsumerWidget {
                             ?.copyWith(color: failed != null ? colors.danger : colors.textTertiary),
                       ),
                     ],
-                    if (badges.isNotEmpty || itemStats.hasCounts) ...[
+                    if (badges.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 8,
@@ -459,12 +448,6 @@ class MarketCard extends ConsumerWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           if (badges.isNotEmpty) Wrap(spacing: 4, runSpacing: 4, children: badges),
-                          if (itemStats.hasCounts)
-                            EngagementInlineRow(
-                              downloads: itemStats.downloads,
-                              likes: itemStats.likes,
-                              liked: liked,
-                            ),
                         ],
                       ),
                     ],

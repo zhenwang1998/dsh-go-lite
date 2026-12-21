@@ -11,7 +11,6 @@ import '../../plugins/native/native_state.dart';
 import '../../plugins/seams/seams.dart' show PluginSeat, SeatPlacement, Slots, seatPlanProvider;
 import '../../share_code/plugin_share.dart' show sharedPluginFromBundle;
 import '../../state/plugin_config/plugin_config_state.dart';
-import '../../state/market_stats.dart';
 import '../../state/plugins_state.dart';
 import '../../state/runtime_capabilities_state.dart';
 import '../common/app_sheet.dart';
@@ -23,7 +22,6 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'config/plugin_config_entries.dart';
 import 'connector_accounts.dart';
-import 'engagement_widgets.dart';
 import 'market_disclaimer.dart';
 import 'market_widgets.dart';
 import 'official_connectors.dart' show isOfficialConnectorPackage;
@@ -116,8 +114,6 @@ class MarketPluginSheet extends ConsumerWidget {
     final installed = bundles?.where((b) => b.name == plugin.name).firstOrNull;
     final title = entry.title(locale);
     final description = entry.summary(locale);
-    final target = pluginStatsTarget(plugin.name);
-    final itemStats = ref.watch(marketItemStatsProvider(target));
 
     Widget? jobView;
     if (job != null && job.isActive) {
@@ -130,7 +126,6 @@ class MarketPluginSheet extends ConsumerWidget {
       jobView = PluginFailureBox(failure: failure);
     }
 
-    final stars = plugin.sortKeys['stars'];
     final source = _sourceText(latest);
     final displayTags = [
       for (final tag in entry.visibleLabels)
@@ -142,10 +137,6 @@ class MarketPluginSheet extends ConsumerWidget {
         SheetHeader(
           l10n.hubPluginDetails,
           actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: EngagementLikeButton(target: target, stats: itemStats, compact: true),
-            ),
             _ShareKey(
               onPressed: () => unawaited(
                 shareMarketPlugin(
@@ -174,16 +165,6 @@ class MarketPluginSheet extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              PluginStats([
-                if (itemStats.downloads > 0)
-                  (formatCompactCount(itemStats.downloads, locale: locale), l10n.marketStatsDownloads)
-                else if (stars != null)
-                  ('${stars.round()}', l10n.hubPluginStars)
-                else
-                  (source.split(' · ').first, l10n.hubPluginSource),
-                  (latest.version, l10n.commonVersion),
-                  (_date(latest.published), l10n.commonUpdate),
-                ]),
               if (jobView != null) ...[const SizedBox(height: 16), jobView],
               if (description != null) ...[
                 const SizedBox(height: 16),
@@ -193,9 +174,6 @@ class MarketPluginSheet extends ConsumerWidget {
                 const SizedBox(height: 16),
                 MarketMetaChips(title: l10n.marketTagsTitle, labels: displayTags),
               ],
-              const SizedBox(height: 20),
-              EngagementReactionsSection(target: target, stats: itemStats, isWorkshop: false),
-              const SizedBox(height: 20),
               ListPageCard(
                 margin: EdgeInsets.zero,
                 children: [
@@ -762,50 +740,6 @@ class PluginHero extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Three equal cells of numbers, app-store style: value on top, a small
-/// label under it, hairlines between.
-class PluginStats extends StatelessWidget {
-  const PluginStats(this.cells, {super.key});
-
-  final List<(String value, String label)> cells;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = DshColors.of(context);
-    final line = theme.colorScheme.outlineVariant.withValues(alpha: 0.7);
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, (value, label)) in cells.indexed) ...[
-            if (i > 0)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: VerticalDivider(width: 1, thickness: 0.5, color: line),
-              ),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppType.tabular(theme.textTheme.titleMedium!.copyWith(height: 1.3)),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(label, style: theme.textTheme.labelSmall?.copyWith(color: colors.textTertiary)),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

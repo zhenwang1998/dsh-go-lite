@@ -15,9 +15,9 @@ import '../runtime/runtime_state.dart';
 import '../share_code/share_net.dart';
 import 'android_features.dart';
 import 'connection_state.dart';
-import 'market_stats.dart';
+import 'market_sort.dart';
 
-export 'market_stats.dart' show MarketSort;
+export 'market_sort.dart' show MarketSort;
 import 'read_list_cache.dart';
 import 'read_list_identity.dart';
 import 'runtime_capabilities_state.dart';

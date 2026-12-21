@@ -12,7 +12,6 @@ import '../../runtime/runtime_state.dart';
 import '../../share_code/guest_fs.dart';
 import '../../state/android_features.dart';
 import '../../state/hosts_state.dart';
-import '../../state/market_stats.dart';
 import '../../state/plugins/local_plugin_archive.dart';
 import '../../state/plugins_state.dart';
 import '../common/app_dialog.dart';
@@ -88,7 +87,6 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
         rereadNativeContributions(ref);
         await ref.read(installedPluginsProvider.notifier).refresh();
       } else {
-        ref.invalidate(marketStatsProvider);
         ref.invalidate(marketCatalogProvider);
         await ref.read(marketCatalogProvider.future);
       }

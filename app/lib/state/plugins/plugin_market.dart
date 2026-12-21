@@ -638,33 +638,14 @@ final marketBrowseProvider = NotifierProvider<MarketBrowseController, MarketBrow
 /// The community directory's effective [MarketFilter] (with the search query).
 final marketFilterProvider = Provider<MarketFilter>((ref) => ref.watch(marketBrowseProvider).active);
 
-List<MarketEntry> _sortMarketEntries(
-  List<MarketEntry> entries,
-  MarketSort sort, {
-  MarketStatsSnapshot? stats,
-  MarketEngagementState? engagement,
-}) => sortByEngagement<MarketEntry>(
+List<MarketEntry> _sortMarketEntries(List<MarketEntry> entries, MarketSort sort) => sortByEngagement<MarketEntry>(
   entries,
   sort,
-  statsOf: (entry) {
-    final base = stats?.pluginStats(entry.name);
-    if (engagement == null) return base;
-    return engagement.resolve(
-      pluginStatsTarget(entry.name),
-      base,
-      snapshotGeneratedAt: stats?.generatedAt,
-    );
-  },
   dateOf: (entry) => entry.plugin.latest.published,
 );
 
 /// Community entries passing [filter], ordered by [filter.sort]. Pure for testing.
-List<MarketEntry> filterMarket(
-  MarketCatalog catalog,
-  MarketFilter filter, {
-  MarketStatsSnapshot? stats,
-  MarketEngagementState? engagement,
-}) {
+List<MarketEntry> filterMarket(MarketCatalog catalog, MarketFilter filter) {
   final terms = filter.terms;
   final category = filter.category;
   final tags = filter.tags;
@@ -676,7 +657,7 @@ List<MarketEntry> filterMarket(
           (terms.isEmpty || entry.matches(terms)))
         entry,
   ];
-  return _sortMarketEntries(matched, filter.sort, stats: stats, engagement: engagement);
+  return _sortMarketEntries(matched, filter.sort);
 }
 
 /// How many entries the web-only switch hides for the current filter.

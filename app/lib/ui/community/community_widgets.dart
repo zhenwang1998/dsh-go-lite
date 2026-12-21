@@ -8,21 +8,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/community_state.dart';
-import '../../state/market_stats.dart';
 import '../../state/plugins_state.dart';
 import '../common/app_sheet.dart';
 import '../common/fluid_bits.dart';
 import '../common/list_page_row.dart';
-import '../plugins/engagement_widgets.dart';
 import '../plugins/plugin_detail_sheet.dart' show showMarketPluginSheet;
 import '../plugins/plugin_widgets.dart';
 import '../settings/settings_widgets.dart' show SettingsTile;
 import '../share/qr_code.dart';
 import '../theme/app_icons.dart';
-import '../theme/theme.dart';
 
 /// One hue per hub group (`DshColors.identity`).
 abstract final class CommunityHues {
@@ -98,9 +94,6 @@ class CommunityPluginRow extends ConsumerWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final bundles = ref.watch(installedPluginsProvider.select((s) => s.value));
     final job = plugin == null ? null : ref.watch(pluginInstallsProvider.select((jobs) => jobs[plugin.name]));
-    final target = pluginStatsTarget(pick.name);
-    final itemStats = ref.watch(marketItemStatsProvider(target));
-    final liked = ref.watch(marketEngagementProvider.select((e) => e.isLiked(target)));
     final title = entry?.title(locale) ?? pick.name;
     final subtitle = pick.note ?? entry?.summary(locale) ?? plugin?.author;
     void open() => unawaited(showMarketPluginSheet(context, entry!));
@@ -109,212 +102,14 @@ class CommunityPluginRow extends ConsumerWidget {
       job: job,
       onPressed: entry == null ? null : open,
     );
-    if (!itemStats.hasCounts) {
-      return ListPageRow(
-        leading: PluginAvatar(name: pick.name, title: title, icon: plugin?.icon),
-        leadingWidth: 40,
-        title: title,
-        titleStyle: pluginRowTitle(context),
-        subtitle: subtitle,
-        trailing: trailing,
-        onTap: entry == null ? null : open,
-      );
-    }
-    final colors = DshColors.of(context);
-    return InkWell(
+    return ListPageRow(
+      leading: PluginAvatar(name: pick.name, title: title, icon: plugin?.icon),
+      leadingWidth: 40,
+      title: title,
+      titleStyle: pluginRowTitle(context),
+      subtitle: subtitle,
+      trailing: trailing,
       onTap: entry == null ? null : open,
-      splashFactory: rowSplash(context),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 64),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: ListPageRow.horizontal, vertical: 10),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 40,
-                child: Center(child: PluginAvatar(name: pick.name, title: title, icon: plugin?.icon)),
-              ),
-              const SizedBox(width: ListPageRow.gap),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: pluginRowTitle(context)),
-                    if (subtitle != null && subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.textTertiary),
-                      ),
-                    ],
-                    const SizedBox(height: 4),
-                    EngagementInlineRow(
-                      downloads: itemStats.downloads,
-                      likes: itemStats.likes,
-                      liked: liked,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              trailing,
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A group or forum link as a hub row: tinted icon, name, one line. Groups
-/// with a QR code or a number open [showCommunityGroupSheet] (a QR glyph at
-/// the end says so); plain links open in the browser (a chevron).
-class CommunityGroupRow extends StatelessWidget {
-  const CommunityGroupRow({super.key, required this.group});
-
-  final CommunityGroup group;
-
-  @override
-  Widget build(BuildContext context) {
-    final sheet = group.qrData != null || group.copy != null;
-    return SettingsTile(
-      icon: communityGroupIcon(group.kind),
-      tint: CommunityHues.groups,
-      title: group.title,
-      subtitle: group.subtitle,
-      trailing: sheet ? Icon(AppIcons.qrCode, size: 20, color: DshColors.of(context).textTertiary) : null,
-      onTap: () => sheet
-          ? unawaited(showCommunityGroupSheet(context, group))
-          : unawaited(openCommunityLink(context, group.url!)),
-    );
-  }
-}
-
-/// A group up close: the QR code (to scan from another phone or to save),
-/// then 「复制」 and 「打开」.
-Future<void> showCommunityGroupSheet(BuildContext context, CommunityGroup group) =>
-    showAppSheet<void>(context, isScrollControlled: true, builder: (_) => CommunityGroupSheet(group: group));
-
-class CommunityGroupSheet extends StatefulWidget {
-  const CommunityGroupSheet({super.key, required this.group});
-
-  final CommunityGroup group;
-
-  static const qrSize = 208.0;
-
-  @override
-  State<CommunityGroupSheet> createState() => _CommunityGroupSheetState();
-}
-
-class _CommunityGroupSheetState extends State<CommunityGroupSheet> {
-  bool _copied = false;
-  Timer? _reset;
-
-  @override
-  void dispose() {
-    _reset?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _copy(String text) async {
-    Feel.tap();
-    await Clipboard.setData(ClipboardData(text: text));
-    if (!mounted) return;
-    setState(() => _copied = true);
-    _reset?.cancel();
-    _reset = Timer(const Duration(milliseconds: 1600), () {
-      if (mounted) setState(() => _copied = false);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final colors = DshColors.of(context);
-    final group = widget.group;
-    final qr = group.qrData;
-    final copy = group.copy;
-    final url = group.url;
-    final copyLabel = group.kind == 'qq' ? l10n.botsCopyGroupNumber : l10n.commonCopy;
-    final buttons = <Widget>[
-      if (copy != null)
-        OutlinedButton.icon(
-          key: const ValueKey('group-copy'),
-          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-          onPressed: () => _copy(copy),
-          icon: _copied && AppMotion.fluid(context)
-              ? const DrawnCheck(size: 18)
-              : Icon(_copied ? AppIcons.done : AppIcons.copy, size: 18),
-          label: Text(_copied ? l10n.commonCopied : copyLabel),
-        ),
-      if (url != null)
-        FilledButton.icon(
-          key: const ValueKey('group-open'),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-          onPressed: () => unawaited(openCommunityLink(context, url)),
-          icon: const Icon(AppIcons.openExternal, size: 18),
-          label: Text(l10n.commonOpen),
-        ),
-    ];
-    return SafeArea(
-      top: false,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SheetHeader(group.title),
-          if (qr != null) ...[
-            const SizedBox(height: 8),
-            Center(
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: Colors.white,
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: AppShape.radiusLg,
-                    side: theme.brightness == Brightness.dark
-                        ? BorderSide.none
-                        : BorderSide(color: theme.colorScheme.outlineVariant, width: 0.5),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: QrCodeView(
-                    data: qr,
-                    size: CommunityGroupSheet.qrSize,
-                    quietZone: 1,
-                    logo: true,
-                    semanticLabel: l10n.botsQrCodeLabel(group.title),
-                  ),
-                ),
-              ),
-            ),
-          ],
-          if (group.subtitle case final subtitle?) ...[
-            const SizedBox(height: 16),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: AppType.tabular(theme.textTheme.bodyMedium!.copyWith(color: colors.textTertiary)),
-            ),
-          ],
-          const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(kSheetGutter, 0, kSheetGutter, 12),
-            child: Row(
-              children: [
-                for (final (i, button) in buttons.indexed) ...[
-                  if (i > 0) const SizedBox(width: 12),
-                  Expanded(child: button),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
