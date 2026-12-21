@@ -358,18 +358,16 @@ npm view @your-scope/dsh-text-metrics name version repository dist.integrity --j
 
 ## 7. 核对 dsh-go 实际使用的市场索引
 
-> 官方市场（`dsh-go-market`）的 10 大分类、18 个标签、本地单文件预检（`node scripts/check.mjs plugins/<文件名>.json`）与自动上架规则见[发布与上架](market.md)。
+> Lite App 已移除官方在线市场，只保留第三方社区目录。上游官方市场（`dsh-go-market`）的规则仍见[发布与上架](market.md)，但投稿不会出现在 Lite App 中。
 
-App 的插件市场分为独立的**DSH Go 市场**和**社区目录**两个视图，互不阻塞加载，分别读取以下 **format-1 索引**：
+App 的插件市场展示第三方**社区目录**，读取以下 **format-1 索引**：
 
-- **官方市场（DSH Go 市场视图）**：`https://dl.chimneys.ai/market/index.json`（后备 `https://go.chimneys.ai/market/index.json`）。合入 `dsh-go-market` PR 后需等待 GitHub Pages 发布（约 10 分钟）和 CDN / Worker 刷新（约 10 分钟）；App 本地缓存 6 小时，下拉刷新可立即重新验证。
 - **社区目录默认源（DSH Market Pro）**：`https://dsh-market-pro.com/index.json`（App 内置 Fastly / jsDelivr 镜像兜底与本地 ETag 缓存）。该项目由 Bruce Van 以 MIT 协议开源维护，非 DeepSeek 或 DSH Go 官方，收录不代表安全审查；分类清晰、国内可经镜像访问，同时收录 npm 与 Git 源（Git 源安装需主机可访问 GitHub）。
 - **社区目录备选源（dshfind，可一键切换）**：`https://api.dshfind.com/market/dsh-index.json`。覆盖全量 npm 包，但国内直连可能受阻。如需进入 dshfind，可给公开 GitHub 仓库添加 `dsh-plugin` topic 并核对 npm 包的 `repository` 回链（发现任务在后续刷新时处理，不承诺固定几分钟到账；仓库发现逻辑也会识别 npm 的 `dsh-plugin` / `dsh-bundle` 关键词）。2026 年 10 月的收录条件：被识别为插件、未被标记风险、带 bundle、已发布到 npm、仓库回链匹配、包名和版本有效，排除 `@deepseek-ai/*`；版本兼容性由安装端另行检查，风险标记由市场给出、作者无法自行设置。
 
 用精确包名核对任意一个 format-1 索引（默认查 DSH Market Pro，可按需切换 `DSH_MARKET_INDEX_URL`）：
 
 ```sh
-# 官方市场：https://dl.chimneys.ai/market/index.json
 # DSH Market Pro（社区目录默认）：https://dsh-market-pro.com/index.json
 # dshfind（社区目录备选）：https://api.dshfind.com/market/dsh-index.json
 DSH_PLUGIN_PACKAGE_NAME=@your-scope/dsh-text-metrics \
@@ -383,7 +381,7 @@ console.log(entry ? JSON.stringify(entry, null, 2) : 'Not in this index yet')
 JS
 ```
 
-最后在 App 的插件市场搜索包名，核对当前视图与社区数据源、显示的版本、来源和安装目标主机（刚上架可先下拉刷新），安装后再做一次工具调用。网站已有页面、npm 已发布、索引已有条目、App 已能安装是四个独立的状态，逐一确认即可。若希望进入官方市场，请按[发布与上架](market.md)向 `dsh-go-market` 提 PR；第三方社区目录迟迟未收录时，附上公开仓库地址、精确 npm 版本和索引查询结果联系对应社区源维护者，无需在 `dsh-Go` 提交上架申请。
+最后在 App 的插件市场搜索包名，核对社区数据源、显示的版本、来源和安装目标主机（刚上架可先下拉刷新），安装后再做一次工具调用。网站已有页面、npm 已发布、索引已有条目、App 已能安装是四个独立的状态，逐一确认即可。第三方社区目录迟迟未收录时，附上公开仓库地址、精确 npm 版本和索引查询结果联系对应社区源维护者，无需在 `dsh-Go` 提交上架申请。
 
 ## 8. 常见问题
 
@@ -395,10 +393,10 @@ JS
 | 普通工具结果成功但没有卡片 | 新工具调用的 `meta`；构造异常、体积超限会正常退回 `{}` |
 | 卡片局部出现占位 | 运行检查器查看具体 JSON 路径，修该节点并重新调用工具 |
 | 改代码没有生效 | 引擎实际加载的文件位置和模块重载；不要只检查开发副本 |
-| 网站能搜到，App 仍没有 | npm 回链、bundle、精确版本、format-1 索引结果、App 当前视图/社区源/筛选，以及官方市场发布刷新窗口与下拉刷新 |
+| 网站能搜到，App 仍没有 | npm 回链、bundle、精确版本、format-1 索引结果、App 的社区源/筛选，以及下拉刷新 |
 
 ## 参考
 
 实现细节可对照仓库的[快速开始](quickstart.md)、[主机覆盖](hosts.md)、[自查清单](checklist.md)，以及 SDK 和 [weather 示例](../../examples/plugins/dsh-go-example-weather/)源码。
 
-发布层参考 [DSH 官方 bundle/profile 教程](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md)。官方市场见 [dsh-go-market](https://github.com/ccch1mneyyy/dsh-go-market)；第三方社区源参考 [DSH Market Pro / awesome-dsh-plugin-pro](https://github.com/bruc3van/awesome-dsh-plugin-pro)（MIT，Bruce Van）与 [dshfind 发现说明](https://github.com/hikariming/dshfind/blob/3ee8543f3ec60792cae0523d4a149cba0d68770c/README.zh-CN.md)及[索引生成器](https://github.com/hikariming/dshfind/blob/3ee8543f3ec60792cae0523d4a149cba0d68770c/scripts/lib/dsh-index.mjs)。
+发布层参考 [DSH 官方 bundle/profile 教程](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md)。第三方社区源参考 [DSH Market Pro / awesome-dsh-plugin-pro](https://github.com/bruc3van/awesome-dsh-plugin-pro)（MIT，Bruce Van）与 [dshfind 发现说明](https://github.com/hikariming/dshfind/blob/3ee8543f3ec60792cae0523d4a149cba0d68770c/README.zh-CN.md)及[索引生成器](https://github.com/hikariming/dshfind/blob/3ee8543f3ec60792cae0523d4a149cba0d68770c/scripts/lib/dsh-index.mjs)。

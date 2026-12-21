@@ -35,8 +35,6 @@ void main() {
       );
       await tester.pumpAndSettle();
       final english = locale.languageCode == 'en';
-      await tester.tap(find.text(english ? 'Community' : '社区目录'));
-      await tester.pumpAndSettle();
       final title = english ? 'Agent Boosters' : 'Agent 增强';
       final otherTitle = english ? 'Agent 增强' : 'Agent Boosters';
       await tester.ensureVisible(find.text(title));

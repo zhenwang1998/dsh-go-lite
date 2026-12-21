@@ -20,9 +20,8 @@
 //   toasts), null while the home shell isn't on screen.
 //
 // Reserved hosts: `share` (分享码, lib/share_code), `forum` (community login,
-// e.g. `dshgo://forum/auth?payload=…`), `open` (a page of the app,
-// links/page_links.dart), and the official market's plugin pages
-// (`dshgo://go.dshtui.com/p/…`, links/plugin_links.dart).
+// e.g. `dshgo://forum/auth?payload=…`), and `open` (a page of the app,
+// links/page_links.dart).
 //
 // ── Delivery ────────────────────────────────────────────────────────────────
 //
@@ -49,7 +48,6 @@ import '../state/sessions_state.dart' show currentSessionProvider;
 import '../state/slim_mode_state.dart';
 import 'link_router.dart';
 import 'page_links.dart' show pageLinkResolverProvider, registerPageLinks;
-import 'plugin_links.dart' show registerPluginLinks;
 import 'computer_links.dart';
 import 'social_invite_links.dart';
 
@@ -67,7 +65,6 @@ class LinkHost extends ConsumerStatefulWidget {
 
 class _LinkHostState extends ConsumerState<LinkHost> {
   late final LinkRouter _router;
-  late final VoidCallback _offPlugins;
   late final VoidCallback _offPages;
   late final VoidCallback _offSocial;
   late final VoidCallback _offComputers;
@@ -83,8 +80,6 @@ class _LinkHostState extends ConsumerState<LinkHost> {
     ref.listenManual(slimModeProvider.select((s) => s.shows(SlimFeature.companion)), (was, shown) {
       if (was == false && shown) unawaited(resumeExistingSocial(ref));
     });
-    // A plugin's page in the official market: its detail sheet.
-    _offPlugins = registerPluginLinks(_router);
     // `dshgo://open/<page>`: the guide's links to the app's own pages.
     _offPages = registerPageLinks(
       _router,
@@ -106,7 +101,6 @@ class _LinkHostState extends ConsumerState<LinkHost> {
   void dispose() {
     _offSocial();
     _offComputers();
-    _offPlugins();
     _offPages();
     _router.detach(context);
     super.dispose();

@@ -111,8 +111,8 @@ class _Overview extends StatelessWidget {
   }
 }
 
-/// 精选插件: the picks found in the official or community market index, each
-/// opening the market's detail sheet.
+/// 精选插件: the picks found in the community market index, each opening the
+/// market's detail sheet.
 class _Plugins extends ConsumerWidget {
   const _Plugins({required this.picks});
 
@@ -121,12 +121,10 @@ class _Plugins extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final official = ref.watch(officialMarketProvider);
     final community = ref.watch(marketCatalogProvider);
     final source = ref.watch(communityMarketSourceProvider);
     final stats = ref.watch(marketStatsProvider).value;
     final engagement = ref.watch(marketEngagementProvider);
-    final officialCatalog = official.value;
     final communityCatalog = community.value;
 
     ItemEngagementStats resolvedStats(String pkg) => engagement.resolve(
@@ -136,8 +134,8 @@ class _Plugins extends ConsumerWidget {
     );
 
     final List<Widget> rows;
-    if (officialCatalog == null && communityCatalog == null) {
-      if (official.isLoading || community.isLoading) {
+    if (communityCatalog == null) {
+      if (community.isLoading) {
         rows = [for (final pick in picks) CommunityPluginRow(pick: pick, entry: null)];
       } else {
         rows = [
@@ -146,7 +144,6 @@ class _Plugins extends ConsumerWidget {
             title: l10n.botsPluginCatalogFailed,
             subtitle: l10n.botsTapRetry,
             onTap: () {
-              ref.invalidate(officialMarketProvider);
               ref.invalidate(marketCatalogProvider);
             },
           ),
@@ -155,8 +152,7 @@ class _Plugins extends ConsumerWidget {
     } else {
       var matchedPairs = <(CommunityPlugin, MarketEntry)>[
         for (final pick in picks)
-          if ((officialCatalog?.byName[pick.name] ?? communityCatalog?.byName[pick.name]) case final entry?)
-            (pick, entry),
+          if (communityCatalog.byName[pick.name] case final entry?) (pick, entry),
       ];
       if (matchedPairs.isNotEmpty) {
         if (matchedPairs.any((pair) => resolvedStats(pair.$2.name).hasCounts)) {
@@ -169,7 +165,7 @@ class _Plugins extends ConsumerWidget {
       } else if (picks.isEmpty) {
         final seen = <String>{};
         final trendingCandidates = <MarketEntry>[
-          for (final entry in [...?officialCatalog?.entries, ...?communityCatalog?.entries])
+          for (final entry in communityCatalog.entries)
             if (seen.add(entry.name) && resolvedStats(entry.name).hasCounts) entry,
         ];
         final ranked = sortByEngagement(
@@ -182,16 +178,15 @@ class _Plugins extends ConsumerWidget {
       final matched = [
         for (final (pick, entry) in matchedPairs) CommunityPluginRow(pick: pick, entry: entry),
       ];
-      if (matched.isEmpty && picks.isNotEmpty && (official.isLoading || community.isLoading)) {
+      if (matched.isEmpty && picks.isNotEmpty && community.isLoading) {
         rows = [for (final pick in picks) CommunityPluginRow(pick: pick, entry: null)];
-      } else if (matched.isEmpty && picks.isNotEmpty && (official.hasError || community.hasError)) {
+      } else if (matched.isEmpty && picks.isNotEmpty && community.hasError) {
         rows = [
           ListPageRow(
             icon: AppIcons.refresh,
             title: l10n.botsPluginCatalogFailed,
             subtitle: l10n.botsTapRetry,
             onTap: () {
-              ref.invalidate(officialMarketProvider);
               ref.invalidate(marketCatalogProvider);
             },
           ),

@@ -331,46 +331,21 @@ void main() {
       expect(withSelected.map((t) => t.id), contains('extra-20'));
     });
 
-    test('haystack searches category titles, label titles/ids and dshGo.features', () {
-      final official = officialFixtureMarket();
-      // Category title in zh/en
-      expect(filterOfficialMarket(official, const MarketFilter(query: '媒体')).map((e) => e.name), ['@dsh-go/media']);
-      expect(filterOfficialMarket(official, const MarketFilter(query: 'Tools')).map((e) => e.name), [
-        '@dsh-go/translate',
-        '@someone/dsh-weather',
-        '@acme/dsh-native-helper',
-        'dsh-approval-gate',
-      ]);
-      // Label title & id
-      expect(filterOfficialMarket(official, const MarketFilter(query: '图像与视觉')).map((e) => e.name), ['@dsh-go/media']);
-      expect(filterOfficialMarket(official, const MarketFilter(query: '开发与调试')).map((e) => e.name), [
-        '@someone/dsh-weather',
-      ]);
-      // dshGo.features
-      expect(filterOfficialMarket(official, const MarketFilter(query: 'settings-page')).map((e) => e.name), [
-        '@dsh-go/media',
-        '@acme/dsh-native-helper',
-      ]);
-      // Multi-tag AND filtering
-      expect(
-        filterOfficialMarket(official, const MarketFilter(tags: {'image', 'video'})).map((e) => e.name),
-        ['@dsh-go/media'],
-      );
-      expect(
-        filterOfficialMarket(official, const MarketFilter(tags: {'image', 'dev'})),
-        isEmpty,
-      );
-    });
-
-    test('MarketCatalog.merged preserves official-only categories and labels', () {
-      final all = MarketCatalog(parseMarketIndex(sampleIndex, Uri.parse(dshfindIndexUrl)));
-      final merged = MarketCatalog.merged(all, officialFixtureMarket());
-      expect(merged.categories.map((c) => c.id), containsAll(['agent', 'tools', 'media']));
-      expect(merged.labels.map((l) => l.id), containsAll(['featured', 'image', 'video', 'dev']));
+    test('haystack searches category titles, label titles/ids and keywords', () {
+      final catalog = MarketCatalog(parseMarketIndex(_proSampleIndex(), Uri.parse(dshMarketProIndexUrl)));
+      List<String> names(MarketFilter filter) => filterMarket(catalog, filter).map((e) => e.name).toList();
+      expect(names(const MarketFilter(query: '开发者工具')), ['pro-mcp-bridge']);
+      expect(names(const MarketFilter(query: '语音')), ['pro-voice-notes']);
+      expect(names(const MarketFilter(query: 'protocol')), ['pro-mcp-bridge']);
+      expect(names(const MarketFilter(query: '扩展20')), ['pro-voice-notes']);
+      expect(names(const MarketFilter(tags: {'mcp'})), ['pro-mcp-bridge', 'pro-voice-notes']);
+      expect(names(const MarketFilter(tags: {'git'})), ['pro-mcp-bridge']);
+      expect(names(const MarketFilter(tags: {'mcp', 'voice'})), ['pro-voice-notes']);
+      expect(filterMarket(catalog, const MarketFilter(tags: {'voice', 'git'})), isEmpty);
     });
   });
 
-  group('decoupled dual-view UI & detail metadata', () {
+  group('community directory UI & detail metadata', () {
     late FakePluginCarrier carrier;
     late DshClient client;
 
@@ -381,14 +356,13 @@ void main() {
     });
     tearDown(() => client.close());
 
-    testWidgets('community source failure never blocks DSH Go Market; views keep independent filters', (tester) async {
+    testWidgets('community source failure offers retry and switching source works', (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(
         testApp(
           const PluginsScreen(initialTab: PluginsTab.market),
           overrides: pluginOverrides(
             fakeHost(client),
-            official: () async => officialFixtureMarket(),
             fetchIndex: (url) async {
               if (url.host == 'api.dshfind.com') return parseMarketIndex(sampleIndex, url);
               throw const MarketFetchException('社区源暂不可达');
@@ -397,47 +371,20 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-
-      // Default view is DSH Go 市场 and works despite Pro failing.
-      expect(find.widgetWithText(MarketCard, '生图生视频'), findsOneWidget);
-      expect(find.text('插件目录没打开'), findsNothing);
-
-      // Filter official view by category & tag.
-      await tester.tap(find.widgetWithText(ChoiceChip, '媒体'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, '图像与视觉'));
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, '生图生视频'), findsOneWidget);
-      expect(find.widgetWithText(MarketCard, '天气'), findsNothing);
-
-      // Switch to 社区目录: Pro failed, shows retry + 切换数据源; switching to dshfind works!
-      await tester.tap(find.text('社区目录'));
-      await tester.pumpAndSettle();
       expect(find.text('插件目录没打开'), findsOneWidget);
+      expect(find.text('社区源暂不可达'), findsOneWidget);
       await tester.tap(find.widgetWithText(TextButton, '切换数据源'));
       await tester.pumpAndSettle();
-      expect(find.text('7 个插件 · 来自 dshfind'), findsOneWidget);
+      expect(find.textContaining('来自 dshfind'), findsOneWidget);
       expect(find.widgetWithText(MarketCard, 'novel-writer'), findsOneWidget);
 
-      // Filter community view independently.
       await tester.tap(find.widgetWithText(ChoiceChip, '工具集成'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, '同声翻译'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'Approval Gate'), findsOneWidget);
       expect(find.widgetWithText(MarketCard, 'novel-writer'), findsNothing);
-
-      // Switch back to DSH Go 市场: previous category+tag filter stayed intact; 重置筛选 restores all 5.
-      await tester.tap(find.text('DSH Go 市场'));
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, '生图生视频'), findsOneWidget);
-      expect(find.widgetWithText(MarketCard, '天气'), findsNothing);
-      await tester.tap(find.widgetWithText(TextButton, '重置筛选'));
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, '天气'), findsOneWidget);
     });
 
-    testWidgets('detail sheet renders official features & tags, and strips noise + shows Git note for community', (
-      tester,
-    ) async {
+    testWidgets('detail sheet strips noise and shows the Git note', (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(
         testApp(
@@ -445,37 +392,16 @@ void main() {
           overrides: pluginOverrides(
             fakeHost(client),
             index: _proSampleIndex(),
-            official: () async => officialFixtureMarket(),
           ),
         ),
       );
       await tester.pumpAndSettle();
-
-      // Official plugin detail: features + tags.
-      await tester.tap(find.widgetWithText(MarketCard, '生图生视频'));
-      await tester.pumpAndSettle();
-      final sheet = find.byType(MarketPluginSheet);
-      expect(sheet, findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('适配能力')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('原生卡片')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('原生设置页')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('媒体生成')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('标签')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('图像与视觉')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('视频')), findsOneWidget);
-
-      // Close sheet and inspect a Git-sourced community plugin from DSH Market Pro.
-      Navigator.of(tester.element(sheet)).pop();
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('社区目录'));
-      await tester.pumpAndSettle();
-      expect(find.text('7 个插件 · 来自 DSH Market Pro'), findsOneWidget);
+      expect(find.textContaining('来自 DSH Market Pro'), findsOneWidget);
       expect(find.descendant(of: find.widgetWithText(MarketCard, 'MCP 桥接'), matching: find.text('Git')), findsOneWidget);
 
       await tester.tap(find.widgetWithText(MarketCard, 'MCP 桥接'));
       await tester.pumpAndSettle();
       final proSheet = find.byType(MarketPluginSheet);
-      expect(find.descendant(of: proSheet, matching: find.text('编辑推荐')), findsOneWidget);
       expect(find.descendant(of: proSheet, matching: find.text('dshfind 推荐')), findsNothing);
       expect(find.descendant(of: proSheet, matching: find.text('标签')), findsOneWidget);
       expect(find.descendant(of: proSheet, matching: find.text('MCP')), findsOneWidget);
@@ -485,9 +411,7 @@ void main() {
       expect(find.descendant(of: proSheet, matching: find.text('此插件来自 Git 仓库，安装时需要连接 GitHub。')), findsOneWidget);
     });
 
-    testWidgets('CommunityPage resolves picks from both official and community catalogs with dynamic attribution', (
-      tester,
-    ) async {
+    testWidgets('CommunityPage resolves picks from the community catalog with dynamic attribution', (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(
         testApp(
@@ -496,7 +420,6 @@ void main() {
             ...pluginOverrides(
               fakeHost(client),
               index: _proSampleIndex(),
-              official: () async => officialFixtureMarket(),
             ),
             communityHttpProvider.overrideWithValue(ScriptedHttp({})),
             communitySourcesProvider.overrideWithValue(const []),
@@ -505,8 +428,8 @@ void main() {
                 'schema': 1,
                 'revision': 1,
                 'plugins': [
-                  {'name': '@dsh-go/media', 'note': '官方媒体插件'},
                   {'name': 'pro-mcp-bridge', 'note': '社区 MCP 桥接'},
+                  {'name': 'pro-voice-notes', 'note': '社区语音插件'},
                 ],
               }),
             ),
@@ -514,66 +437,34 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('官方媒体插件'), findsOneWidget);
       expect(find.text('社区 MCP 桥接'), findsOneWidget);
+      expect(find.text('社区语音插件'), findsOneWidget);
       expect(find.text('插件信息来自 DSH Market Pro'), findsOneWidget);
     });
 
-    testWidgets('PluginsScreen refresh only awaits active view and never blocks on slow inactive source', (
-      tester,
-    ) async {
+    testWidgets('refreshing the market reads the community index again', (tester) async {
       usePhoneView(tester);
-      var officialCalls = 0;
       var communityCalls = 0;
-      final hangCommunity = Completer<MarketIndex>();
-      var hangOfficial = false;
-      final officialHang = Completer<MarketCatalog>();
 
       await tester.pumpWidget(
         testApp(
           const PluginsScreen(initialTab: PluginsTab.market),
           overrides: pluginOverrides(
             fakeHost(client),
-            official: () {
-              officialCalls++;
-              if (hangOfficial) return officialHang.future;
-              return Future.value(officialFixtureMarket());
-            },
             fetchIndex: (url) {
               communityCalls++;
-              if (communityCalls == 1) return hangCommunity.future;
               return Future.value(parseMarketIndex(_proSampleIndex(), url));
             },
           ),
         ),
       );
       await tester.pumpAndSettle();
-      expect(officialCalls, 1);
-      expect(communityCalls, 0);
-
-      // Refresh on DSH Go Market: refreshes official only, never fetches or blocks on community.
-      await tester.tap(find.byIcon(AppIcons.refresh));
-      await tester.pumpAndSettle();
-      expect(officialCalls, 2);
-      expect(communityCalls, 0);
-
-      // Switch to 社区目录 (satisfy initial community load), then make official hang on refresh:
-      // refreshing in 社区目录 completes immediately via community without waiting for official.
-      hangCommunity.complete(parseMarketIndex(sampleIndex, Uri.parse(dshMarketProIndexUrl)));
-      await tester.tap(find.text('社区目录'));
-      await tester.pumpAndSettle();
       expect(communityCalls, 1);
-      expect(find.widgetWithText(MarketCard, 'novel-writer'), findsOneWidget);
-
-      hangOfficial = true;
+      expect(find.widgetWithText(MarketCard, 'MCP 桥接'), findsOneWidget);
       await tester.tap(find.byIcon(AppIcons.refresh));
       await tester.pumpAndSettle();
       expect(communityCalls, 2);
       expect(find.widgetWithText(MarketCard, 'MCP 桥接'), findsOneWidget);
-
-      // Complete pending official future cleanly before teardown.
-      officialHang.complete(officialFixtureMarket());
-      await tester.pumpAndSettle();
     });
   });
 }

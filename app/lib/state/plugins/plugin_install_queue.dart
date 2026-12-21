@@ -30,9 +30,9 @@ class PluginInstallRequest {
   final List<String> approvedBuilds;
   final DateTime? published;
 
-  /// What the official market recorded for the npm version being installed:
-  /// checked against what the registry reports before anything is removed or
-  /// installed ([PluginInstallPhase.verifying]).
+  /// What a caller recorded for the npm version being installed: checked
+  /// against what the registry reports before anything is removed or installed
+  /// ([PluginInstallPhase.verifying]).
   final ({String version, String integrity})? integrity;
 
   /// An update needs an engine restart even when the Host answers `applied`:
@@ -353,7 +353,7 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
                 PluginFailureKind.mismatch,
                 appL10n.marketMismatchTitle,
                 appL10n.marketMismatchMessage(expected.version),
-                detail: 'dsh-go.json  ${expected.integrity}\nnpm          $reported',
+                detail: 'pinned  ${expected.integrity}\nnpm     $reported',
               ),
             ),
           );
