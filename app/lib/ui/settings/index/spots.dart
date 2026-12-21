@@ -45,9 +45,6 @@ enum SpotCondition {
   /// Only with animations on.
   animationsOn,
 
-  /// Only in builds that come with a Workshop.
-  workshopBuilt,
-
   /// Only while 精简模式 hasn't put the pet away.
   petsShown,
 
@@ -61,7 +58,6 @@ enum SpotCondition {
     engineField => l10n.searchNeedsEngineField,
     openChat => l10n.searchNeedsChat,
     animationsOn => l10n.searchNeedsAnimations,
-    workshopBuilt => l10n.searchNeedsWorkshop,
     petsShown || communityShown => l10n.searchNeedsSlimShown,
   };
 }
@@ -963,14 +959,6 @@ abstract final class Spots {
     title: (l) => l.botsPetMake,
     keywords: (l) => l.searchKwPets,
   );
-  static final workshop = SettingSpot(
-    'workshop',
-    page: SettingsPageId.pets,
-    title: (l) => l.workshopTitle,
-    keywords: (l) => l.searchKwWorkshop,
-    condition: SpotCondition.workshopBuilt,
-  );
-
   // 界面.
   static final slimMode = SettingSpot(
     'slim-mode',
@@ -1389,7 +1377,6 @@ final _rows = <SettingSpot>[
   Spots.petOverlayShows,
   Spots.petOverlayFraming,
   Spots.petMake,
-  Spots.workshop,
   Spots.slimMode,
   Spots.uiMode,
   Spots.hardwareEnterSends,

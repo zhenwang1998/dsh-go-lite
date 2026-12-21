@@ -91,15 +91,12 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
       _phase = _Phase.planning;
     });
     try {
-      final container = ProviderScope.containerOf(context, listen: false);
       final fs = target != null && target.isLocal ? await ref.read(guestFsProvider.future) : null;
-      final workshopRunner = _hasWorkshop ? container.read(workshopRunnerFactoryProvider)(container) : null;
       final plan = await planImport(
         widget.payload,
         target,
         net: ref.read(shareNetProvider),
         fs: fs,
-        workshopRunner: workshopRunner,
       );
       if (!mounted || seq != _planSeq) return;
       setState(() {
@@ -122,7 +119,6 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
     if (plan == null || (target == null && !_hasWorkshop) || _phase != _Phase.ready) return;
     final container = ProviderScope.containerOf(context, listen: false);
     final runner = target == null ? null : container.read(pluginRunnerFactoryProvider)(container, target);
-    final workshopRunner = _hasWorkshop ? container.read(workshopRunnerFactoryProvider)(container) : null;
     final fs = target != null && target.isLocal ? await container.read(guestFsProvider.future) : null;
     setState(() {
       _phase = _Phase.running;
@@ -132,7 +128,6 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
       plan,
       _selected,
       runner: runner,
-      workshopRunner: workshopRunner,
       fs: fs,
       onStep: (id, status) {
         if (mounted) setState(() => _steps[id] = status);

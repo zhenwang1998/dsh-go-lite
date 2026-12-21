@@ -5,23 +5,19 @@ import 'dart:io';
 import 'package:dsh_app/remote/secret_store.dart';
 import 'package:dsh_app/state/workshop_account_state.dart';
 import 'package:dsh_app/state/workshop_dependencies.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../workshop/support.dart';
-import 'workshop_auth_test_support.dart' show AuthClient;
 
 /// The real controller over an in-memory store, a scripted GitHub and a
 /// pause between polls that the test releases (or skips).
 class _World {
-  _World({Map<String, String>? stored, String? clientId = 'Iv1.test', this.manualWait = false, MemorySecretStore? store})
+  _World({Map<String, String>? stored, this.manualWait = false, MemorySecretStore? store})
     : store = store ?? MemorySecretStore(stored) {
-    client.value = WorkshopCapabilities.fromJson(workshopCaps(clientId: clientId));
     container = ProviderContainer(overrides: [
       workshopAccountStoreProvider.overrideWithValue(this.store),
       workshopHttpFactoryProvider.overrideWithValue((_) => http),
-      workshopClientProvider.overrideWith((ref) async => client),
       workshopAccountWaitProvider.overrideWithValue((interval) {
         waits.add(interval);
         if (!manualWait) return Future<void>.value();
@@ -31,7 +27,6 @@ class _World {
     ]);
   }
   final MemorySecretStore store;
-  final client = AuthClient();
   final bool manualWait;
   final waits = <Duration>[];
   Completer<void>? release;
@@ -106,15 +101,6 @@ void main() {
       expect(world.store.values, isEmpty);
     });
   }
-
-  test('no client id means unconfigured, and GitHub is never asked', () async {
-    final world = _World(clientId: null);
-    addTearDown(world.container.dispose);
-    await world.restored();
-    await world.controller.startSignIn();
-    expect(world.state.error, WorkshopAccountError.unconfigured);
-    expect(world.http.requests, isEmpty);
-  });
 
   test('a transport failure reads as network', () async {
     final world = _World();

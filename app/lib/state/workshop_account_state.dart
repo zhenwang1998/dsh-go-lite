@@ -140,10 +140,8 @@ class WorkshopAccountController extends Notifier<WorkshopAccountState> {
     final wait = ref.read(workshopAccountWaitProvider);
     final store = _store;
     try {
-      final client = await ref.read(workshopClientProvider.future);
-      final clientId = (await client.capabilities()).account.clientId;
+      final clientId = githubOAuthClientId;
       if (!_live(attempt)) return;
-      if (clientId == null) workshopInvalid('workshop_account_unconfigured');
       final code = await github.requestCode(clientId, scope: scope);
       if (!_live(attempt)) return;
       state = WorkshopAccountState(phase: WorkshopAccountPhase.awaitingCode, userCode: code.userCode,

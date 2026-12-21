@@ -476,3 +476,20 @@ class WorkshopSubmissionPage {
   final List<WorkshopSubmission> submissions;
   final String? nextCursor;
 }
+
+/// Public metadata prepared for a workshop upload; kept with the models for
+/// the remaining model tests after the remote workshop client was removed.
+class WorkshopPublication {
+  WorkshopPublication(Map<String, Object?> value) : _value = WorkshopMetadata.fromJson({
+    ...value, 'sha256': '0' * 64, 'size': 1, 'rightsConfirmed': true,
+  });
+  final WorkshopMetadata _value;
+  String get kind => _value.kind;
+  String get id => _value.id;
+  String get author => _value.author;
+  String get license => _value.license;
+  String get source => _value.source;
+  String? get category => _value.category;
+  String? get previewSource => _value.previewSource;
+  WorkshopMetadata withArchive(String sha256, int size) => WorkshopMetadata.fromJson({..._value.toJson(), 'sha256': sha256, 'size': size});
+}
