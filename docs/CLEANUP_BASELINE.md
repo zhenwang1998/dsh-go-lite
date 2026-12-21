@@ -170,3 +170,13 @@
 - 最终验证 CI run `50797923352`（`1678f0ef8`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy`、除 `Flutter 3` 外全部 Flutter 分片通过；仅余已知基线 `Runtime` 4 个单测/replay BLOCKED_SCOPE 与 `Flutter 3` 的 gateway P2P relay→p2p 偶发用例。
 - Golden 更新：经 `goldens.yml` 分两轮生成并提交 36 张图（settings/shell/pets/landscape/onboarding/share_code/icons），均已包含在 `1678f0ef8`。
 - 最终验证 CI run `50801465025`（`5a373099d`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy` 与除 `Flutter 2` 外全部 Flutter 分片通过；仅剩已知基线 `Runtime` 与 `Flutter 2` 的 gateway P2P 偶发。F053 访问/对话天数暂留，F059 站点/市场目录部署清理留待后续。
+
+### 第三阶段：GitHub 登录移除与 README 独立化
+
+- 工作分支：`cleanup/remove-github-auth-readme`，基于包含第二批修改的 `cleanup/batch2-cloud`；第二批与本阶段均尚未合并 `main`。
+- 提交：`91b2540b2` 移除 GitHub 认证；`470218d96` 重写 README；`4272c4075` 同步文档；后续 `b0225fbd2`、`007deb004`、`532e30903` 修复未使用导入/分享测试与 README 旧品牌词。
+- 移除：`app/lib/workshop/github_device_flow.dart`、`app/lib/state/workshop_account_state.dart`、`app/lib/state/workshop_dependencies.dart`、`app/lib/workshop/workshop_http.dart`、`app/lib/ui/workshop/{workshop_sign_in,workshop_text}.dart`、`GistTokenController`/`gistTokenProvider`、PR 私有仓库登录/Token、Gist Token 上传、相关测试。
+- 保留：GitHub Releases 匿名稳定更新、公开版本/公开 PR 查询、公开仓库链接；PR 面板匿名读取公开 PR、私有仓库仅提示无访问；Gist 既有分享链接仍可匿名读取；本地分享码/文件分享、F038/F044/F060/F062。
+- README：删除原项目多语言 README，仅保留完全重写的 `README.md`；构建命令以 `tooling/setup-toolchain.sh`、`runtime/build-runtime.sh`、`tooling/build-apk.sh -f arm64 --no-companion` 为准。
+- 验证：`check_docs_hygiene`、`guide_sync --check`、`l10n_merge --check` 通过；`tooling/test_build_apk_runtime.py` 20 项、`tooling/test_release_assets.py` 23 项通过。
+- CI run `50814921156`（`7b0dbca98`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy` 与除 `Flutter 0` 外全部 Flutter 分片通过；`Flutter 0` 为 `appearance_page_test` 的平台通道 `MissingPluginException` teardown 偶发失败（与本阶段认证改动无关），`Runtime` 为既有基线失败。
