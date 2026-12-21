@@ -7,10 +7,12 @@ ROOT=$(CDPATH= cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 ANDROID="$ROOT/app/android"
 KEY="$ANDROID/key.properties"
 TMP_KEY=$(mktemp)
+TMP_MISSING=$(mktemp)
+rm -f "$TMP_MISSING"
 TMP_JKS=$(mktemp --suffix=.jks)
 rm -f "$TMP_JKS"
 cleanup() {
-  rm -f "$KEY" "$TMP_KEY" "$TMP_JKS"
+  rm -f "$KEY" "$TMP_KEY" "$TMP_MISSING" "$TMP_JKS"
 }
 trap cleanup EXIT
 
@@ -36,7 +38,7 @@ rm -f "$KEY"
 run_release "missing key.properties"
 
 cat >"$KEY" <<EOF
-storeFile=$TMP_KEY
+storeFile=$TMP_MISSING
 storePassword=test-only
 keyAlias=test-only
 keyPassword=test-only
