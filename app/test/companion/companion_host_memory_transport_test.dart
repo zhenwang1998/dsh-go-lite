@@ -14,9 +14,6 @@ import 'package:dsh_app/companion/companion_local.dart';
 import 'package:dsh_app/companion/companion_memory.dart';
 import 'package:dsh_app/companion/companion_memory_worker.dart';
 import 'package:dsh_app/companion/companion_mind.dart';
-import 'package:dsh_app/companion/social/social_models.dart';
-import 'package:dsh_app/state/companion_agent_state.dart' show companionSocialRouteProvider;
-import 'package:dsh_app/state/settings_state.dart' show AppSettings, settingsProvider;
 
 const _path = '/dsh-go/v1/companion/auxiliary';
 const _time = 1795260000123;
@@ -483,38 +480,6 @@ MemoryRow _pendingFollowup(CompanionMemoryStore store) {
 }
 
 void main() {
-  for (final (status, body, draft, failure) in [
-    (429, 'Slow down.', true, SocialFailure.rateLimited),
-    (429, {'message': 'Slow down.'}, true, SocialFailure.rateLimited),
-    (413, 'Request is too large.', false, SocialFailure.visitFailed),
-    (401, 'Unauthorized.', false, SocialFailure.noModel),
-    (503, 'Unavailable.', false, SocialFailure.offline),
-  ]) {
-    test('social ${draft ? "card" : "visit"} keeps Host HTTP $status (${body is String ? "text" : "JSON"})', () async {
-      final host = await _Host.start(generic: true);
-      addTearDown(host.close);
-      host.wireReply = {'status': status, 'body': body};
-      final route = await host.transport();
-      final phone = ProviderContainer(
-        overrides: [
-          companionSocialRouteProvider.overrideWithValue(() async => route),
-          settingsProvider.overrideWithBuild((_, _) => const AppSettings()),
-        ],
-      );
-      addTearDown(phone.dispose);
-      const guest = SocialCard(fishId: 'g', fishName: 'Sprig', ownerAlias: 'Fern');
-      const neighbor = SocialCard(fishId: 'h', fishName: 'Reed', ownerAlias: 'May');
-      await expectLater(
-        draft
-            ? phone.read(socialCardDrafterProvider).draft(base: guest, persona: '', variant: 0)
-            : phone.read(visitRunnerProvider).run(guest: guest, host: neighbor, gift: VisitGift.tea),
-        throwsA(isA<SocialException>().having((error) => error.failure, 'failure', failure)),
-      );
-      expect(host.posts, hasLength(1));
-      expect(host.posts.single['kind'], 'followup');
-    });
-  }
-
   test('a legacy host reports missing agent support without a model request', () async {
     final host = await _Host.start();
     addTearDown(host.close);

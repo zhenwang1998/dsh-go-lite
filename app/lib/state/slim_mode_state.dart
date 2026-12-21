@@ -13,12 +13,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../companion/companion_residency.dart';
-import '../companion/social/social_models.dart' show companionSocialProvider;
 import 'app_mode_state.dart';
 
 /// What 精简模式 can put away, in the order it lists them.
 enum SlimFeature {
-  /// 伙伴小屋: her room, 她一直在, the porch and its neighbours.
+  /// 伙伴小屋: her room and 她一直在.
   companion,
 
   /// 酒馆: character cards and stories.
@@ -27,9 +26,6 @@ enum SlimFeature {
   /// The pet in the chat (not the window over other apps, which 手机操控 and
   /// she share: it has its own switch).
   pets,
-
-  /// 鲸屿's card at the top of 设置 (关于 keeps its own).
-  whaleIsland,
 
   /// 社区: the forum and the groups.
   community,
@@ -92,7 +88,6 @@ class SlimModeController extends Notifier<SlimModeState> {
     final back = state.hidden.difference(hidden);
     state = SlimModeState(hidden: Set.unmodifiable(hidden), loaded: true);
     if (away.contains(SlimFeature.companion)) _companionAway();
-    if (back.contains(SlimFeature.companion)) _companionBack();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(key, [
@@ -107,20 +102,10 @@ class SlimModeController extends Notifier<SlimModeState> {
       set(shown ? state.hidden.difference({feature}) : {...state.hidden, feature});
 
   /// Her room put away: 她一直在 stops (it is a service of its own, with a
-  /// notification), and so does the porch's sync on every return to the app.
-  /// Her memories, chats and neighbours stay; 她一直在 is hers to turn on again.
+  /// notification). Her memories and chats stay; 她一直在 is hers to turn on again.
   void _companionAway() {
     final residency = ref.read(companionResidencyProvider);
     if (residency.enabled) unawaited(ref.read(companionResidencyProvider.notifier).setEnabled(false));
-    ref.invalidate(companionSocialProvider);
-  }
-
-  /// Her room shown again: a porch that stayed open meanwhile catches up on
-  /// the syncs it skipped. One that was closed starts on its own when opened.
-  void _companionBack() {
-    if (ref.exists(companionSocialProvider)) {
-      unawaited(ref.read(companionSocialProvider.notifier).sync().catchError((Object _) {}));
-    }
   }
 }
 

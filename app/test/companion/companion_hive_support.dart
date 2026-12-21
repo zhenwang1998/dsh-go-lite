@@ -471,7 +471,6 @@ class TestCompanion {
         activeHostProvider.overrideWith(_Host.new),
         companionMemoryOwnerProvider(root.absolute.path).overrideWith((ref) => memory),
         companionHiveNowProvider.overrideWithValue(() => now),
-        companionSocialRouteProvider.overrideWithValue(() async => words),
         activeConnectionProvider.overrideWithValue(
           AsyncData(HostConnection(client: DshClient(DshConnection(Uri.parse('http://127.0.0.1:9'))), isLocal: false)),
         ),

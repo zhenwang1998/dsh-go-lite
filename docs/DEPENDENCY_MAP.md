@@ -16,7 +16,7 @@
 flowchart TB
   subgraph Flutter["Flutter 共享层 app/lib"]
     UI["ui/ 页面与组件"] --> State["state/ 状态"]
-    State --> Domain["companion / tavern / plugins / speech / pets / whale_island"]
+    State --> Domain["companion / tavern / plugins / speech / pets"]
     UI --> Domain
     Domain --> Pkgs["packages: dsh_client / dsh_remote / dsh_tavern / dartssh2"]
   end

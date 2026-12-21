@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'companion_state.dart';
-import 'social/companion_social_roster.dart';
 
 const _identityPrefix = 'companion_identity_v1:';
 
@@ -34,20 +33,6 @@ Future<bool> _enqueue(Future<bool> Function() handoff) {
 Future<String?> currentCompanionSourceKey() async {
   await _queue;
   return (await SharedPreferences.getInstance()).getString(_ownerKey);
-}
-
-/// Read a settled durable owner, including on restart after a handoff.
-Future<String?> currentSocialRosterOwner() async {
-  await _queue;
-  final prefs = await SharedPreferences.getInstance();
-  final owner = prefs.getString(_ownerKey);
-  if (owner == null) return null;
-  final handoff = prefs.get(_handoffKey);
-  // A legacy installation has only the owner key. After an interrupted
-  // handoff the active pack's arrival completes or supersedes the intent.
-  if (handoff == null) return jsonEncode([0, owner]);
-  final entry = _readHandoff(handoff);
-  return entry != null && entry.target == owner ? jsonEncode([entry.serial, owner]) : null;
 }
 
 ({int serial, String? target})? _readHandoff(Object? raw) {
@@ -96,7 +81,6 @@ Future<bool> _safely(Future<bool> Function() step) async {
 }
 
 Future<bool> _adopt(WidgetRef ref, String key) async {
-  final changes = ref.read(socialRosterChangeProvider.notifier);
   final names = ref.read(companionNameProvider.notifier);
   final personas = ref.read(companionPersonaProvider.notifier);
   await Future.wait([names.ready, personas.ready]);
@@ -107,12 +91,12 @@ Future<bool> _adopt(WidgetRef ref, String key) async {
   final corrupt = raw != null && handoff == null;
   final incomplete = handoff != null && handoff.target != owner;
   if (owner == key && corrupt) {
-    if (await _beginHandoff(prefs, owner)) changes.changed();
+    await _beginHandoff(prefs, owner);
     return false;
   }
   if (owner == key && !incomplete) return false;
   if (owner == null) {
-    if (await _beginHandoff(prefs, key) && await prefs.setString(_ownerKey, key)) changes.changed();
+    if (await _beginHandoff(prefs, key)) await prefs.setString(_ownerKey, key);
     return false;
   }
   final persona = ref.read(companionPersonaProvider);
@@ -141,7 +125,6 @@ Future<bool> _adopt(WidgetRef ref, String key) async {
   if (!await personas.setWithResult(nextPersona)) return false;
   final committed = restoringOwner ? await _beginHandoff(prefs, key) : await prefs.setString(_ownerKey, key);
   if (!committed) return false;
-  changes.changed();
   return true;
 }
 
@@ -154,7 +137,6 @@ Future<void> companionForgetIdentity(WidgetRef ref, String key) => _safely(() {
 });
 
 Future<bool> _forget(ProviderContainer container, String key) async {
-  final changes = container.read(socialRosterChangeProvider.notifier);
   final prefs = await SharedPreferences.getInstance();
   await prefs.remove('$_identityPrefix$key');
   if (prefs.getString(_ownerKey) != key) return false;
@@ -164,6 +146,5 @@ Future<bool> _forget(ProviderContainer container, String key) async {
   final nextPersona = CompanionPersonaSettings(callMe: persona.callMe);
   if (!await container.read(companionPersonaProvider.notifier).setWithResult(nextPersona)) return false;
   if (!await prefs.remove(_ownerKey)) return false;
-  changes.changed();
   return true;
 }

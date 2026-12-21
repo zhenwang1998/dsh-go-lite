@@ -39,7 +39,7 @@ const _barHeight = 44.0;
 // (`grouped: true`). They never overlap one another, so it looks the same.
 
 /// What she's doing, for the line under her name.
-enum CompanionActivity { idle, listening, thinking, speaking, sleeping, away, snacking, playing, resting }
+enum CompanionActivity { idle, listening, thinking, speaking, sleeping, snacking, playing, resting }
 
 class CompanionRoundButton extends StatelessWidget {
   const CompanionRoundButton({
@@ -109,7 +109,6 @@ String companionActivityLabel(BuildContext context, CompanionActivity activity) 
     CompanionActivity.thinking => l10n.companionStatusThinking,
     CompanionActivity.speaking => l10n.companionStatusSpeaking,
     CompanionActivity.sleeping => l10n.companionStatusSleeping,
-    CompanionActivity.away => l10n.companionStatusAway,
     CompanionActivity.snacking => l10n.companionStatusSnacking,
     CompanionActivity.playing => l10n.companionStatusPlaying,
     CompanionActivity.resting => l10n.companionStatusResting,
@@ -123,7 +122,7 @@ Color companionActivityDot(BuildContext context, CompanionActivity activity) {
   return switch (activity) {
     CompanionActivity.thinking || CompanionActivity.speaking => scheme.primary,
     CompanionActivity.listening => colors.success,
-    CompanionActivity.sleeping || CompanionActivity.away => colors.textTertiary,
+    CompanionActivity.sleeping => colors.textTertiary,
     CompanionActivity.idle => scheme.primary.withValues(alpha: 0.78),
     CompanionActivity.snacking => colors.warning,
     CompanionActivity.playing => colors.info,

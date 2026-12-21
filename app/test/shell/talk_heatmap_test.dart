@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:dsh_app/state/github_stars_state.dart';
 import 'package:dsh_app/state/talk_backfill.dart';
 import 'package:dsh_app/state/talk_days_state.dart';
 import 'package:dsh_app/state/visit_days_state.dart';
@@ -18,14 +17,6 @@ import '../chat/support/harness.dart';
 
 /// A Friday.
 final _today = DateTime(2026, 12, 11, 10);
-
-class _Stars extends GithubStars {
-  @override
-  int? build() => null;
-
-  @override
-  Future<void> refresh() async {}
-}
 
 class _NoBackfill extends TalkBackfill {
   _NoBackfill(super.ref);
@@ -45,7 +36,6 @@ Widget _sheet() => testApp(
   const Scaffold(body: SingleChildScrollView(child: VisitCalendar())),
   overrides: [
     visitClockProvider.overrideWithValue(() => _today),
-    githubStarsProvider.overrideWith(_Stars.new),
     talkBackfillProvider.overrideWith(_NoBackfill.new),
   ],
 );

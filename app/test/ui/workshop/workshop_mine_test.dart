@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/easter_egg_state.dart';
 import 'package:dsh_app/state/market_stats.dart';
 import 'package:dsh_app/state/workshop_account_state.dart';
 import 'package:dsh_app/l10n/l10n.dart';
@@ -694,15 +693,6 @@ void main() {
       expect(find.text('120'), findsOneWidget);
       expect(find.text('23'), findsOneWidget);
 
-      // Easter egg creator badge unlocked and milestone echo queued for 伙伴小屋!
-      final container = ProviderScope.containerOf(tester.element(find.byType(WorkshopMineSliver)));
-      final egg = container.read(easterEggProvider);
-      expect(egg.hasBadge(EasterEggBadgeId.workshopCreator), isTrue);
-      expect(egg.workshopLikeMilestone, 10);
-      expect(egg.workshopDownloadMilestone, 50);
-      expect(egg.pendingWorkshopEcho, isNotNull);
-      expect(egg.pendingWorkshopEcho!.kind, WorkshopMilestoneKind.likes);
-      expect(egg.pendingWorkshopEcho!.topWorkTitle, '钴蓝手稿');
       expectNoCodes(tester);
     });
   });
