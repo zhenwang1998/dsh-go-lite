@@ -85,7 +85,6 @@ class SlimModeController extends Notifier<SlimModeState> {
   /// Puts [hidden] away and brings back everything else.
   Future<void> set(Set<SlimFeature> hidden) async {
     final away = hidden.difference(state.hidden);
-    final back = state.hidden.difference(hidden);
     state = SlimModeState(hidden: Set.unmodifiable(hidden), loaded: true);
     if (away.contains(SlimFeature.companion)) _companionAway();
     try {

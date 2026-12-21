@@ -20,7 +20,6 @@ import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
 import '../common/sliding_number.dart';
 import '../common/smooth_size.dart';
-import '../common/pressable.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'brand_mark.dart';

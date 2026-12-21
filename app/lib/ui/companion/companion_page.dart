@@ -78,7 +78,6 @@ import '../chat/render/markdown_image.dart' show MarkdownImageScope;
 import '../chat/voice/voice_controller.dart';
 import '../common/app_dialog.dart';
 import '../common/app_sheet.dart';
-import '../common/brief_notice.dart';
 import '../common/discard_guard.dart';
 import '../common/empty_view.dart';
 import '../common/fade_in.dart';

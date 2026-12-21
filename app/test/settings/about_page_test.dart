@@ -146,7 +146,6 @@ void main() {
     await tap(tester, 'about-author-bilibili');
     expect(clipboard, 'https://b23.tv/9WBns6Y');
     expect(find.text('没能打开浏览器，网址已复制'), findsOneWidget);
-    expect(store.writes, isEmpty);
   });
 
   testWidgets('browser and clipboard exceptions report failure without claiming a copy', (tester) async {

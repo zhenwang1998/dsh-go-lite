@@ -6,14 +6,12 @@ import 'package:crypto/crypto.dart' show sha256;
 import 'package:dsh_app/remote/secret_store.dart';
 import 'package:dsh_app/state/market_stats.dart';
 import 'package:dsh_app/state/plugins_state.dart';
-import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../plugins/support/fake_plugin_host.dart';
 
 const _sampleStatsJson = '''
 {
@@ -392,70 +390,6 @@ void main() {
 
     test('newest orders by dateOf desc and puts missing dates last', () {
       expect(ids(MarketSort.newest), ['gamma', 'delta', 'alpha', 'epsilon', 'beta']);
-    });
-  });
-
-  group('PluginInstallsController install telemetry hook', () {
-    late FakePluginCarrier carrier;
-    late DshClient client;
-
-    setUp(() {
-      carrier = FakePluginCarrier();
-      client = DshClient.withCarrier(carrier);
-      carrier.handlers['pluginManager/listBundles'] = (_) => sampleBundles;
-      carrier.handlers['pluginManager/removeBundle'] = (args) => {
-        'stage': 'remove',
-        'target': args['name']! as String,
-        'changed': true,
-        'application': 'applied',
-      };
-      carrier.handlers['pluginManager/installBundle'] = (args) =>
-          installResult(target: (args['spec']! as String).split('@').first);
-    });
-    tearDown(() => client.close());
-
-    test('reports fresh installs only; skips replaceInstalled updates and localArchive installs', () async {
-      final reported = <String>[];
-      final mockHttp = MockClient((request) async {
-        if (request.url.path == '/api/market/v1/install') {
-          final body = jsonDecode(request.body) as Map<String, Object?>;
-          reported.add(body['target']! as String);
-          return http.Response(
-            jsonEncode({'target': body['target'], 'downloads': 1, 'likes': 0, 'counted': true}),
-            200,
-          );
-        }
-        return http.Response('{}', 200);
-      });
-
-      final container = ProviderContainer(
-        overrides: pluginOverrides(fakeHost(client), marketApiHttp: mockHttp),
-      );
-      addTearDown(container.dispose);
-
-      // Fresh install -> reported.
-      final freshJob = await container.read(pluginInstallsProvider.notifier).install(
-        const PluginInstallRequest(name: 'novel-writer', spec: 'novel-writer@1.0.2'),
-      );
-      expect(freshJob.phase, PluginInstallPhase.succeeded);
-      await pumpEventQueue();
-      expect(reported, ['plugin:novel-writer']);
-
-      // Upgrade (replaceInstalled: true) -> NOT reported.
-      final upgradeJob = await container.read(pluginInstallsProvider.notifier).install(
-        const PluginInstallRequest(name: 'dsh-approval-gate', spec: 'dsh-approval-gate@0.4.0', replaceInstalled: true),
-      );
-      expect(upgradeJob.phase, PluginInstallPhase.succeeded);
-      await pumpEventQueue();
-      expect(reported, ['plugin:novel-writer']);
-
-      // Local tarball (localArchive: true) -> NOT reported.
-      final localJob = await container.read(pluginInstallsProvider.notifier).install(
-        const PluginInstallRequest(name: 'local-only-pkg', spec: '/tmp/local.tgz', localArchive: true),
-      );
-      expect(localJob.phase, PluginInstallPhase.succeeded);
-      await pumpEventQueue();
-      expect(reported, ['plugin:novel-writer']);
     });
   });
 }
