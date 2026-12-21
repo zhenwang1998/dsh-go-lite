@@ -44498,7 +44498,7 @@ abstract class L10n {
   /// No description provided for @pullRequestRateLimited.
   ///
   /// In zh, this message translates to:
-  /// **'没登录时 GitHub 对同一网络每小时只给 60 次请求，{time} 后恢复。登录后每小时 5000 次。'**
+  /// **'GitHub 对同一网络每小时只给 60 次请求，{time} 后恢复。'**
   String pullRequestRateLimited(String time);
 
   /// No description provided for @pullRequestSignInNeeded.
