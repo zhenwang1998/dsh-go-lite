@@ -1059,7 +1059,6 @@ class _TavernChatPageState extends ConsumerState<TavernChatPage> {
           }
         case TavernTurnDone(:final message):
           _keepReply(message);
-          _countTokens(message);
           if (_replyCost(message) case final cost? when cost > most) {
             costliest = message;
             most = cost;

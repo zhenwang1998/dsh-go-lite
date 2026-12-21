@@ -123,8 +123,6 @@ void main() {
     expect(settled, isFalse);
     routeReady.complete();
     await outcome;
-
-    expect(
   });
 
   test('a delayed route still runs both visit stages when not cancelled', () async {

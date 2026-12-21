@@ -7,11 +7,9 @@
 
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/share_code/conversation_share.dart';
-import 'package:dsh_app/share_code/share_codec.dart';
 import 'package:dsh_app/state/artifacts.dart' show FilesChannel;
 import 'package:dsh_app/state/chat_state.dart';
 import 'package:dsh_app/state/connection_state.dart';
@@ -19,7 +17,6 @@ import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/ui/common/app_sheet.dart';
 import 'package:dsh_app/ui/common/segmented_pill.dart';
 import 'package:dsh_app/ui/replay/conversation_out.dart';
-import 'package:dsh_app/ui/replay/replay_page.dart';
 import 'package:dsh_app/ui/share/share_card.dart';
 import 'package:dsh_app/ui/share/share_content.dart';
 import 'package:dsh_app/ui/share/share_export.dart';
@@ -30,7 +27,6 @@ import 'package:dsh_app/ui/share/share_picker.dart';
 import 'package:dsh_app/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData, ProviderScope;
 import 'package:flutter_test/flutter_test.dart';
@@ -103,18 +99,6 @@ class _Chat extends FakeChatController {
 
   @override
   Iterable<SessionLogEvent> get events => log;
-}
-
-class _HistoryChat extends _Chat {
-  _HistoryChat(String sessionId, ChatState initial, this.historyGate) : super(sessionId, initial, const []);
-
-  final Future<void> historyGate;
-
-  @override
-  Future<void> loadOlder() async {
-    loadOlderCalls++;
-    await historyGate;
-  }
 }
 
 class _Panel {
@@ -227,20 +211,11 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await _settle(tester);
 }
 
-Future<void> _key(WidgetTester tester, String key) => _tap(tester, find.byKey(ValueKey(key)));
-
-Future<void> _back(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('返回'));
-  await tester.pumpAndSettle();
-}
-
-ShareCard _card(WidgetTester tester) => tester.widget<ShareCard>(find.byType(ShareCard));
-
-String _summary(WidgetTester tester) => tester.widget<Text>(find.byKey(const ValueKey('share-summary'))).data!;
-
 ConversationShare _decode(String text) => decodeConversationFile(text).share;
 
-// ── Large text, narrow phones ─────────────────────────────────────────────
+void main() {
+  _selectionTests();
+  _wholeScopeAfterUpdateTests();
 
   // ── Symmetry ──────────────────────────────────────────────────────────────
 
