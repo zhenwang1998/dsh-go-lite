@@ -78,7 +78,7 @@
 | F047 | 伙伴门廊社交 | `app/lib/ui/companion/social/`、`app/lib/companion/social/`、`services/share-worker/src/blind-mailbox.ts` | share-worker、端到端加密、邀请码 | 中 | REMOVE |
 | F048 | 鲸屿 3D 盒庭 | `app/lib/ui/whale_island/`、`app/lib/whale_island/`、`tooling/whale-island/` | share-worker 认领、3D/WebView 资源、字体 | 中 | REMOVE |
 | F049 | 酒馆 Tavern | `app/lib/ui/tavern/`、`app/lib/tavern/`、`packages/dsh_tavern/` | 纯 Dart 酒馆引擎；可选 DSH 宿主 | 中 | REMOVE |
-| F050 | 分享、分享码与加密托管回放 | `app/lib/ui/share/`、`share_code/`、`share_hosted/`、`app/lib/share_code/`、`services/share-worker/` | 端到端加密、share-worker、回放查看器 | 中 | SIMPLIFY |
+| F050 | 分享、分享码与本地回放 | `app/lib/ui/share/`、`share_code/`、`app/lib/share_code/` | 本地分享码、回放查看器；托管链接已移除 | 中 | SIMPLIFY |
 | F051 | 论坛与社区 | `app/lib/ui/forum/`、`app/lib/ui/community/`、`app/lib/forum/`、`infra/forum/` | Discourse、原社区、RSA 登录 | 低 | REMOVE |
 | F052 | 匿名使用统计与用量 | `app/lib/usage/`、`app/lib/state/usage_state.dart`、`runtime/bridge/.../usage.js` | share-worker、Bridge、引擎用量数据 | 低 | REMOVE |
 | F053 | 星标提示、纪念与彩蛋 | `app/lib/ui/star/`、`app/lib/state/star_prompt.dart`、`app/assets/star/` | GitHub API、原品牌素材、本地偏好 | 低 | REMOVE |

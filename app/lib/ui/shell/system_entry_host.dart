@@ -2,10 +2,9 @@
 // belong —
 //
 //   share sheet        a lone `.dshgo` file or a share link → the share-code
-//                      importer (as if opened); a hosted conversation link →
-//                      its replay; a lone character card → 酒馆; anything
-//                      else → 新对话 with the text and attachments in the
-//                      composer, not sent
+//                      importer (as if opened); a lone character card → 酒馆;
+//                      anything else → 新对话 with the text and attachments
+//                      in the composer, not sent
 //   launcher shortcut  新对话 / 语音输入 → 新对话 (listening) · a recent
 //                      conversation → that conversation, on its host
 //   Quick Settings     新对话
@@ -90,10 +89,6 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
     // A share code goes to its importer, the same way as when it's opened.
     if (share.shareCodeFile case final file?) {
       ref.read(appLinksProvider).add(Uri.file(file.path));
-      return;
-    }
-    if (share.hostedLink case final link?) {
-      ref.read(appLinksProvider).add(link);
       return;
     }
     if (share.shareLink case final link?) {

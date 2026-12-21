@@ -8,8 +8,6 @@ import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/remote/relay/dsh_remote_backend.dart';
 import 'package:dsh_app/remote/secret_store.dart';
 import 'package:dsh_app/secrets/secure_storage.dart';
-import 'package:dsh_app/share_hosted/hosted_link.dart';
-import 'package:dsh_app/share_hosted/hosted_links_state.dart';
 import 'package:dsh_app/state/account_state.dart' show accountBrowserProvider;
 import 'package:dsh_app/state/android_features.dart';
 import 'package:dsh_app/state/credential_recovery.dart';
@@ -107,17 +105,6 @@ class _UnwritableSecrets extends _UnreadableSecrets {
 
   @override
   Future<String?> read(String key) async => null;
-}
-
-class _MemoryLinks implements HostedLinkStore {
-  _MemoryLinks(this.saved);
-  List<HostedLink> saved;
-
-  @override
-  Future<List<HostedLink>> load() async => List.of(saved);
-
-  @override
-  Future<void> save(List<HostedLink> links) async => saved = List.of(links);
 }
 
 class _MemoryKeys implements ProviderKeyVault {
@@ -387,7 +374,6 @@ void main() {
   });
 
   group('after clearing', () {
-    late _MemoryLinks links;
     late _MemoryKeys keys;
     late MemorySecretStore forum;
     late List<FakeRelayBackend> relays;
@@ -395,17 +381,6 @@ void main() {
     late ProviderContainer c;
 
     setUp(() {
-      links = _MemoryLinks([
-        HostedLink(
-          id: 'l1',
-          key: 'old-key',
-          deleteToken: 'old-token',
-          title: '旧链接',
-          createdAt: DateTime.utc(2026, 10, 1),
-          ttl: HostedTtl.month,
-          origin: 'https://go.example',
-        ),
-      ]);
       keys = _MemoryKeys({'custom': 'old-provider-key'});
       forum = MemorySecretStore({'session:$forumDefaultBaseUrl': '{"key":"old","client":"c"}'});
       relays = [];
@@ -413,14 +388,12 @@ void main() {
       FlutterSecureStorage.setMockInitialValues({'deepseek_api_key': 'old-api-key'});
       vault.whenCleared(() {
         FlutterSecureStorage.setMockInitialValues({});
-        links.saved = [];
         keys.keys.clear();
         forum.values.clear();
       });
       c = ProviderContainer(
         overrides: [
           operatingSystemProvider.overrideWithValue('ohos'),
-          hostedLinkStoreProvider.overrideWithValue(links),
           providerKeyVaultProvider.overrideWithValue(keys),
           forumSecretStoreProvider.overrideWithValue(forum),
           forumKeyPairFactoryProvider.overrideWithValue(() async {
@@ -445,13 +418,11 @@ void main() {
 
     test('nothing read from the vault is left to write back', () async {
       c.listen(settingsProvider, (_, _) {});
-      c.listen(hostedLinksProvider, (_, _) {});
       c.listen(forumAuthProvider, (_, _) {});
       c.listen(relayAccountProvider, (_, _) {});
       await settle();
       expect(c.read(settingsProvider).apiKey, 'old-api-key');
       expect(c.read(settingsProvider).customProviderIds, {'custom'});
-      expect(c.read(hostedLinksProvider).links, hasLength(1));
       expect(c.read(forumAuthProvider).signedIn, isTrue);
       expect(c.read(relayAccountProvider).value?.signedIn, isTrue);
       await c.read(forumAuthProvider.notifier).authorizeUrl();
@@ -466,7 +437,6 @@ void main() {
       expect(c.read(settingsProvider).apiKey, isEmpty);
       expect(c.read(settingsProvider).customProviderIds, isEmpty);
       expect(c.read(settingsProvider).loaded, isTrue, reason: 'no trip back to the splash');
-      expect(c.read(hostedLinksProvider).links, isEmpty);
       expect(c.read(forumAuthProvider).signedIn, isFalse);
       expect(relays.length, greaterThan(relaysBefore), reason: 'the old account object is gone');
       expect(c.read(relayAccountProvider).value?.signedIn, isFalse);
@@ -476,7 +446,6 @@ void main() {
       // forum's key pair is made anew rather than remembered.
       await c.read(forumAuthProvider.notifier).authorizeUrl();
       expect(keyPairsMade, 2);
-      expect(links.saved, isEmpty);
     });
 
     test('a failed clear leaves the file for another try and reports it', () async {

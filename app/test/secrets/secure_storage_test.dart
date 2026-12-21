@@ -10,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dsh_app/forum/forum_auth.dart';
 import 'package:dsh_app/remote/secret_store.dart';
 import 'package:dsh_app/secrets/secure_storage.dart';
-import 'package:dsh_app/share_hosted/hosted_links_state.dart';
 import 'package:dsh_app/state/provider_keys.dart';
 import 'package:dsh_app/state/settings_state.dart';
 
@@ -76,7 +75,7 @@ void main() {
     messenger.setMockMethodCallHandler(channel, (_) async {
       throw PlatformException(code: 'secrets_unreadable', message: '原加密数据未被覆盖。');
     });
-    await expectLater(store.write(key: 'hosted_links', value: '[]'),
+    await expectLater(store.write(key: 'secret', value: '[]'),
         throwsA(isA<PlatformException>().having((error) => error.code, 'code', 'secrets_unreadable')));
   });
 
@@ -132,11 +131,9 @@ void main() {
     final remote = SecureSecretStore();
     final forum = SecureForumStore();
     const provider = SecureProviderKeyVault();
-    const hosted = SecureHostedLinkStore();
     await remote.write('password', 'ssh');
     await forum.write('keypair', '{"private":"rsa"}');
     await provider.write('custom', 'provider');
-    await hosted.save([]);
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final ready = Completer<void>();
@@ -147,7 +144,7 @@ void main() {
     await container.read(settingsProvider.notifier).setApiKey('  deepseek  ');
     expect(await const FlutterSecureStorage().readAll(), {
       'remote.password': 'ssh', 'forum.keypair': '{"private":"rsa"}',
-      'provider_key_custom': 'provider', 'hosted_links': '[]', 'deepseek_api_key': 'deepseek',
+      'provider_key_custom': 'provider', 'deepseek_api_key': 'deepseek',
     });
     expect(await provider.readAll(), {'custom': 'provider'});
     expect(calls, isEmpty);
