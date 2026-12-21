@@ -6,7 +6,7 @@
 |---|---|
 | 格式与参考实现（生成 `make`、应用 `apply`） | `tooling/apk_delta.py`，测试 `tooling/test_apk_delta.py` |
 | 发版时生成、写进清单 | `tooling/release_assets.py --delta-from N`（默认 3），测试 `tooling/test_release_assets.py` |
-| 上传到每条线路并回下核对 | `services/share-worker/scripts/publish-release.sh`（`SHA256SUMS` 里列的文件全部上传） |
+| 上传到每条线路并回下核对 | `tooling/release/scripts/publish-release.sh`（`SHA256SUMS` 里列的文件全部上传） |
 | App 端选补丁、下载、拼装、回落 | `app/lib/update/`，按本文的契约实现 |
 
 ## 格式

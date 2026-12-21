@@ -1,0 +1,13 @@
+{
+  "name": "dshgo-release",
+  "private": true,
+  "description": "Publishes DSH Go Android releases to dl and GitHub.",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "4.1.10",
+    "wrangler": "4.149.0"
+  }
+}

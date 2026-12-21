@@ -146,6 +146,9 @@ jobs:
         run: |
           npm install --ignore-scripts --no-package-lock --no-audit --no-fund
           npm test
+      - name: Release publisher
+        run: |
+          (cd tooling/release && npm ci --ignore-scripts --no-audit --no-fund && npm test)
       - name: Market, sites, share worker
         run: |
           (cd market && npm ci --ignore-scripts --no-audit --no-fund && npm test)

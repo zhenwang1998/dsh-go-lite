@@ -36,7 +36,7 @@
 | F004 | 多语言与内置用户指南 | 保留 l10n 生成链、`guide_sync`、内置指南技能；删除功能时同步删除对应文案/指南段落，不能手改生成物。 |
 | F007 | 性能、刷新率与后台保活 | 保留本机引擎 `DshService`、刷新率策略和必要前后台切换；远程后台保活可随远程简化再评估，但不得让本机引擎退化为无保活实现。 |
 | F008 | 诊断、日志与安全模式 | 保留诊断通道、脱敏、日志导出、安全模式/救援启动；不得随平台清理删除 Android 诊断入口。 |
-| F009 | Android 应用内更新 | 保留更新通道、签名校验与安装流程；稳定更新走 dl+GitHub。删除 Share Worker 前必须把 `services/share-worker/scripts/publish-release.sh` 等发版/内测工具迁到 `tooling/release/`（或保留最小 release/beta 服务），否则 F054 发版链会断；更新源 `go.chimneys.ai` 的品牌替换另在发布阶段处理。 |
+| F009 | Android 应用内更新 | 保留更新通道、签名校验与安装流程；稳定更新走 dl+GitHub。删除 Share Worker 前必须把 `tooling/release/scripts/publish-release.sh` 等发版/内测工具迁到 `tooling/release/`（或保留最小 release/beta 服务），否则 F054 发版链会断；更新源 `go.chimneys.ai` 的品牌替换另在发布阶段处理。 |
 | F010 | 对话与流式渲染 | 保留 `ChatState`、`ChatList`、`ChatRows`、`ChatRowsCache`、`chat_screen.dart` 与 `DshClient`/`Mux`/`Transcript` 链路；不得为了删其他功能破坏流式事件与缓存语义。 |
 | F011 | 消息输入、引导、排队与语音入口 | 保留输入、steer/queue、草稿、`@`/斜杠命令与语音入口；F040 可简化语音实现，但不得删除基础输入链路。 |
 | F012 | 会话列表、搜索与安全删除 | 保留会话抽屉、搜索、删除接缝与 Host 语义；不得绕过 `/sessions/deletion` 的 `supported` 检查。 |
