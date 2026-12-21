@@ -158,3 +158,12 @@
 - 分支 `cleanup/batch2-cloud` 提交 `84d15d646` 删除 `services/gateway-relay/` 与 `docs/design/gateway-relay.md`。
 - 保留 `packages/dsh_remote` 的 DSH Remote Relay 传输、`app/lib/remote/relay/` 与客户端自建 `dsh-go-relay/1` 协议；未删客户端 relay card。
 - 用户已确认：退役 beta、保留 dl+GitHub 稳定更新、发布器迁到 `tooling/release/`；移除官方在线市场；第二批只删除 Share Worker 依赖客户端，伙伴核心留到第三批。
+
+### 第二批：Share Worker 依赖客户端与服务
+
+- 分支 `cleanup/batch2-cloud` 的完成提交链（2026-12-21）：`84d15d646` gateway-relay；`130511e4f` 退役 beta；`3bab72016`/`9b1494010` 移除 F050 托管分享；`c52304a4b`/`63f97ae7a`/`42f91fd58` 移除 F052 匿名用量统计；`fd3e286ad`/`b3a3d7e1a` 移除 F047 社交、F048 鲸屿、F053 星标/求 Star/彩蛋（访问/对话天数暂留）；`9c3d61ca9`/`7b1d16a43` 移除 F025 官方在线市场；`30cd9cb75`/`da6049f5c` 移除 F029 创意工坊在线客户端；`b8b651221` 删除 `services/share-worker/` 并同步 CI、发布配置与文档。
+- 保留：F014 PR 面板的 GitHub 登录（账号模块改用公开 client ID，不依赖 Worker capabilities）、F044/F005 的本地 pack 模型/导出/receipt、F038 手机操控、F060 引擎/桥、F062 许可证与第三方声明；本地分享码/回放与主题/宠物导入导出保留。
+- 分享码网页落地页已从 Worker 切到 GitHub Pages，并保留旧 `go.chimneys.ai`/`go.dshtui.com` 链接解析。
+- 本机验证：`check_docs_hygiene`、`guide_sync --check`、`l10n_merge --check`、`test_build_apk_runtime.py`（20）、`test_release_assets.py`（23）、`tooling/release` `npm test`（16）通过。
+- 已知基线失败仍为 Runtime 4 个单测/replay BLOCKED_SCOPE 与 gateway P2P 偶发；golden 更新后需以最新 CI 为准。
+- 尚未完成：F025 互动统计客户端（`market_stats.dart` 仍引用 `go.chimneys.ai` 统计/点赞端点）、F053 访问/对话天数、F059 站点/市场目录部署清理。后续需继续移除统计客户端并复验。
