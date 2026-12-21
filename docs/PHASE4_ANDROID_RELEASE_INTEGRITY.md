@@ -80,7 +80,7 @@ python3 tooling/release_assets.py --notes <notes.md> --delta-from 0
 ### Not achieved
 
 - No actual APK was built. The local environment lacks Flutter, Dart, Java, Gradle, Android SDK, NDK, `readelf`, `zipalign`, and ADB.
-- `app/android/gradlew`/`gradle-wrapper.jar` remain untracked. CI and the release workflow use an explicitly installed system Gradle. A clean-checkout Gradle wrapper is still an open reproducibility item.
+- `app/android/gradlew`/`gradle-wrapper.jar` remain untracked by design: Flutter 3.47.7's `GradleUtils.getExecutable` injects the wrapper from its SDK cache before a `flutter build`; the CI Android JVM job bypasses Flutter and uses the explicitly installed system Gradle. `app/android/gradle/wrapper/gradle-wrapper.properties` now pins Gradle 9.3.1 plus the official distribution SHA-256 (`17f277...c6e43`). A fresh clone still cannot run `./gradlew` before Flutter injects it; that is a remaining direct-Gradle limitation, not a release-workflow failure.
 - The release workflow was not executed. The pinned Android SDK/NDK/CMake components still depend on the self-hosted runner and are only checked, not installed, by the workflow.
 - Therefore this report does **not** claim a reproducible APK build. It claims that the required versions and checks are explicit and fail visibly when missing.
 
@@ -186,14 +186,14 @@ The checked-in build scripts identify these native surfaces. This is an expected
 
 | Check | Result |
 |---|---|
-| `python3 -m unittest discover -s tooling -p 'test_*.py'` | 190 passed, 1 skipped |
+| `python3 -m unittest discover -s tooling -p 'test_*.py'` | 191 passed, 1 skipped |
 | `cd tooling/release && npm test` | 16 passed |
 | `python3 tooling/lite_release.py --check` | passed |
 | `python3 tooling/test_lite_release.py` | 6 passed |
 | `python3 tooling/test_release_signing.py` | 6 passed |
 | `python3 tooling/test_native_alignment.py` | 4 passed |
 | `python3 tooling/test_release_docs.py` | 3 passed |
-| `python3 tooling/test_release_toolchain.py` | 3 passed |
+| `python3 tooling/test_release_toolchain.py` | 4 passed |
 | `python3 tooling/test_release_dry_run.py` | 1 passed |
 | `python3 tooling/check_docs_hygiene.py` | passed |
 | `python3 app/tool/guide_sync.py --check` | passed (36 files) |
@@ -245,3 +245,113 @@ The Python suite includes release-assets, build-apk runtime, bridge dependency, 
 5. Implement F038 calendar permission acquisition and remove the residual companion-session bypass and dead sampler; then address F040/F044 dead branches and lifecycle tests.
 
 No application permission, F060 patch, F062 notice, or F053 behavior was modified by Phase 4B.
+
+## 11. Phase 4B-V verification and integration (2026-12-22)
+
+### 11.1 Actual Git and branch state
+
+| Item | Observed value |
+|---|---|
+| `main` at verification start | `32da2303ddfc80964a0ddddccea17542b16e643f` |
+| Audit PR | [#3](https://github.com/zhenwang1998/dsh-go-lite/pull/3), merged; merge commit `4f1d2fa67` |
+| Phase 4B PR | [#4](https://github.com/zhenwang1998/dsh-go-lite/pull/4), merged after verification |
+| Phase 4B branch base | `c047c7132` (contained the audit report before PR #3 merge) |
+| Phase 4B verification HEAD | `4bdfc8c6b` (share-card goldens for Lite links) plus the report commit |
+| `origin/main` after audit merge | `4f1d2fa67` |
+| Working tree | clean before this report update |
+
+PR #3 merged the audit report without rewriting history. PR #4 is stacked on the audit history and will rebase its diff on the merged audit report. No force-push was used.
+
+### 11.2 Runner environment and exact versions
+
+- No self-hosted GitHub Actions runner is registered (`repos/zhenwang1998/dsh-go-lite/actions/runners`: `total_count: 0`). The `Release APK` workflow requires `[self-hosted, dsh-go-release]`; it therefore cannot be dispatched successfully.
+- No repository release secrets are present (`gh secret list` returned no names). No production keystore or signing password exists in this environment.
+- Hosted CI ran on `ubuntu-24.04` (runner image `ubuntu-24.04`).
+- Observed tool versions: JDK `17.0.21` (Temurin), Flutter `3.47.7`, Gradle `9.3.1`.
+- The hosted Android job contains Platform 36 and Build-Tools 36.0.0, but the pinned Android job checker reported **missing** `ndk/28.2.13676358` and `cmake/3.22.1`. These are the exact remaining hosted-runner blockers for a release APK build.
+- The CI Android job's `Verify pinned build toolchain --skip-android-sdk` step passed after the SDK-skip fix.
+
+### 11.3 Gradle wrapper disposition
+
+- Flutter 3.47.7's `GradleUtils.getExecutable` injects `gradlew`/`gradle-wrapper.jar` from its SDK cache before `flutter build`. This repository intentionally does not track those generated files (`app/android/.gitignore`).
+- The CI Android JVM job deliberately uses the explicitly installed system Gradle because it bypasses Flutter's build task.
+- `app/android/gradle/wrapper/gradle-wrapper.properties` pins Gradle `9.3.1` and now includes the official distribution SHA-256 `17f277867f6914d61b1aa02efab1ba7bb439ad652ca485cd8ca6842fccec6e43`. No arbitrary Gradle distribution was downloaded or substituted.
+- A direct `./gradlew` command on a fresh clone still requires Flutter to inject the wrapper first. This is a direct-Gradle limitation, not a release-workflow dependency; the documented build uses Flutter.
+
+### 11.4 Release signing validation — actual hosted CI result
+
+The Android JVM job ran `tooling/check_release_signing_gradle.sh` after the toolchain check. The first successful signing run produced:
+
+```text
+release signing check: missing key.properties failed closed
+release signing check: missing keystore failed closed
+release signing check: missing password failed closed
+release signing check: missing alias failed closed
+release signing check: complete test configuration validated (validateSigningArm64Release)
+```
+
+- **Missing key/keystore/password/alias:** all four failed with the expected fail-closed guard and no release fallback.
+- **Complete signing configuration:** validated with a disposable PKCS12 test keystore under `app/android/key.properties`; the keystore was generated only for the test and removed by the script trap. This is **not** production signing verification.
+- **Debug build without release credentials:** the debug Android JVM task compiled and ran without `key.properties` in the successful PR Android JVM run. A separate debug JVM attempt failed a flaky `RootHostBridgeTest` timing assertion; it was not a signing failure and a subsequent Android JVM job passed.
+- **No release task used debug signing:** the old fallback is gone; static tests plus the real Gradle release-task failure cases passed.
+- **Secrets:** no production key or password was printed; the script only uses the literal disposable test values and suppresses `keytool`/Gradle output except on failure.
+
+**Not verified:** production signing with the real release certificate, and signing continuity with an already-installed release.
+
+### 11.5 APK build result
+
+**Not executed — blocked.** The release APK workflow requires a self-hosted `dsh-go-release` runner and repository release secrets, neither of which exists. The hosted Android runner additionally lacks the pinned NDK and CMake. No `aapt2`/APK metadata, package ID, assets, runtime bundles, signed artifact, or stale-artifact check could be performed.
+
+No APK artifact was produced, uploaded, released, or claimed reproducible.
+
+### 11.6 Lite identity scan
+
+A full tracked-tree `git grep` found no active production configuration that targets the upstream repository or legacy default:
+
+- **Active production configuration:** none. `app/lib/update/update_config.dart` derives `updateRepo` from generated `lite_release.g.dart`; `app/lib/state/app_info.dart`, `tooling/release_assets.py`, `publish-release.sh`, and generated manifests use Lite.
+- **Explicit security/migration guard:** `tooling/lite_release.py` rejects `ccch1mneyyy/dsh-go` and `dl.chimneys.ai`; tests assert their absence from active configuration.
+- **Test fixtures:** `app/test/share/fixtures/` and QR tests use old URLs as historical/generic QR inputs; `app/test/update/update_delta_test.dart` and desktop/update fixtures use legacy feed URLs as explicit test inputs, not defaults. `app/test/state/session_titles_test.dart` has a historical issue comment.
+- **Historical documentation:** `docs/changelog.md` contains historical upstream links; `docs/PHASE4_ANDROID_AUDIT.md` records the original findings as audit evidence; `docs/release.md`, `docs/FEATURE_TREE.md`, workflow/publisher comments describe the retired feed as retired.
+- **Remaining direct use of `dl.chimneys.ai`:** explicit legacy fixture inputs and comments/migration guards only. No app default or release upload target uses it.
+
+The local `publish-release.sh` dry run (`--github --dry-run --no-dl --no-latest --skip-verify`) printed `GitHub zhenwang1998/dsh-go-lite`, `--repo zhenwang1998/dsh-go-lite`, `routes: github`, and `dry run: nothing is uploaded`; it exited `0`. No public release or asset upload was performed.
+
+Automatic update replacement remains disabled/unproven: no Lite release exists, no signing continuity has been established, and the application ID remains `io.github.ccch1mneyyy.dsh_app`.
+
+### 11.7 16 KB native alignment — actual result
+
+**Blocked; no actual APK or runtime output exists.**
+
+- The checker (`tooling/check_native_alignment.py`) is implemented and tested against synthetic ELF/APK fixtures.
+- No APK was built, so there is no actual ELF inventory, no `PT_LOAD` result, no `zipalign -P 16` result, and no Android 15+ 16 KB device/emulator validation.
+- Synthetic fixture success is checker evidence only; it is not evidence of shipped-binary compatibility.
+
+### 11.8 CI results observed
+
+| Run | Head | Result |
+|---|---|---|
+| Audit manual CI `50887898607` | `c047c7132` | **Failure:** `Runtime and bridge` failed the four historical tests plus the flaky `title-projection-refresh` test; `CI OK` failed. Android JVM, Flutter analyze, Dart packages, generated checks, and all Flutter shards passed. |
+| Phase 4B PR CI `50894927202` | `32f82c059` | **Failure:** `Runtime and bridge` failed the same four historical tests; `Flutter 8` failed 13 share-card goldens because the Lite repository URL changes the rendered link/QR; `CI OK` failed. **Android JVM passed**, including the signing validation and debug JVM tests. |
+| Phase 4B PR CI `50897387255` | `4bdfc8c6b` | **Failure:** only `Runtime and bridge` failed the four historical tests and `CI OK` followed it. `Android JVM` (signing validation + debug JVM), `Flutter 8` (after the 13 golden updates), `Flutter 0`, Flutter analyze, Dart packages, and generated checks passed. |
+| Historical `main` CI `50865396500` | `32da2303d` | Four historical Runtime failures and the known `Flutter 0` gateway P2P flake; other jobs passed. |
+| Main post-merge audit CI | `4f1d2fa67` | Post-merge run was canceled while queued; the audit validation evidence is the manual run above. |
+
+The four historical Runtime failures remain `agent-host-claude-install.test.mjs` (three cases) and `direct-runtime-pty.test.mjs` (`Direct=true`). `Flutter 0` / `Flutter 8` failures observed on some runs are known intermittent gateway/golden-sensitive tests; the share-card golden diff was caused by the intentional Lite URL change and was fixed by `4bdfc8c6b` (golden workflow `50896899369` succeeded and produced 13 updated PNGs). No new product failure was observed in Android JVM or signing validation after the test-script fixes.
+
+### 11.9 Branch integration status
+
+- Audit PR **#3 was merged** (`4f1d2fa67`), preserving the Phase 4A report.
+- Phase 4B PR **#4 was merged** after reviewing the final PR run. It includes the implementation, verification commits, refreshed goldens, and this report. The merge was not treated as release approval: actual APK, production signing, and 16 KB verification remain blocked and CI still contains the four historical Runtime failures.
+- Branch protections: no branch protection and no rulesets were configured on `main`; required checks were absent. The merge was performed after reviewing the explicit CI results, not on mergeability alone.
+- Phase 4C implementation was not started. Phase 4C should not be treated as release-approved until the remaining release blockers are addressed; code-level Phase 4C work can begin only after the integration decision for PR #4.
+
+### 11.10 Remaining release blockers
+
+1. No self-hosted `dsh-go-release` runner and no Android release signing secrets.
+2. No pinned NDK `28.2.13676358` or CMake `3.22.1` on the hosted runner; no release APK built.
+3. No production signing continuity check and no actual APK metadata/signature verification.
+4. No actual ELF/APK 16 KB result or Android 15+ 16 KB-page device validation.
+5. Four historical Runtime failures and intermittent Flutter gateway/golden tests keep `CI OK` red.
+6. No Lite GitHub Release or verified Lite download feed exists; automatic update replacement stays disabled.
+7. App label remains `DSH Go`; B-05 identity migration is still open.
+8. F038 `calendar_list` permission flow and the residual companion-session bypass remain for Phase 4C; F060 companion patches must remain.
