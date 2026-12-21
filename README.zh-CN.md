@@ -205,13 +205,11 @@ Gateway Relay、share-worker、产品账号/设备中心、云端同步、托管
 ```text
 app/                 Android Flutter client and Kotlin native layer
 runtime/             Local DSH Engine, rootfs, startup, patches, and Bridge
-packages/            Dart communication/SSH/Tavern packages retained by the current code
+packages/            Dart communication and SSH packages retained by the current code
 sdk/plugin-kit/      Native plugin author SDK and schema
 tooling/             Build, packaging, release, documentation checks, and phone evaluation tools
 docs/                Architecture, design, user guides, cleanup baseline, and license index
-market/              Upstream marketplace catalog/protocol material (not an in-app online marketplace)
-site/                Static site and share landing-page resources (not a current focus)
-infra/               Site and deployment material (not an app account system)
+site/share/          Static share landing-page resources
 ```
 
 主要入口：`app/lib/main.dart`、`app/lib/app.dart`、`app/android/`、`runtime/build-runtime.sh`、`tooling/build-apk.sh`。

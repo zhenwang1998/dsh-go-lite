@@ -1,5 +1,5 @@
 // First-launch & post-upgrade anti-piracy notice: lists the only official
-// download channels (GitHub repository and go.chimneys.ai) alongside the
+// download channels (GitHub repository and author profiles) alongside the
 // author's own profiles, and warns against third-party downloads or repacks.
 
 import 'dart:async';
