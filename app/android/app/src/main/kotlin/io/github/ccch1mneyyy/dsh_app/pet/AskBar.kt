@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.text.Editable
@@ -124,16 +123,11 @@ object AskPlace {
  * text, hold-to-talk and send, a status line for what can't be done. A window of its own that
  * takes focus while it is open, so the keyboard comes; a touch outside or back closes it.
  *
- * For the resident [companion] it is her chat: her name and 去小屋 on top, her conversation over
- * the input (hers on the left, the person's on the right, newest at the bottom, scrolled back for
- * more). It stays open after a send: the person's words go in at once, then her reply as she
- * says it ([herLine]).
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 internal class AskBarView(
     context: Context,
     private val listener: Listener,
-    private val companion: Boolean = false,
     /** Whether things may move: the typing dots, a new line coming in. */
     private val motion: Boolean = true,
 ) : LinearLayout(context) {
@@ -164,14 +158,8 @@ internal class AskBarView(
     val shadePx: Int get() = card.shade.toInt()
 
     private val target = TextView(context).apply {
-        if (companion) {
-            textSize = 15f
-            setTextColor(palette.ink)
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        } else {
-            textSize = 12f
-            setTextColor(palette.muted)
-        }
+        textSize = 12f
+        setTextColor(palette.muted)
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
     }
@@ -191,7 +179,7 @@ internal class AskBarView(
         textSize = 15f
         setTextColor(palette.ink)
         setHintTextColor(palette.muted)
-        hint = AppStrings.get(context, if (companion) R.string.pet_companion_hint else R.string.pet_ask_hint)
+        hint = AppStrings.get(context, R.string.pet_ask_hint)
         background = GradientDrawable().apply { cornerRadius = context.dp(20f).toFloat(); setColor(palette.field) }
         minHeight = context.dp(40f)
         setPadding(context.dp(14f), context.dp(9f), context.dp(14f), context.dp(9f))
@@ -250,19 +238,19 @@ internal class AskBarView(
         orientation = VERTICAL
         val s = shadePx
         val pad = context.dp(14f)
-        setPadding(s + pad, s + context.dp(if (companion) 12f else 10f), s + pad, s + pad)
+        setPadding(s + pad, s + context.dp(10f), s + pad, s + pad)
         background = card
         val head = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         head.addView(target, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         head.addView(switch, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(8f) })
-        addView(head, LayoutParams(LayoutParams.MATCH_PARENT, context.dp(if (companion) 32f else 28f)))
+        addView(head, LayoutParams(LayoutParams.MATCH_PARENT, context.dp(28f)))
         addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(8f) })
         val row = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.BOTTOM }
         row.addView(input, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         val size = context.dp(40f)
         row.addView(mic, LayoutParams(size, size).apply { marginStart = context.dp(8f) })
         row.addView(sendKey, LayoutParams(size, size).apply { marginStart = context.dp(8f) })
-        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(if (companion) 10f else 6f) })
+        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(6f) })
         addView(status, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(6f) })
         input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -416,7 +404,7 @@ internal class AskBarView(
         val holder = FrameLayout(context).apply {
             background = shape(user = false)
             setPadding(context.dp(14f), context.dp(13f), context.dp(14f), context.dp(13f))
-            contentDescription = AppStrings.get(context, R.string.pet_companion_typing)
+            contentDescription = AppStrings.get(context, R.string.pet_ask_sending)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
             addView(TypingDots(context, palette.muted, motion))
         }
@@ -494,7 +482,7 @@ internal class AskBarView(
         blocked = problem
         busy = sending
         this.listening = listening
-        input.isEnabled = !sending || companion
+        input.isEnabled = !sending
         refreshKeys()
     }
 
