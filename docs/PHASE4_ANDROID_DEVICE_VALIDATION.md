@@ -98,10 +98,10 @@ No APK/Gradle/Flutter command was available to run.
 | F060 patch integrity | PASSED | `40 passed, 1 skipped` |
 | Bridge package | PASSED | `1 passed` |
 | Documentation hygiene | PASSED | `check_docs_hygiene: OK` |
-| Android JVM | PASSED | PR #6 CI run `50912958808` |
-| Flutter analyze / Flutter shards | PASSED | PR #6 CI run `50912958808` |
-| Android startup policy | PASSED | PR #6 CI run `50912958808` |
-| Generated files/tooling | PASSED | PR #6 CI run `50912958808` |
+| Android JVM | PASSED | PR #6 CI run `50914168291` |
+| Flutter analyze / Flutter shards | PASSED | PR #6 CI run `50914168291` |
+| Android startup policy | PASSED | PR #6 CI run `50914168291` |
+| Generated files/tooling | PASSED | PR #6 CI run `50914168291` |
 | APK build | BLOCKED | Flutter/Android/Java/Gradle toolchain missing |
 | APK 16 KB alignment / signing | BLOCKED | No APK and no signing secrets |
 | Physical-device F038/F040/F044/calendar tests | NOT RUN | No installable Phase 4D build; phone control off |
@@ -214,13 +214,13 @@ Static inspection only; no new permission was introduced.
 
 ## 12. CI results
 
-Final code CI for head `600b9dda554778a2bc815a74d736063f948c3349` was run **50912958808** and completed **successfully**:
+Final CI for the reviewed Phase 4D head `c9d57d5a3e2b84cb0693519e3ac05ef36de911ca` was run **50914168291** and completed **successfully**:
 
 - **PASSED:** Android JVM; Flutter analyze; Flutter shards 0–9; Android startup policy; generated files/tooling/SDK/web; `CI OK`.
 - **SKIPPED by path filter, not passed:** `Runtime and bridge`; `Dart packages`.
 - **FAILED:** none.
 
-A documentation-only commit records these results after the code CI run. Its CI run is tracked in PR #6 and the final response; it changes no production code.
+An earlier run `50912958808` for `e5caf42db` (same production code plus the initial Phase 4D documentation) also completed successfully.
 
 ## 13. Remaining risks and release blockers
 
@@ -233,4 +233,4 @@ A documentation-only commit records these results after the code CI run. Its CI 
 
 ## 14. Final recommendation
 
-**READY TO MERGE** for the code-level Phase 4D cleanup, based on successful CI run `50912958808`. Physical-device validation remains outstanding and release readiness is not claimed. PR #6 is not merged by this review.
+**READY TO MERGE** for the code-level Phase 4D cleanup, based on successful final CI run `50914168291`. Physical-device validation remains outstanding and release readiness is not claimed. PR #6 is not merged by this review.
