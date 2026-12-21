@@ -57,7 +57,6 @@ CORE_ENTRY_FILES = (
     "CONTRIBUTING.md",
     "CONTRIBUTING.en.md",
     "docs/architecture.md",
-    "app/ohos/README.md",
 )
 
 # Single-patch maintenance contracts are retired; only these consolidated or
@@ -71,10 +70,7 @@ ALLOWED_MAINTENANCE_FILES = frozenset({
 # Files whose exact bytes are SHA-256 hashed by gate scripts and cannot be edited
 # without breaking those gates.
 HASH_LOCKED_DOCS = frozenset({
-    "docs/design/harmonyos/speech-pcm.md",
-    "runtime/ohos/linux/native/README.md",
     "tooling/ohos/embedding-fixes/LICENSE.flutter_har_zip.md",
-    "tooling/ohos/research/tinyemu-sleep-micros/README.zh.md",
 })
 
 FORBIDDEN_PRIVATE_PHRASES = (
@@ -121,7 +117,6 @@ SKIP_REL_PREFIXES = (
     "app/assets/skills/dsh-go-guide/",
     "app/android/app/src/test/resources/",
     "runtime/bridge/dsh-go-bridge/lib/vendor/",
-    "runtime/tests/ohos/image-ndk-sdk26/",
 )
 
 SLASH_COMMENT_EXTS = frozenset({
