@@ -54,9 +54,7 @@ dsh-go-lite/
 │   └── gateway-relay/       零知识网关盲中继（Node/Docker 与 Cloudflare Workers）
 ├── sdk/plugin-kit/          原生插件作者 SDK（MIT，96 文件）
 ├── examples/plugins/        原生插件示例（MIT，94 文件）
-├── market/                  插件市场目录源码、Schema 与索引（152 文件）
-├── site/                    官网与托管分享页静态站（36 文件）
-├── infra/forum/             Discourse 论坛部署配置（18 文件）
+├── site/share/              分享码网页落地页静态站
 ├── docs/                    架构、设计、指南、插件、宠物、Live2D 等文档（260 文件）
 ├── .github/workflows/       CI、三端构建、APK 发布与 PR 门禁（25 文件）
 ├── .agents/skills/          上游内部流程技能（11 文件）
