@@ -14,12 +14,11 @@ import 'share_models.dart';
 /// The static landing page (site/share/) for local share codes
 /// (docs/design/sharing.md). App Links would also need the manifest and an
 /// assetlinks.json on that domain.
-const _shareHostOrigin = 'https://go.chimneys.ai';
-const _legacyShareHostOrigin = 'https://go.dshtui.com';
+const _shareHostOrigin = 'https://ccch1mneyyy.github.io/dsh-go';
 const shareLandingUrl = '$_shareHostOrigin/share/';
 
 /// Previous landing addresses that the app still reads.
-const legacyShareLandingUrls = ['$_legacyShareHostOrigin/share/', 'https://ccch1mneyyy.github.io/dsh-go/share/'];
+const legacyShareLandingUrls = ['https://go.chimneys.ai/share/', 'https://go.dshtui.com/share/'];
 
 /// The current landing page first, then the old ones.
 const _landingUrls = [shareLandingUrl, ...legacyShareLandingUrls];

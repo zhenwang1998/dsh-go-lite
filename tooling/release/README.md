@@ -1,6 +1,6 @@
 # Android 发版工具
 
-从 `services/share-worker/scripts/` 迁出的发布器，供 F009/F054 的稳定更新与发版使用。
+发布器，供 F009/F054 的稳定更新与发版使用；原 `services/share-worker` 云端服务已随第二批移除。
 
 ```bash
 CF_TOKEN_FILE=<file> tooling/release/scripts/publish-release.sh dist --dry-run

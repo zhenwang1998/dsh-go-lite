@@ -10,7 +10,7 @@
 | 网页岛与预算控制 | `app/lib/ui/plugins/islands/`、`app/lib/ui/plugins/seats/`、`app/assets/islands/island.{js,css}` |
 | 原生插件宿主与视图 | `app/lib/plugins/native/`、`app/lib/ui/plugins/native/`、`app/lib/ui/chat/dsh_ui/` |
 | 声明式自定义 `ui.json` | `app/lib/ui_config/` |
-| 社区目录客户端与互动统计 | `app/lib/state/plugins/plugin_market.dart`、`app/lib/ui/plugins/market_tab.dart`、`app/lib/state/market_stats.dart`、`services/share-worker/src/market-stats.ts` |
+| 社区目录客户端与互动统计 | `app/lib/state/plugins/plugin_market.dart`、`app/lib/ui/plugins/market_tab.dart`、`app/lib/state/market_stats.dart` |
 | Bridge 与路由守卫 | `runtime/bridge/dsh-go-bridge/lib/client.js`、`packages/dsh_client/lib/src/client_inventory_api.dart`、WebServer 原生准入（`runtime/patches/dsh-host-webserver.diff`）与桥接守卫兜底（`runtime/bridge/dsh-go-bridge/lib/index.js`） |
 
 ## 1. 三条集成路径与座位规划

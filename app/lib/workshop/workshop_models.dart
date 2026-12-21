@@ -1,4 +1,4 @@
-// The v1 wire contract is services/share-worker/docs/workshop-api.md.
+// Local pack metadata and validation shapes; the remote Workshop service was removed in batch 2.
 // Nothing here reads credentials, local preferences or a widget tree.
 
 const workshopArchiveBytes = 50 * 1024 * 1024;

@@ -103,4 +103,3 @@ COPY 的正确性不依赖对 zip 结构的理解：只要旧 APK 那一段和�
 
 - `test_apk_delta.py`（临时生成的 zip）：没变的条目 → COPY、变了的条目 → DATA、条目重排后按旧位置乱序 COPY、stored 与 deflated（同名同 CRC 但换了压缩方式 → DATA）、头字段相同但字节不同 → DATA、双向往返逐字节一致、头与操作流的布局、旧 APK 不对被拒、损坏 / 截断 / 越界 / magic 不对的补丁报错且不留文件。
 - `test_release_assets.py`（假的 `gh`，不联网）：补丁命名与清单字段、60 % 以上被丢掉、取最新几个已发布版本（排除本版）、下载一次后走缓存、缓存损坏重下、APK 与该版 `SHA256SUMS` 不符被拒、`gh` 失败时提示 `--delta-from 0`。
-- `npm run smoke:publish`（`services/share-worker`）：假 dist 里带一个补丁，确认它和 APK 一样传到每条线路、被回下核对、出现在三份清单里。

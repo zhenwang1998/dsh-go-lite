@@ -57,14 +57,14 @@
 | F026 | Cordis 与官方 Web UI | `app/lib/ui/cordis/`、`app/lib/ui/web/`、`runtime/patches/cordis*.diff` | DSH Web UI、Cordis 插件、WebView | 中 | KEEP |
 | F027 | 外部 Agent 后端 | `app/lib/ui/remote/agents_page.dart`、`app/lib/state/agent_backend_state.dart`、`runtime/bridge/.../agents/`、`runtime/agent-host/lib/agents/` | Bridge/Agent Host、外部 CLI/SDK、凭据库 | 中 | REMOVE |
 | F028 | 独立 Agent Host | `runtime/agent-host/`、`app/lib/remote/ssh/agent_host_package.dart`、`app/lib/state/agent_host_state.dart` | SSH、Node ≥22、远程主机 | 中 | REMOVE |
-| F029 | 创意工坊（App 客户端已移除） | 保留本地 `workshop_models/export/receipt/http.dart`、`github_device_flow.dart`、登录 sheet 与文本；远程 UI/状态已移除 | share-worker、资源包格式；服务端待 F036 删除 | 中 | REMOVE |
+| F029 | 创意工坊（已移除） | 保留本地 `workshop_models/export/receipt/http.dart`、`github_device_flow.dart`、登录 sheet 与文本；远程 UI/状态已移除 | share-worker 已随 F036 删除；本地 pack 格式保留 | 中 | REMOVE |
 | F030 | 插件 SDK 与示例 | `sdk/plugin-kit/`、`examples/plugins/`、`app/assets/skills/dsh-go-plugin/` | Node/npm、JSON Schema、SDK 生成链 | 低 | KEEP |
 | F031 | Android 本地 DSH Engine 运行时 | `runtime/build-runtime.sh`、`runtime/boot/`、`runtime/direct/`、`runtime/tawcroot/`、`app/android/.../runtime/` | Node 24.22.3、DSH 0.3.0-rc.2、Ubuntu rootfs、PRoot、前台服务 | 高 | KEEP |
 | F032 | 引擎设置、模型发现与插件管理 | `app/lib/ui/engine_settings/`、`runtime/provider-discovery/`、`runtime/patches/dsh-plugin-manager.diff` | DSH 设置/插件管理器、Bridge、npm 源 | 中 | KEEP |
 | F033 | 多主机、SSH、DSH Remote 与中继连接 | `app/lib/ui/remote/`、`app/lib/state/hosts_state.dart`、`connection_state.dart`、`packages/dsh_remote/`、`packages/dartssh2/` | SSH、Relay、WebRTC、Noise、Android 后台服务 | 高 | SIMPLIFY |
 | F034 | 远程备份、远程 WebUI 与配对 | `app/lib/ui/remote/session_backup_page.dart`、`remote_web/`、`app/lib/state/session_backup_state.dart` | 远程隧道、账号/配对、DSH 备份 API | 中 | REMOVE |
 | F035 | 设备管理、账号与多主机同步 | `app/lib/state/account_state.dart`、`device_hub_state.dart`、`hosts_state.dart`、`packages/dsh_client/lib/src/device_hub_api.dart` | 账号服务、设备中心、Relay、凭据签发者 | 中 | REMOVE |
-| F036 | share-worker 云端服务 | `services/share-worker/` | Cloudflare Worker、存储/数据库、分享/市场/伙伴/鲸屿/统计 | 中 | REMOVE |
+| F036 | share-worker 云端服务（已移除） | `services/share-worker/` 已删除 | Cloudflare Worker、存储/数据库、分享/市场/伙伴/鲸屿/统计；客户端已移除 | 中 | REMOVE |
 | F037 | gateway-relay 零知识网关中继 | `services/gateway-relay/` | Node 22/Docker、Cloudflare Workers、STUN/TURN | 中 | REMOVE |
 | F038 | 手机操控（Android） | `app/android/.../phone/`、`app/lib/ui/phone/`、`app/lib/state/phone_state.dart`、`app/lib/phone/` | Accessibility、Shizuku/ADB、ML Kit OCR、SafetyGate、MCP | 中 | KEEP |
 | F039 | Root 门控终端（Android） | `app/android/.../root/`、`app/lib/root/`、`app/lib/state/root_state.dart`、`runtime/root-pty/` | Root 权限、RootPlugin、RootAccessGate、PTY | 中 | REMOVE |

@@ -51,7 +51,6 @@ dsh-go-lite/
 │   ├── phone_task_benchmark/手机操控评测
 │   └── check_*.py / test_*.py 文档卫生、运行时包、APK 检查与测试
 ├── services/                云端服务（200 文件）
-│   ├── share-worker/        Cloudflare Worker：分享、市场、工坊、盲信箱、鲸屿认领、统计
 │   └── gateway-relay/       零知识网关盲中继（Node/Docker 与 Cloudflare Workers）
 ├── sdk/plugin-kit/          原生插件作者 SDK（MIT，96 文件）
 ├── examples/plugins/        原生插件示例（MIT，94 文件）
