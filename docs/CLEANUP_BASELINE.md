@@ -179,4 +179,4 @@
 - 保留：GitHub Releases 匿名稳定更新、公开版本/公开 PR 查询、公开仓库链接；PR 面板匿名读取公开 PR、私有仓库仅提示无访问；Gist 既有分享链接仍可匿名读取；本地分享码/文件分享、F038/F044/F060/F062。
 - README：删除原项目多语言 README，仅保留完全重写的 `README.md`；构建命令以 `tooling/setup-toolchain.sh`、`runtime/build-runtime.sh`、`tooling/build-apk.sh -f arm64 --no-companion` 为准。
 - 验证：`check_docs_hygiene`、`guide_sync --check`、`l10n_merge --check` 通过；`tooling/test_build_apk_runtime.py` 20 项、`tooling/test_release_assets.py` 23 项通过。
-- CI run `50814921156`（`7b0dbca98`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy` 与除 `Flutter 0` 外全部 Flutter 分片通过；`Flutter 0` 为 `appearance_page_test` 的平台通道 `MissingPluginException` teardown 偶发失败（与本阶段认证改动无关），`Runtime` 为既有基线失败。
+- CI run `50816925114`（`ec13df32a`）：`Flutter analyze`、`Generated files, tooling, SDK, web`、`Android JVM`、`Dart packages`、`Android startup policy` 与除 `Flutter 2` 外全部 Flutter 分片通过；`Flutter 2` 仅剩既有 gateway P2P relay→p2p 偶发失败，`Runtime` 为既有基线失败。
