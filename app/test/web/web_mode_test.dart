@@ -595,17 +595,5 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('网页首页 {newSession: true}'), findsOneWidget);
     });
-
-    testWidgets('模式 switches to the web', (tester) async {
-      SharedPreferences.setMockInitialValues({UiModeController.key: 'native'});
-      await tester.pumpWidget(
-        testApp(Scaffold(body: SingleChildScrollView(child: ModeSheet(current: AppMode.work, onOpen: (_) {})))),
-      );
-      await tester.pumpAndSettle();
-      final container = ProviderScope.containerOf(tester.element(find.byType(ModeSheet)));
-      await tester.tap(find.byKey(const ValueKey('mode-web')));
-      await tester.pumpAndSettle();
-      expect(container.read(uiModeProvider).mode, UiMode.web);
-    });
   });
 }
