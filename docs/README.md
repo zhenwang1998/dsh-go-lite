@@ -1,6 +1,6 @@
 # DSH Go Lite 审计文档索引
 
-> 当前阶段：**功能决策已记录，尚未执行业务代码删除/简化**。
+> 当前阶段：**代码瘦身基线与第一批/第二批清理准备**；功能决策已记录，尚未执行删除/简化。
 > 本轮只更新审计与决策文档，没有删除或修改任何业务代码、依赖、构建配置或品牌素材。
 
 ## 文档列表
@@ -11,6 +11,7 @@
 | [PROJECT_TREE.md](PROJECT_TREE.md) | 项目目录结构与关键入口 |
 | [FEATURE_TREE.md](FEATURE_TREE.md) | 完整功能树、功能与源码映射、删除影响 |
 | [FEATURE_DECISIONS.md](FEATURE_DECISIONS.md) | 功能决策表（F001–F062 最终决策已填写） |
+| [CLEANUP_BASELINE.md](CLEANUP_BASELINE.md) | 代码瘦身基线、29 项 KEEP 保护边界、批次映射与验证基线 |
 | [DEPENDENCY_MAP.md](DEPENDENCY_MAP.md) | Flutter / Android / DSH Engine / Bridge / 业务模块依赖图 |
 | [ANDROID_NATIVE.md](ANDROID_NATIVE.md) | Android Kotlin 原生模块、平台通道、Manifest 与权限清单 |
 | [IOS_REMOVAL_CANDIDATES.md](IOS_REMOVAL_CANDIDATES.md) | iOS 删除候选，以及其他非 Android 平台候选 |
