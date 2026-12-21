@@ -85,11 +85,7 @@ void main() {
   });
 
   List<Override> overrides(PluginHost pluginHost) => [
-    ...pluginOverrides(
-      fakeHost(client),
-      official: () async => officialFixtureMarket(),
-      npmIntegrity: (name, _) async => officialFixtureMarket().byName[name]?.listing?.integrity,
-    ),
+    ...pluginOverrides(fakeHost(client)),
     pluginHostProvider.overrideWithValue(pluginHost),
   ];
 
@@ -119,12 +115,12 @@ void main() {
       expect(container.read(mediaPluginProvider), MediaPluginState.absent);
     });
 
-    testWidgets('where installs work: as before', (tester) async {
+    testWidgets('where installs work: the prompt opens the plugin market', (tester) async {
       await prompt(tester, host(refused: false));
       expect(find.text(_zh.mediaInstallAction), findsOneWidget);
       expect(find.text(_zh.marketInstallRefused), findsNothing);
       final container = ProviderScope.containerOf(tester.element(find.byType(MediaInstallPrompt)));
-      expect(container.read(mediaPluginProvider), MediaPluginState.installable);
+      expect(container.read(mediaPluginProvider), MediaPluginState.absent);
     });
 
     testWidgets('installed and off keeps its way to the plugin pages', (tester) async {

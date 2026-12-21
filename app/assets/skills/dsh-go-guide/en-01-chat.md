@@ -51,7 +51,7 @@ Add reference images from the plus panel as usual; for video, the first image is
 - Under images you can save, share or **Regenerate**; More has **Edit**, **Copy prompt** and **Details**. If a prompt fails moderation, tap **Revise** to edit it in the composer; if an image fails to load, **Reload image** re-reads the file without generating again or charging again.
 - Tap a video for in-app playback, pause and seeking (or open in another app if playback fails). Local videos extract a first-frame poster automatically; remote videos download only when you open them.
 
-If the host lacks the plugin, **Create** offers **Install on this host**. Configure providers and API keys in [Settings](10-settings.md):
+If the host lacks the plugin, **Create** offers **Install on this host**, which opens the **Plugin market**; install the Images and video plugin from the community directory. Configure providers and API keys in [Settings](10-settings.md):
 
 <!-- nav: commonSettings,mediaSettingsTitle -->
 `Settings › Images and video` · [Open](dshgo://open/media)

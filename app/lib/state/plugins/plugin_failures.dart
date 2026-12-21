@@ -14,7 +14,7 @@ enum PluginFailureKind {
   permission,
   integrity,
 
-  /// The registry's version isn't the one the official market checked.
+  /// The registry's version isn't the one the caller checked.
   mismatch,
   buildBlocked,
   alreadyInstalled,

@@ -11,11 +11,9 @@ import '../../plugins/native/native_state.dart';
 import '../../plugins/seams/seams.dart' show PluginSeat, SeatPlacement, Slots, seatPlanProvider;
 import '../../share_code/plugin_share.dart' show sharedPluginFromBundle;
 import '../../state/plugin_config/plugin_config_state.dart';
-import '../../links/plugin_links.dart' show marketPluginLink;
 import '../../state/market_stats.dart';
 import '../../state/plugins_state.dart';
 import '../../state/runtime_capabilities_state.dart';
-import '../../update/version.dart';
 import '../common/app_sheet.dart';
 import '../common/list_page_row.dart';
 import '../common/sheet_navigator.dart';
@@ -110,15 +108,12 @@ class MarketPluginSheet extends ConsumerWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final plugin = entry.plugin;
-    final listing = entry.listing;
     final latest = plugin.latest;
     final host = ref.watch(pluginHostProvider);
     final bundles = ref.watch(installedPluginsProvider).value;
     final status = marketInstallStatus(plugin, bundles);
     final job = ref.watch(pluginInstallsProvider.select((jobs) => jobs[plugin.name]));
     final installed = bundles?.where((b) => b.name == plugin.name).firstOrNull;
-    final needsApp = marketNeedsApp(entry, ref.watch(appVersionProvider));
-    final blocked = marketBlockedInstall(entry, installed);
     final title = entry.title(locale);
     final description = entry.summary(locale);
     final target = pluginStatsTarget(plugin.name);
@@ -141,10 +136,6 @@ class MarketPluginSheet extends ConsumerWidget {
       for (final tag in entry.visibleLabels)
         if (tag.id != 'featured') tag.title.resolve(locale),
     ];
-    final features = [
-      if (listing != null)
-        for (final feature in listing.features) marketFeatureText(l10n, feature),
-    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -161,9 +152,6 @@ class MarketPluginSheet extends ConsumerWidget {
                   context,
                   plugin,
                   card: entry,
-                  // The official market's page for it (§6); the share-code
-                  // link for plugins only the community directory lists.
-                  webLink: listing == null ? null : marketPluginLink(plugin.name),
                 ),
               ),
             ),
@@ -178,7 +166,6 @@ class MarketPluginSheet extends ConsumerWidget {
                 title: title,
                 subtitle: [?plugin.author, ?entry.categoryTitleIn(locale)].join(' · '),
                 badges: [
-                  ...marketEntryBadges(context, entry),
                   if (status == MarketInstallStatus.updateAvailable)
                     PluginBadge(l10n.marketUpdateAvailable, tone: PluginBadgeTone.official),
                   if (entry.featured) PluginBadge(l10n.hubPluginFeatured, tone: PluginBadgeTone.featured),
@@ -194,36 +181,18 @@ class MarketPluginSheet extends ConsumerWidget {
                   ('${stars.round()}', l10n.hubPluginStars)
                 else
                   (source.split(' · ').first, l10n.hubPluginSource),
-                (latest.version, l10n.commonVersion),
-                (_date(latest.published), l10n.commonUpdate),
-              ]),
-              if (blocked) ...[
-                const SizedBox(height: 16),
-                MarketBlockedBox(
-                  version: installed!.version!,
-                  onUninstall: host?.canInstall ?? false
-                      ? () => unawaited(removePluginBundle(context, installed, ownerRoute: ownerRoute))
-                      : null,
-                ),
-              ],
+                  (latest.version, l10n.commonVersion),
+                  (_date(latest.published), l10n.commonUpdate),
+                ]),
               if (jobView != null) ...[const SizedBox(height: 16), jobView],
-              if (listing != null && listing.screenshots.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                MarketScreenshots(urls: listing.screenshots),
-              ],
               if (description != null) ...[
                 const SizedBox(height: 16),
                 SelectableText(description, style: theme.textTheme.bodyMedium?.copyWith(height: 1.7)),
-              ],
-              if (features.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                MarketMetaChips(title: l10n.marketFeaturesTitle, labels: features, tone: PluginBadgeTone.official),
               ],
               if (displayTags.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 MarketMetaChips(title: l10n.marketTagsTitle, labels: displayTags),
               ],
-              if (listing != null) ...[const SizedBox(height: 24), MarketRiskCard(listing: listing)],
               const SizedBox(height: 20),
               EngagementReactionsSection(target: target, stats: itemStats, isWorkshop: false),
               const SizedBox(height: 20),
@@ -232,24 +201,9 @@ class MarketPluginSheet extends ConsumerWidget {
                 children: [
                   if (installed?.version case final version?)
                     ListPageRow(title: l10n.hubPluginInstalledVersion, value: version),
-                  if (listing != null) ListPageRow(title: l10n.marketPinnedVersion, value: latest.version),
                   ListPageRow(title: l10n.hubPluginSource, value: source),
                   if (latest.enginesDsh case final range?) ListPageRow(title: l10n.hubPluginRequiresDsh, value: range),
-                  if (listing?.minApp case final min?) ListPageRow(title: l10n.marketRequiresApp, value: min.name),
                   ListPageRow(title: l10n.hubPluginPackageName, value: plugin.name),
-                  // The pinned version's own page: what the checks looked at.
-                  if (listing != null && latest.source is MarketNpmSource)
-                    ListPageRow(
-                      title: 'npm',
-                      meta: 'npmjs.com',
-                      chevron: true,
-                      onTap: () => unawaited(
-                        _openLink(
-                          context,
-                          'https://www.npmjs.com/package/${plugin.name}/v/${Uri.encodeComponent(latest.version)}',
-                        ),
-                      ),
-                    ),
                   if (plugin.homepage case final url?)
                     ListPageRow(
                       title: l10n.hubPluginHomepage,
@@ -291,7 +245,6 @@ class MarketPluginSheet extends ConsumerWidget {
               status,
               job,
               installed,
-              needsApp,
               ref.watch(marketInstallRefusedProvider),
             ),
           ),
@@ -306,7 +259,6 @@ class MarketPluginSheet extends ConsumerWidget {
     MarketInstallStatus status,
     PluginInstallJob? job,
     PluginBundle? installed,
-    AppVersion? needsApp,
     bool installRefused,
   ) {
     final l10n = context.l10n;
@@ -340,11 +292,8 @@ class MarketPluginSheet extends ConsumerWidget {
         (status == MarketInstallStatus.installed || host.safeMode || (!host.canInstall && !installRefused))) {
       return manage();
     }
-    // Listed, but this app is too old for it or the engine takes no market
-    // installs: shown, not installed.
-    final barred = needsApp != null
-        ? l10n.marketNeedsApp(needsApp.name)
-        : (installRefused ? l10n.marketInstallRefused : null);
+    // The engine takes no market installs: shown, not installed.
+    final barred = installRefused ? l10n.marketInstallRefused : null;
     if (barred != null) {
       final reason = FilledButton(
         style: FilledButton.styleFrom(minimumSize: size),
@@ -480,15 +429,8 @@ class BundleSheet extends ConsumerWidget {
 
     // Local installs can't be shared; a market entry adds the picture card.
     final shareable = !gone && sharedPluginFromBundle(bundle) != null;
-    // The official market's entry: a newer pinned version, or this one withdrawn.
-    final listed = gone ? null : ref.watch(officialMarketProvider.select((c) => c.value?.byName[bundle.name]));
-    final market = shareable
-        ? (listed ?? ref.watch(marketCatalogProvider.select((c) => c.value?.byName[bundle.name])))
-        : null;
-    final update = listed != null && marketInstallStatus(listed.plugin, [bundle]) == MarketInstallStatus.updateAvailable
-        ? listed
-        : null;
-    final blocked = listed != null && marketBlockedInstall(listed, bundle);
+    // The community directory's entry adds the picture card.
+    final market = shareable ? ref.watch(marketCatalogProvider.select((c) => c.value?.byName[bundle.name])) : null;
     // The plugin's name for people (its native title, else the bundle's);
     // the package name stays as the quiet line under it.
     final display = ref.watch(nativePluginTitleProvider(bundle.name));
@@ -512,14 +454,8 @@ class BundleSheet extends ConsumerWidget {
                 monoSubtitle: true,
                 badges: [
                   if (bundle.official) PluginBadge(l10n.hubPluginOfficial, tone: PluginBadgeTone.official),
-                  if (update != null) PluginBadge(l10n.marketUpdateAvailable, tone: PluginBadgeTone.official),
                 ],
               ),
-              if (blocked) ...[
-                const SizedBox(height: 16),
-                // 卸载 is this sheet's own button.
-                MarketBlockedBox(version: bundle.version!),
-              ],
               if (summary != null) ...[
                 const SizedBox(height: 16),
                 SelectableText(summary, style: theme.textTheme.bodyMedium?.copyWith(height: 1.7)),
@@ -568,13 +504,6 @@ class BundleSheet extends ConsumerWidget {
                 margin: EdgeInsets.zero,
                 children: [
                   if (bundle.version case final version?) ListPageRow(title: l10n.commonVersion, value: version),
-                  if (update != null)
-                    ListPageRow(
-                      title: l10n.marketUpdateAvailable,
-                      value: update.plugin.latest.version,
-                      chevron: true,
-                      onTap: () => unawaited(showMarketPluginSheet(context, update)),
-                    ),
                   if (bundle.source case final source?) ListPageRow(title: l10n.hubPluginSource, value: source),
                   if (bundle.rows.isNotEmpty)
                     ListPageRow(

@@ -162,7 +162,6 @@ void main() {
         overrides: [
           ...listOverrides(first),
           nativeBridgeProvider.overrideWithValue(bridge),
-          officialMarketFetcherProvider.overrideWithValue(() async => emptyOfficialMarket),
         ],
       ),
     );
@@ -196,9 +195,6 @@ void main() {
     await tester.tap(find.byIcon(AppIcons.clear));
     await tester.pumpAndSettle();
     await tester.tap(find.text(appL10n.pluginsBrowseMarket));
-    await tester.pumpAndSettle();
-    expect(find.text(appL10n.marketViewOfficial), findsOneWidget);
-    await tester.tap(find.text(appL10n.marketViewCommunity));
     await tester.pumpAndSettle();
     expect(find.text('novel-writer'), findsOneWidget);
   });

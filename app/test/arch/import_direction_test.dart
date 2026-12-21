@@ -16,7 +16,6 @@ const _allowed = {
   'links/page_links.dart -> ui/companion/companion_page.dart',
   'links/page_links.dart -> ui/features/feature_catalog.dart',
   'links/page_links.dart -> ui/settings/index/settings_pages.dart',
-  'links/plugin_links.dart -> ui/plugins/plugin_detail_sheet.dart',
   'pets/pet_overlay_bridge.dart -> ui/common/app_dialog.dart',
   'pets/pet_voice_dialog.dart -> ui/chat/voice/voice_controller.dart',
   'pets/pet_voice_dialog.dart -> ui/theme/app_icons.dart',

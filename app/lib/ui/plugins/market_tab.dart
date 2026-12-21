@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/market_stats.dart';
@@ -11,18 +10,16 @@ import '../common/capsule_chip.dart';
 import '../common/edge_fade.dart';
 import '../common/list_page_row.dart';
 import '../common/search_capsule.dart';
-import '../common/segmented_pill.dart';
 import '../features/feature_kit.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'engagement_widgets.dart';
-import 'market_widgets.dart';
 import 'plugin_detail_sheet.dart';
 import 'plugin_widgets.dart';
 import 'plugins_screen.dart';
 
-/// 「插件市场」: shared search, decoupled dual-view switch (「DSH Go 市场」 /
-/// 「社区目录」), independent category & tag filters per view, and 提交插件.
+/// 「插件市场」: the community directory, its source switch, search and
+/// category & tag filters.
 class MarketSliver extends ConsumerStatefulWidget {
   const MarketSliver({super.key});
 
@@ -58,193 +55,17 @@ class _MarketSliverState extends ConsumerState<MarketSliver> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final browse = ref.watch(marketBrowseProvider);
-    final controller = ref.read(marketBrowseProvider.notifier);
 
     final searchField = Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: SearchCapsule(controller: _search, hint: l10n.pluginsSearch, onChanged: _onQuery, onClear: _clear),
     );
 
-    final viewSwitch = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: SegmentedPill<MarketView>(
-        height: 34,
-        segments: [
-          PillSegment(MarketView.official, l10n.marketViewOfficial),
-          PillSegment(MarketView.community, l10n.marketViewCommunity),
-        ],
-        selected: browse.view,
-        onChanged: controller.setView,
-      ),
-    );
-
-    final body = browse.view == MarketView.official
-        ? _officialSlivers(context, browse.filterFor(MarketView.official))
-        : _communitySlivers(context, browse.filterFor(MarketView.community));
-
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(child: searchField),
-        SliverToBoxAdapter(child: viewSwitch),
-        ...body,
+        ..._communitySlivers(context, browse.active),
       ],
-    );
-  }
-
-  List<Widget> _officialSlivers(BuildContext context, MarketFilter filter) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final colors = DshColors.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
-    final official = ref.watch(officialMarketProvider);
-    final stats = ref.watch(marketStatsProvider).value;
-    final engagement = ref.watch(marketEngagementProvider);
-    final controller = ref.read(marketBrowseProvider.notifier);
-
-    return official.when<List<Widget>>(
-      skipLoadingOnRefresh: false,
-      loading: () => [
-        SliverToBoxAdapter(child: PluginsLoading(l10n.pluginsMarketLoading)),
-        const SliverToBoxAdapter(child: _SubmitPlugin()),
-      ],
-      error: (error, _) => [
-        SliverToBoxAdapter(
-          child: PluginsErrorCard(
-            title: l10n.marketSectionFailed,
-            message: error is MarketFetchException ? error.message : l10n.pluginsMarketInvalid,
-            onRetry: () => ref.invalidate(officialMarketProvider),
-          ),
-        ),
-        const SliverToBoxAdapter(child: _SubmitPlugin()),
-      ],
-      data: (catalog) {
-        if (catalog.entries.isEmpty) {
-          return [
-            SliverToBoxAdapter(
-              child: EmptyView(
-                icon: AppIcons.plugin,
-                title: l10n.marketOfficialEmpty,
-                padding: const EdgeInsets.fromLTRB(32, 32, 32, 8),
-              ),
-            ),
-            const SliverToBoxAdapter(child: _SubmitPlugin()),
-          ];
-        }
-
-        final scopedEntries = filterOfficialMarket(
-          catalog,
-          MarketFilter(scope: filter.scope),
-        );
-        final categories = marketCategoriesFor(catalog, scopedEntries, selected: filter.category);
-        final categoryEntries = filter.category == null
-            ? scopedEntries
-            : scopedEntries.where((e) => e.plugin.category == filter.category);
-        final tags = marketTagsFor(catalog, categoryEntries, selected: filter.tags);
-        final results = filterOfficialMarket(catalog, filter, stats: stats, engagement: engagement);
-
-        return [
-          SliverToBoxAdapter(
-            child: Row(
-              children: [
-                Expanded(
-                  child: _ChipBar(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-                    children: [
-                      for (final (scope, label) in [
-                        (OfficialMarketScope.all, l10n.marketSectionAll),
-                        (OfficialMarketScope.official, l10n.marketSectionOfficial),
-                        (OfficialMarketScope.adapted, l10n.marketSectionAdapted),
-                      ])
-                        _FilterChip(
-                          label: label,
-                          selected: filter.scope == scope,
-                          onSelected: () => controller.setScope(scope),
-                        ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 16),
-                  child: MarketSortBar(selected: filter.sort, onSelected: controller.setSort),
-                ),
-              ],
-            ),
-          ),
-          if (categories.isNotEmpty)
-            SliverToBoxAdapter(
-              child: _ChipBar(
-                children: [
-                  _FilterChip(
-                    label: l10n.marketAllCategories,
-                    selected: filter.category == null,
-                    onSelected: () => controller.setCategory(null),
-                  ),
-                  for (final c in categories)
-                    _FilterChip(
-                      label: c.title.resolve(locale),
-                      selected: filter.category == c.id,
-                      onSelected: () => controller.setCategory(filter.category == c.id ? null : c.id),
-                    ),
-                ],
-              ),
-            ),
-          if (tags.isNotEmpty)
-            SliverToBoxAdapter(
-              child: _ChipBar(
-                children: [
-                  for (final tag in tags)
-                    _TagChip(
-                      label: tag.title.resolve(locale),
-                      selected: filter.tags.contains(tag.id),
-                      onSelected: () => controller.toggleTag(tag.id),
-                    ),
-                ],
-              ),
-            ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 4, 16, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.marketCombinedCount(results.length),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppType.tabular(theme.textTheme.bodySmall!.copyWith(color: colors.textTertiary)),
-                    ),
-                  ),
-                  if (filter.hasActiveFilters)
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(0, 32),
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        textStyle: theme.textTheme.labelMedium,
-                      ),
-                      onPressed: controller.resetFilters,
-                      child: Text(l10n.marketResetFilters),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          if (results.isEmpty)
-            SliverToBoxAdapter(
-              child: EmptyView(
-                icon: AppIcons.noResults,
-                title: filter.query.trim().isNotEmpty
-                    ? l10n.pluginsNoSearchResults(filter.query.trim())
-                    : l10n.marketNoFilteredPlugins,
-                actionLabel: filter.hasActiveFilters ? l10n.marketResetFilters : null,
-                onAction: filter.hasActiveFilters ? controller.resetFilters : null,
-                padding: const EdgeInsets.fromLTRB(32, 32, 32, 24),
-              ),
-            )
-          else
-            _cards(results),
-          const SliverToBoxAdapter(child: _SubmitPlugin()),
-        ];
-      },
     );
   }
 
@@ -254,7 +75,7 @@ class _MarketSliverState extends ConsumerState<MarketSliver> {
     final colors = DshColors.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final source = ref.watch(communityMarketSourceProvider);
-    final catalog = ref.watch(marketAllProvider);
+    final catalog = ref.watch(marketCatalogProvider);
     final stats = ref.watch(marketStatsProvider).value;
     final engagement = ref.watch(marketEngagementProvider);
     final controller = ref.read(marketBrowseProvider.notifier);
@@ -477,41 +298,6 @@ class _MarketSliverState extends ConsumerState<MarketSliver> {
   );
 }
 
-/// The market repository's submission guide (GitHub), at the bottom.
-const marketSubmitUrl = 'https://github.com/ccch1mneyyy/dsh-go-market#提交插件';
-
-class _SubmitPlugin extends StatelessWidget {
-  const _SubmitPlugin();
-
-  Future<void> _open(BuildContext context) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final uri = Uri.parse(marketSubmitUrl);
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.hubPluginBrowserFailed(uri.host))));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.only(top: 24),
-      child: ListPageCard(
-        children: [
-          ListPageRow(
-            icon: AppIcons.add,
-            title: l10n.marketSubmit,
-            subtitle: l10n.marketSubmitHint,
-            chevron: true,
-            onTap: () => unawaited(_open(context)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ChipBar extends StatelessWidget {
   const _ChipBar({
     required this.children,
@@ -632,16 +418,15 @@ class MarketCard extends ConsumerWidget {
         ? l10n.pluginsFailureDetails(failed.title)
         : [?plugin.author, ?categoryTitle, ?description].join(' · ');
     final badges = [
-      ...marketEntryBadges(context, entry),
       if (entry.featured) PluginBadge(l10n.pluginsFeatured, tone: PluginBadgeTone.featured),
       if (entry.isGitSource) PluginBadge(l10n.marketGitBadge),
     ];
     void open() => unawaited(showMarketPluginSheet(context, entry));
 
-    // Entries with multiple badges, official metadata, or engagement counts
-    // place their meta strip below the summary so translated labels never
-    // squeeze out the plugin name.
-    if (entry.listing != null || badges.length > 1 || itemStats.hasCounts) {
+    // Entries with multiple badges or engagement counts place their meta
+    // strip below the summary so translated labels never squeeze out the
+    // plugin name.
+    if (badges.length > 1 || itemStats.hasCounts) {
       return InkWell(
         onTap: open,
         child: Padding(

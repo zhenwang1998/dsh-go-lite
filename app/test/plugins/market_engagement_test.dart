@@ -18,19 +18,19 @@ import 'support/fake_plugin_host.dart';
 final _fixtureStats = MarketStatsSnapshot(
   generatedAt: DateTime.utc(2026, 12, 10, 8, 0),
   plugins: const {
-    '@dsh-go/media': ItemEngagementStats(
+    'novel-writer': ItemEngagementStats(
       downloads: 1280,
       likes: 312,
       recentScore: 95,
       reactions: {'useful': 120, 'adapted': 88, 'stable': 42},
     ),
-    '@someone/dsh-weather': ItemEngagementStats(
+    'dsh-approval-gate': ItemEngagementStats(
       downloads: 15200,
       likes: 85,
       recentScore: 180,
       reactions: {'stable': 64},
     ),
-    '@dsh-go/translate': ItemEngagementStats(
+    'dsh-memory-lite': ItemEngagementStats(
       downloads: 420,
       likes: 510,
       recentScore: 70,
@@ -72,7 +72,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         const PluginsScreen(initialTab: PluginsTab.market),
-        overrides: pluginOverrides(fakeHost(client), official: () async => officialFixtureMarket()),
+        overrides: pluginOverrides(fakeHost(client)),
       ),
     );
     await tester.pumpAndSettle();
@@ -84,17 +84,16 @@ void main() {
         const PluginsScreen(initialTab: PluginsTab.market),
         overrides: pluginOverrides(
           fakeHost(client),
-          official: () async => officialFixtureMarket(),
           marketStats: _fixtureStats,
         ),
       ),
     );
     await tester.pumpAndSettle();
-    final mediaCard = find.widgetWithText(MarketCard, '生图生视频');
+    final mediaCard = find.widgetWithText(MarketCard, 'novel-writer');
     expect(find.descendant(of: mediaCard, matching: find.text('1.3k')), findsOneWidget);
     expect(find.descendant(of: mediaCard, matching: find.text('312')), findsOneWidget);
 
-    final weatherCard = find.widgetWithText(MarketCard, '天气');
+    final weatherCard = find.widgetWithText(MarketCard, 'Approval Gate');
     expect(find.descendant(of: weatherCard, matching: find.text('1.5w')), findsOneWidget);
     expect(find.descendant(of: weatherCard, matching: find.text('85')), findsOneWidget);
   });
@@ -106,7 +105,6 @@ void main() {
         const PluginsScreen(initialTab: PluginsTab.market),
         overrides: pluginOverrides(
           fakeHost(client),
-          official: () async => officialFixtureMarket(),
           marketStats: _fixtureStats,
         ),
       ),
@@ -118,29 +116,29 @@ void main() {
       return cards.first.entry.title('zh');
     }
 
-    // Default index order starts with 生图生视频.
-    expect(topCardTitle(), '生图生视频');
+    // Default index order starts with novel-writer.
+    expect(topCardTitle(), 'novel-writer');
 
-    // Trending: 天气 has recentScore 180 > 生图生视频 95.
+    // Trending: Approval Gate has recentScore 180 > novel-writer 95.
     await tester.tap(find.byType(MarketSortBar));
     await tester.pumpAndSettle();
     await tester.tap(find.text('热门').last);
     await tester.pumpAndSettle();
-    expect(topCardTitle(), '天气');
+    expect(topCardTitle(), 'Approval Gate');
 
-    // Most liked: 同声翻译 has likes 510 > 生图生视频 312.
+    // Most liked: Memory Lite has likes 510 > novel-writer 312.
     await tester.tap(find.byType(MarketSortBar));
     await tester.pumpAndSettle();
     await tester.tap(find.text('最多赞').last);
     await tester.pumpAndSettle();
-    expect(topCardTitle(), '同声翻译');
+    expect(topCardTitle(), 'Memory Lite');
 
-    // Most installed: 天气 has 15200 downloads.
+    // Most installed: Approval Gate has 15200 downloads.
     await tester.tap(find.byType(MarketSortBar));
     await tester.pumpAndSettle();
     await tester.tap(find.text('最多安装').last);
     await tester.pumpAndSettle();
-    expect(topCardTitle(), '天气');
+    expect(topCardTitle(), 'Approval Gate');
   });
 
   testWidgets('MarketPluginSheet supports like toggle, 429 rollback, and 2-tag reaction limit', (tester) async {
@@ -187,7 +185,6 @@ void main() {
         const PluginsScreen(initialTab: PluginsTab.market),
         overrides: pluginOverrides(
           fakeHost(client),
-          official: () async => officialFixtureMarket(),
           marketStats: _fixtureStats,
           marketApiHttp: mockHttp,
         ),
@@ -195,7 +192,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(MarketCard, '生图生视频'));
+    await tester.tap(find.widgetWithText(MarketCard, 'novel-writer'));
     await tester.pumpAndSettle();
     final sheet = find.byType(MarketPluginSheet);
     expect(sheet, findsOneWidget);

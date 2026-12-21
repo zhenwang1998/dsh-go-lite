@@ -132,7 +132,6 @@ void main() {
         overrides: [
           ...pluginOverrides(
             fakeHost(client),
-            official: () async => officialFixtureMarket(),
             fetchMarketStats: () async {
               statsReads++;
               return MarketStatsSnapshot(

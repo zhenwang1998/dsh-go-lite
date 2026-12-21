@@ -53,7 +53,7 @@
 | F022 | 终端与后台作业 | `app/lib/ui/terminal/`、`app/lib/ui/features/jobs_page.dart`、`runtime/bridge/.../terminals/` | DSH 终端/作业 API、PTY、Bridge | 中 | KEEP |
 | F023 | Bot 与定时自动化 | `app/lib/ui/bots/`、`app/lib/ui/features/schedules_page.dart`、`app/lib/state/bots_state.dart`、`schedule_editor_state.dart` | DSH 调度/Bot 接口、RRULE、时区 | 中 | KEEP |
 | F024 | Agent Hive 多 Agent 协作 | `app/lib/ui/hive/`、`app/lib/state/hive_state.dart`、`runtime/bridge/.../hive/`、`runtime/agent-host/lib/` | Bridge/Host WS、peer 发现、外部 Agent | 中 | REMOVE |
-| F025 | 原生插件协议、座位、面板与市场 | `app/lib/ui/plugins/`、`app/lib/plugins/`、`runtime/bridge/.../native/`、`sdk/plugin-kit/`、`market/` | Bridge `/dsh-go/v1/*`、SDK、插件包、市场 | 中 | SIMPLIFY |
+| F025 | 原生插件协议、座位、面板与社区目录（官方在线市场已移除） | `app/lib/ui/plugins/`、`app/lib/plugins/`、`runtime/bridge/.../native/`、`sdk/plugin-kit/` | Bridge `/dsh-go/v1/*`、SDK、插件包、社区目录源 | 中 | SIMPLIFY |
 | F026 | Cordis 与官方 Web UI | `app/lib/ui/cordis/`、`app/lib/ui/web/`、`runtime/patches/cordis*.diff` | DSH Web UI、Cordis 插件、WebView | 中 | KEEP |
 | F027 | 外部 Agent 后端 | `app/lib/ui/remote/agents_page.dart`、`app/lib/state/agent_backend_state.dart`、`runtime/bridge/.../agents/`、`runtime/agent-host/lib/agents/` | Bridge/Agent Host、外部 CLI/SDK、凭据库 | 中 | REMOVE |
 | F028 | 独立 Agent Host | `runtime/agent-host/`、`app/lib/remote/ssh/agent_host_package.dart`、`app/lib/state/agent_host_state.dart` | SSH、Node ≥22、远程主机 | 中 | REMOVE |

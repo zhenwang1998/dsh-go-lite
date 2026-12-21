@@ -20,9 +20,8 @@
 //   toasts), null while the home shell isn't on screen.
 //
 // Reserved hosts: `share` (分享码, lib/share_code), `forum` (community login,
-// e.g. `dshgo://forum/auth?payload=…`), `open` (a page of the app,
-// links/page_links.dart), and the official market's plugin pages
-// (`dshgo://go.dshtui.com/p/…`, links/plugin_links.dart).
+// e.g. `dshgo://forum/auth?payload=…`), and `open` (a page of the app,
+// links/page_links.dart).
 //
 // ── Delivery ────────────────────────────────────────────────────────────────
 //
@@ -45,7 +44,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../state/sessions_state.dart' show currentSessionProvider;
 import 'link_router.dart';
 import 'page_links.dart' show pageLinkResolverProvider, registerPageLinks;
-import 'plugin_links.dart' show registerPluginLinks;
 import 'computer_links.dart';
 
 export 'link_router.dart';
@@ -62,7 +60,6 @@ class LinkHost extends ConsumerStatefulWidget {
 
 class _LinkHostState extends ConsumerState<LinkHost> {
   late final LinkRouter _router;
-  late final VoidCallback _offPlugins;
   late final VoidCallback _offPages;
   late final VoidCallback _offComputers;
 
@@ -71,8 +68,6 @@ class _LinkHostState extends ConsumerState<LinkHost> {
     super.initState();
     _router = ref.read(linkRouterProvider);
     _offComputers = registerComputerLinks(_router);
-    // A plugin's page in the official market: its detail sheet.
-    _offPlugins = registerPluginLinks(_router);
     // `dshgo://open/<page>`: the guide's links to the app's own pages.
     _offPages = registerPageLinks(
       _router,
@@ -93,7 +88,6 @@ class _LinkHostState extends ConsumerState<LinkHost> {
   @override
   void dispose() {
     _offComputers();
-    _offPlugins();
     _offPages();
     _router.detach(context);
     super.dispose();
