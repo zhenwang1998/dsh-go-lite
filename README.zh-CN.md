@@ -8,7 +8,7 @@ DSH Go Lite 是围绕 DSH Engine 构建的 Android 原生 AI Agent 客户端，�
 
 项目坚持 **Android-first、Local-first、Core-first**：Android 是唯一受支持的客户端平台，核心 Agent 工作应尽可能在本地运行，DSH Engine、Bridge 与兼容层是最高优先级保护范围。
 
-> **当前仓库状态：** 默认分支为 `main`，最新报告提交为 `49599c69b`。第二批与第三阶段清理分支均已整合进 `main`。项目**尚未达到发布就绪状态**；见[项目状态](#13-项目状态)。
+> **当前仓库状态：** 默认分支为 `main`，最新报告提交为 `32da2303d`。第二批与第三阶段清理分支均已整合进 `main`。项目**尚未达到发布就绪状态**；见[项目状态](#13-项目状态)。
 
 ## 1. 概览
 
@@ -121,7 +121,7 @@ Android Flutter App
 
 ### 环境要求
 
-- Linux x86_64 构建主机（推荐）；JDK 17、Flutter `3.47.7`、Android SDK/NDK 与 Node.js `24.22.3`。
+- Linux x86_64 构建主机（推荐）；JDK 17、Flutter `3.47.7`、Gradle `9.3.1`、Android SDK Platform 36 / Build-Tools `36.0.0`、NDK `28.2.13676358`、CMake `3.22.1` 与 Node.js `24.22.3`。
 - 设备：Android 8.0+；真机选择 `arm64`，模拟器选择 `x64`。
 - 运行时依赖由 `tooling/setup-toolchain.sh` 与 `runtime/build-runtime.sh` 准备；普通 App 开发不需要维护者签名密钥或生产凭据。
 
@@ -132,13 +132,14 @@ git clone https://github.com/zhenwang1998/dsh-go-lite.git
 cd dsh-go-lite
 bash tooling/setup-toolchain.sh && source tooling/env.sh
 bash runtime/build-runtime.sh arm64-v8a
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash tooling/build-apk.sh -f arm64
 ```
 
 - 模拟器可将 `arm64-v8a`/`arm64` 替换为 `x86_64`/`x64`。
-- 产物：`app/build/app/outputs/flutter-apk/app-arm64-release.apk`（没有签名配置时使用调试签名）。
+- 产物：`app/build/app/outputs/flutter-apk/app-arm64-release.apk`（release 构建必须提供 release 签名配置）。
 - 安装：`adb install -r app/build/app/outputs/flutter-apk/app-arm64-release.apk`。
-- `--no-companion` 不打包旧 Live2D 伙伴素材包；核心 Agent 功能不依赖该素材包。
+- release 构建必须提供完整的 `app/android/key.properties` 签名配置；缺少密钥材料会直接构建失败，不会回退到 debug 密钥。
+- 本地 release 签名请将 `app/android/key.properties.example` 复制为 `app/android/key.properties`，填写 keystore 路径、密码和别名；真实文件与密钥不得提交。debug 构建不需要该文件，继续使用 debug 密钥。
 - 其他构建选项：`bash tooling/build-apk.sh --help`。
 
 这些是文档中列出的构建命令。当前 main 状态下的实际 APK 构建尚未验证；见[尚未验证](#尚未验证)。
@@ -254,7 +255,7 @@ site/share/          Static share landing-page resources
 - 完成实际 APK 构建。
 - 完成 Android 真机回归。
 - 运行 Dart 格式化检查和 Go 测试。
-- 完成剩余的遗留品牌与部署清理（上游仓库/域名引用、应用命名与发布迁移）。
+- 完成剩余的应用命名与历史链接清理（更新/发布路径已切到 Lite 仓库；历史 changelog 链接仍保留）。
 - 准备稳定版发布就绪。
 
 部分清理事项尚未完成。遗留品牌与部署工作仍不在当前已完成范围内。

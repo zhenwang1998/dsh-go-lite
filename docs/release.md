@@ -2,11 +2,11 @@
 
 App 以 APK 分发、不上商店，更新靠 App 自己查 GitHub Releases、下载、校验、调系统安装器。本文是发版约定和步骤，以及更新链路的取舍。代码在 `app/lib/update/`（检查、下载、校验）、`app/lib/state/update_state.dart`（状态与节流）、`app/lib/ui/update/`（设置行、弹窗）、`app/android/.../update/`（PackageInstaller 安装）。
 
-> **正式发版前必须先换成固定的发布密钥**（见「签名」）。存在 `app/android/key.properties` 时 release 使用其中的发布密钥；缺少配置时仅为本地构建回落到 debug key，不可用于正式发布。
+> **正式发版前必须先配置完整的发布密钥**（见「签名」）。存在完整 `app/android/key.properties` 时 release 使用其中的发布密钥；缺失或不完整时 release 直接构建失败，不会回落到 debug key。debug 构建继续使用 debug key。
 
 ## 资产约定
 
-每个版本一个 GitHub Release，仓库 `ccch1mneyyy/dsh-go`，必须公开（私有仓库匿名访问一律 404，App 只会显示「暂时检查不了」）。同一组文件也放在公开下载桶：`https://dl.chimneys.ai/download/<版本>/<文件>`，最新版的清单在 `https://dl.chimneys.ai/update.json`（见「公开下载桶 dl」）。
+每个版本一个 GitHub Release，仓库 `zhenwang1998/dsh-go-lite`，必须公开（私有仓库匿名访问一律 404，App 只会显示「暂时检查不了」）。旧版 `dl.chimneys.ai` 下载桶已退役，不再作为默认更新源；只有后续显式配置并验证的 Lite 下载桶才可重新启用。
 
 正式版统一提供 arm64 安装包。`update.json` 供更新清单回退读取，`SHA256SUMS` 供缺少 GitHub digest 时校验 APK，`*.dshdelta` 是从最近几个旧版升上来的增量补丁（`docs/design/delta-update.md`），都由 App 自己用，不要求用户手动下载。GitHub 自动生成的 Source code 压缩包是源码快照，不是安装包。
 
@@ -29,10 +29,10 @@ App 以 APK 分发、不上商店，更新靠 App 自己查 GitHub Releases、�
   "schema": 1,
   "version": "1.2.0+10251234",
   "tag": "v1.2.0",
-  "title": "DSH 1.2.0",
+  "title": "DSH Go Lite 1.2.0",
   "publishedAt": "2026-11-01T08:00:00Z",
   "notes": "## 新功能\n…",
-  "page": "https://github.com/ccch1mneyyy/dsh-go/releases/tag/v1.2.0",
+  "page": "https://github.com/zhenwang1998/dsh-go-lite/releases/tag/v1.2.0",
   "assets": {
     "arm64": { "name": "dsh-go-1.2.0-arm64.apk", "size": 180107933, "sha256": "…" }
   },
@@ -45,7 +45,7 @@ App 以 APK 分发、不上商店，更新靠 App 自己查 GitHub Releases、�
 }
 ```
 
-`assets.*.url` 可省：省略时 App 用 tag 和文件名拼 GitHub 下载地址；自托管时写绝对地址或相对 `update.json` 的地址（脚本的 `--base-url`）。公开下载桶的清单写绝对地址（`https://dl.chimneys.ai/download/<版本>/<文件>`）。`patches` 没有补丁时不出现，条目不带 `url`：补丁在每条线路上都和 APK 在同一目录。旧版 App 不认识它，照常下整包。
+`assets.*.url` 可省：省略时 App 用 tag 和文件名拼 GitHub 下载地址；未来验证过的 Lite 下载桶可在清单里写绝对地址或相对 `update.json` 的地址（脚本的 `--base-url`）。`patches` 没有补丁时不出现，条目不带 `url`：补丁在每条线路上都和 APK 在同一目录。旧版 App 不认识它，照常下整包。
 
 版本比较按 semver：预发布版低于正式版（`1.3.0-beta.1 < 1.3.0`），`+N` 只在两边都有时才参与比较（GitHub API 只给 tag，不带 `+N`）。所以 **同一个版本名重新打包不会被当成新版本**，要发就升版本名。
 
@@ -98,30 +98,27 @@ versionCode = (年 - 2026) × 10^8 + MMDDhhmm      时钟固定按 UTC+8
 
    顺带为最近 3 个已发布版本各做一个增量补丁（`--delta-from N`，`0` 不做、不联网）：用 `gh` 取各版的 arm64 APK（缓存在 `~/.cache/dshgo-release/apk/`，按该版的 `SHA256SUMS` 核对），只留不到整包 60 % 的，写进 `dist/`、`SHA256SUMS` 和 `update.json` 的 `patches`。换了运行时的版本补丁接近整包，会全部被丢掉，正常。格式、App 端回落规则和实测大小见 `docs/design/delta-update.md`。
 
-   > **不要只跑 `gh release create`。** 发版走发布器：它把文件传到 dl、可选地建 GitHub Release，并回下载核对；只跑 `gh release create` 会漏掉 dl 的清单。
-5. **上传并上线**：`tooling/release/scripts/publish-release.sh`，`SHA256SUMS` 里的每个文件（APK、补丁）一次传到 dl 和（加 `--github` 时）GitHub Release，分别下载回来核对，全部一致才上线。见下面「发版到 dl 与 GitHub」。
-   - 加 `--github`：GitHub Release 由脚本建（标题 `DSH Go <版本>`，正文取 `docs/changelog.md` 对应一节）。
+   > **不要只跑 `gh release create`。** 发版走发布器：它上传并回下载核对；当前默认只发 GitHub Release。旧 dl 桶不再默认启用；只有显式配置并验证过的 Lite 下载桶才走 dl。
+5. **上传并上线**：`tooling/release/scripts/publish-release.sh`，`SHA256SUMS` 里的每个文件（APK、补丁）上传到 GitHub Release（显式配置 Lite 下载桶时才同时上传 dl），分别下载回来核对，全部一致才上线。见下面「发版到 GitHub（可选 Lite 下载桶）」。
+   - 加 `--github`：GitHub Release 由脚本建（标题 `DSH Go Lite <版本>`，正文取 `docs/changelog.md` 对应一节）。
    - 测试版（版本名带 `-`）脚本自动加 `--prerelease`：`releases/latest` 和 `releases/latest/download/…` 都跳过预发布，公开下载桶根目录的 `update.json` 也不换，只有正式版会推给用户。
 6. **验证**：在装着上一版的手机上 设置 → 关于 → 检查更新，走完下载和安装。
 
-## 发版到 dl 与 GitHub
+## 发版到 GitHub（可选 Lite 下载桶）
 
-稳定更新只走两条线：
+稳定更新默认只走 GitHub Release：
 
 | 线路 | 地址 | 存储 |
 |---|---|---|
-| dl | `https://dl.chimneys.ai/download/<版本>/<文件>` | R2 公开桶 `dshgo-dl` |
-| GitHub | `https://github.com/ccch1mneyyy/dsh-go/releases/download/v<版本>/<文件>` | GitHub Release |
+| GitHub | `https://github.com/zhenwang1998/dsh-go-lite/releases/download/v<版本>/<文件>` | GitHub Release |
 
-`publish-release.sh` 默认写入 `download/<版本>/` 和（正式版的）根 `update.json`；`--no-dl` 跳过 dl。`--github` 另建 GitHub Release；`--dry-run` 只打印步骤，`--no-latest` 只传不上线，`--skip-verify` 需配合 `--no-latest`。发布器需要 `CF_TOKEN_FILE`、`CF_ACCOUNT_ID`/`CF_ACCOUNT_ID_FILE` 和 `DL_BUCKET`/`DL_BASE_URL`；默认值来自 `wrangler.jsonc` 的 `vars`。
+`publish-release.sh` 的 dl 默认关闭；要创建 GitHub Release 请加 `--github`。只有显式设置 `DL_BASE_URL` 和 Cloudflare 凭据时才启用 dl 上传；`wrangler.jsonc` 不再默认配置 `dl.chimneys.ai`。`--dry-run` 只打印步骤，`--no-latest` 只传不上线，`--skip-verify` 需配合 `--no-latest`。`--run` 仍只用于显式配置的 Lite 预览桶。
 
-`--run` 只发布到 dl 的 `run/<版本>/` 与 `run/update.json`，不碰 `download/`、根 `update.json` 或 GitHub。
-
-> 旧的 beta 通道、香港桶与 Worker 页面核对已从发布器删除；稳定更新只依赖 dl 与 GitHub。
+> 旧的 beta 通道、香港桶、Worker 页面核对和 `dl.chimneys.ai` 默认源已退役。
 
 ## 签名
 
-Android 只接受和已装版本**同一签名**的覆盖安装。`build.gradle.kts` 从 `app/android/key.properties` 读取发布签名；配置缺失时回落到打包机器的 `~/.android/debug.keystore`，仅供本地构建。正式发版必须先配置发布密钥。
+Android 只接受和已装版本**同一签名**的覆盖安装。`build.gradle.kts` 从 `app/android/key.properties` 读取发布签名；缺失或不完整时 release 任务在打包前失败，绝不回落到 debug keystore。debug 构建继续使用 debug key。正式发版必须先配置发布密钥，且不得提交密钥文件。
 
 做法：生成一把发布密钥，只在发版机器上用，并离线备份（丢了等于以后再也发不了更新，所有用户都得卸载重装）。
 
@@ -230,12 +227,12 @@ App 这边（`app/lib/update/delta.dart`、`app/lib/state/update_state.dart`）�
 
 ## 镜像与回落
 
-源列表集中在 `app/lib/update/update_config.dart`。自有下载站和 GitHub 清单并行读取，选版本最高者；同版本按自有站、GitHub 的顺序优先，保留对应的下载地址和补丁。GitHub 清单不可用时才查 API，所有官方源都不可用才比较公共加速镜像。下载线路的顺序和校验不变。
+源列表集中在 `app/lib/update/update_config.dart`，仓库身份来自 `tooling/lite_release.json` 生成的 `lite_release.g.dart`。默认只读取 Lite GitHub 清单和 API；旧 `dl.chimneys.ai` 不再是默认源。只有显式配置 `DSH_UPDATE_MIRROR` 或 `DSH_UPDATE_FEED` 时才启用未来验证过的 Lite 下载源。GitHub 清单不可用时才查 API，所有官方源都不可用才比较公共加速镜像。
 
 | 源 | 用于 | 好处 | 坏处 |
 |---|---|---|---|
-| 自有下载站 `dl.chimneys.ai`（R2 公共桶，所有包默认都有） | 元数据 `/update.json`（最新公开版，资产带绝对地址）+ APK 和补丁 `/download/<版本>/<文件>`（下载也排第一） | 自己的，完全可控；不占 GitHub 配额；有补丁 | 流量和可达性要自己盯；国内速度看 Cloudflare 线路 |
 | `github.com/…/releases/latest/download/update.json` | 元数据 + APK | 不占 API 配额；和 APK 同一个 CDN | 国内常慢或不通 |
+| 未来显式配置的 Lite 下载桶（默认关闭） | 元数据 `/update.json` + APK 和补丁 `/download/<版本>/<文件>` | 自己的，完全可控；不占 GitHub 配额 | 需要独立域名/凭据/回下载验证；当前没有已验证的 Lite 桶 |
 | 公共加速镜像（默认 `ghfast.top`、`gh-proxy.com`） | 元数据 + APK | 零成本，国内大多能用 | 第三方：随时失效、换域名（几个月一换很常见），有的整段网络一律 403（`ghfast.top` 2026-11 起从我们机器出去全是 403，仍留在列表里，被拒只多一次请求）；能看到下载者 IP；大文件可能限速；理论上能篡改内容（见下） |
 | GitHub API `releases/latest`（GitHub 清单失败时） | 元数据 | 官方；带 digest，不额外请求校验和 | 匿名 60 次/小时/IP，校园网、运营商 NAT 和代理出口下常常已经 403；回答里没有补丁；国内常超时 |
 
@@ -243,7 +240,7 @@ App 这边（`app/lib/update/delta.dart`、`app/lib/state/update_state.dart`）�
 
 | 变量 | 作用 |
 |---|---|
-| `DSH_UPDATE_MIRROR=https://…` | 换掉 `dl.chimneys.ai`（同样的 `/update.json` + `/download/<版本>/<文件>` 布局）；设成空串就不用自有站，只剩 GitHub 和加速镜像 |
+| `DSH_UPDATE_MIRROR=https://…` | 显式启用一个 Lite 下载站（`/update.json` + `/download/<版本>/<文件>`）；默认空，只剩 GitHub 和加速镜像 |
 | `DSH_UPDATE_FEED=https://…/update.json` | 只换要问的清单，下载仍先试自有站；空串 = 不问清单 |
 | `DSH_UPDATE_MIRRORS=a,b` | 换掉公共加速镜像列表（前缀 + 完整 GitHub 地址）；空串 = 不用 |
 

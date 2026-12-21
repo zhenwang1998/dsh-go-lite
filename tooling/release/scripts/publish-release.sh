@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Publishes a stable Android build to dl and GitHub.
+# Publishes a stable Android build to GitHub; the legacy dl.chimneys.ai feed is
+# retired and only runs when a future Lite DL_BASE_URL is explicitly configured.
 # Every file SHA256SUMS lists (the APKs, the delta patches) and SHA256SUMS itself
 # go to the public dl bucket (download/<version>/) and, with --github, to a
 # GitHub release v<version> with notes from docs/changelog.md.
@@ -72,7 +73,7 @@ fi
 
 source scripts/cloudflare.sh
 wrangler_var() { wrangler_json | jq -r --arg k "$1" '.vars[$k] // ""'; }
-REPO=ccch1mneyyy/dsh-go
+REPO=$(python3 -I ../lite_release.py --repo) || die "cannot read the Lite repository identity"
 GITHUB_DOWNLOAD_BASE=${GITHUB_DOWNLOAD_BASE:-https://github.com/$REPO/releases/download}
 CHANGELOG=${CHANGELOG:-../../docs/changelog.md}
 IMMUTABLE='public, max-age=31536000, immutable'
@@ -85,7 +86,7 @@ DL_BASE_URL=${DL_BASE_URL-$(wrangler_var DL_BASE_URL)}
 problems=()
 readable() { [[ -r "${2:-}" && -s "${2:-}" ]] || problems+=("$1 must name a readable, non-empty file"); }
 public_url() { [[ "$2" =~ ^https://[^/?#]+/([^?#]*)$ || "$2" =~ ^http://127\.0\.0\.1[:/] ]] || problems+=("$1 must be https://…/ ($2)"); }
-if [[ -z "${R2_LOCAL_PERSIST:-}" ]]; then
+if [[ $DL_ON == 1 && -z "${R2_LOCAL_PERSIST:-}" ]]; then
   readable CF_TOKEN_FILE "${CF_TOKEN_FILE:-}"
   real_id "$ACCOUNT" ||
     problems+=("no Cloudflare account id: set CF_ACCOUNT_ID or write it to $ACCOUNT_FILE (wrangler.jsonc has only a placeholder in the public tree)")
@@ -124,7 +125,7 @@ if [[ $RUN_MODE == 1 ]]; then
     die "--run needs a DSH Run dist built with release_assets.py --channel run (got channel='${MANIFEST_CHANNEL:-release}', arm64='$ARM64')"
 else
   [[ "$MANIFEST_CHANNEL" != "run" && "$ARM64" != dsh-run-* ]] ||
-    die "$DIST is a DSH Run build; pass --run so it cannot overwrite the DSH Go release channel"
+    die "$DIST is a DSH Run build; pass --run so it cannot overwrite the DSH Go Lite release channel"
 fi
 
 # Every file SHA256SUMS lists (the APKs, the patches): there, with that SHA-256 …
@@ -334,7 +335,7 @@ fi
 ROUTES=()
 [[ $DL_ON == 1 ]] && ROUTES+=(dl)
 [[ $GITHUB == 1 ]] && ROUTES+=(github)
-echo "DSH Go $VERSION ($FULL): ${FILES[*]}"
+echo "DSH Go Lite $VERSION ($FULL): ${FILES[*]}"
 echo "routes: ${ROUTES[*]}$([[ $DL_ON == 1 ]] && echo " (dl: $DL_BUCKET, $DL_BASE_URL)")"
 [[ $DRY == 1 ]] && echo "dry run: nothing is uploaded, downloaded or changed"
 
@@ -503,7 +504,7 @@ if [[ $GITHUB == 1 ]]; then
   if [[ -z "$info" ]]; then
     pre=()
     [[ "$VERSION" == *-* ]] && pre=(--prerelease)
-    run_gh release create "$TAG" "${GH_PATHS[@]}" --repo "$REPO" --title "DSH Go $VERSION" --notes-file "$TMP/gh-notes.md" --draft "${pre[@]}" \
+    run_gh release create "$TAG" "${GH_PATHS[@]}" --repo "$REPO" --title "DSH Go Lite $VERSION" --notes-file "$TMP/gh-notes.md" --draft "${pre[@]}" \
       || die "gh release create failed"
   else
     GH_DRAFT=$(jq -r 'if .isDraft then 1 else 0 end' <<<"$info")

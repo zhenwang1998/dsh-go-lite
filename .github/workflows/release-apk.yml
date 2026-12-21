@@ -59,6 +59,25 @@ jobs:
           [ -n "$name" ] || { echo 'No version name' >&2; exit 1; }
           echo "name=$name" >> "$GITHUB_OUTPUT"
 
+      - name: Set up JDK 17
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Flutter 3.47.7
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: 9.3.1
+
+      - name: Verify pinned release toolchain
+        run: python3 tooling/check_release_toolchain.py
+
       # The keystore lives only for this job. RUNNER_TEMP is per-job and the
       # runner wipes it; the cleanup step removes the file earlier anyway.
       - name: Materialize the signing key
@@ -136,6 +155,12 @@ jobs:
             echo "out=$out"
           } >> "$GITHUB_OUTPUT"
           cat "$out/SHA256SUMS"
+
+      - name: Validate 16 KB native alignment
+        env:
+          OUT: ${{ steps.assets.outputs.out }}
+          RELEASE_APK: ${{ steps.assets.outputs.release }}
+        run: python3 tooling/check_native_alignment.py --zipalign --require-zipalign "$OUT/$RELEASE_APK"
 
       - name: Remove the signing key
         if: always()

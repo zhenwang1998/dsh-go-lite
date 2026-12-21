@@ -29,7 +29,7 @@
       "progress": "回放进度",
       "speed": "倍速",
       "openApp": "用 dsh-go 打开",
-      "download": "下载 dsh-go",
+      "download": "下载 DSH Go Lite",
       "saveChat": "存为对话文件",
       "pause": "暂停",
       "replay": "重新播放",
@@ -1034,7 +1034,7 @@
     }
     if (opts.download !== false) {
       var dl = el('a', 'dv-btn ' + (opts.appLink ? 'dv-secondary' : 'dv-primary'), tr('download'));
-      dl.href = opts.download || 'https://github.com/ccch1mneyyy/dsh-go/releases/latest';
+      dl.href = opts.download || 'https://github.com/zhenwang1998/dsh-go-lite/releases/latest';
       dl.rel = 'noopener';
       dl.target = '_blank';
       actions.appendChild(dl);
@@ -1709,7 +1709,7 @@
       opener(host);
     } catch (e) {
       var dl = el('a', 'dv-btn dv-secondary', tr('download'));
-      dl.href = 'https://github.com/ccch1mneyyy/dsh-go/releases/latest';
+      dl.href = 'https://github.com/zhenwang1998/dsh-go-lite/releases/latest';
       dl.rel = 'noopener';
       card(host, errorText(e), null, dl);
     }

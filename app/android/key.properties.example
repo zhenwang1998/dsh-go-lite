@@ -1,0 +1,6 @@
+# Copy to app/android/key.properties and fill in local values. Never commit it.
+# Release builds fail closed when this file is missing or incomplete.
+storeFile=/absolute/path/to/release.jks
+storePassword=replace-me
+keyAlias=replace-me
+keyPassword=replace-me
