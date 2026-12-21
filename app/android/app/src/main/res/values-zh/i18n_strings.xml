@@ -182,6 +182,7 @@
     <string name="phone_running">DSH 正在操作手机</string>
     <string name="phone_a11y_connecting">无障碍服务还没连上，稍等几秒再试，或到系统设置里关掉再打开。</string>
     <string name="phone_a11y_off">还没有开启无障碍。</string>
+    <string name="phone_control_off">手机操控已关闭。</string>
     <string name="phone_a11y_unavailable">无障碍现在不可用。</string>
     <string name="phone_busy">DSH 正在操作手机，稍后再试。</string>
     <string name="phone_read_timeout">读屏超时了。</string>

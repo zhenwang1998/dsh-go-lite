@@ -178,6 +178,7 @@
     <string name="phone_running">DSH está controlando el teléfono</string>
     <string name="phone_a11y_connecting">La accesibilidad aún no se ha conectado. Espera unos segundos o desactívala y actívala en Ajustes.</string>
     <string name="phone_a11y_off">La accesibilidad está desactivada.</string>
+    <string name="phone_control_off">El control del teléfono está desactivado.</string>
     <string name="phone_a11y_unavailable">La accesibilidad no está disponible.</string>
     <string name="phone_busy">DSH está controlando el teléfono. Inténtalo más tarde.</string>
     <string name="phone_read_timeout">Se agotó el tiempo al leer la pantalla.</string>

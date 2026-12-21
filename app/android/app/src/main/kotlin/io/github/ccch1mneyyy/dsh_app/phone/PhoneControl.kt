@@ -494,6 +494,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
     internal val traceSelfCheck: PhoneTraceSelfCheck by traceSelfCheckLazy
 
     internal fun startTraceSelfCheck(client: Any, live: () -> Boolean): Map<String, Any?> {
+        if (!isEnabled()) return PhoneTraceSelfCheck.refused("unavailable")
         val driver = PhoneRegistry.mainDriver ?: return PhoneTraceSelfCheck.refused("unavailable")
         if (isLocked() || !registerScreenOffNow()) return PhoneTraceSelfCheck.refused("unavailable")
         return traceSelfCheck.start(client, live, driver) { PhoneRegistry.mainDriver === driver && !isLocked() }
@@ -1038,6 +1039,8 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
      * whatever is in front (DSH's own settings page included; the own-app rule is for tool calls).
      */
     fun testScreen(): Map<String, Any?> {
+        if (!isEnabled()) return mapOf("ok" to false, "reason" to AppStrings.get(app, R.string.phone_control_off))
+        if (isLocked()) return mapOf("ok" to false, "reason" to AppStrings.get(app, R.string.phone_availability_locked))
         val driver = PhoneRegistry.mainDriver
             ?: return mapOf("ok" to false, "reason" to if (a11yEnabledInSettings()) AppStrings.get(app, R.string.phone_a11y_connecting) else AppStrings.get(app, R.string.phone_a11y_off))
         val outcome = sessions.readForSelfCheck(core.worker, 8_000, 15_000) {

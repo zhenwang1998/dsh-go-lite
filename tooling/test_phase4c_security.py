@@ -31,6 +31,11 @@ class PhoneAuthorizationSourceTest(unittest.TestCase):
         self.assertIn("calendarPermissionLock", plugin)
         self.assertNotIn("系统数字助理", (PHONE / "CalendarRead.kt").read_text(encoding="utf-8"))
 
+    def test_diagnostic_screen_reads_check_master_switch(self):
+        control = (PHONE / "PhoneControl.kt").read_text(encoding="utf-8")
+        self.assertIn('if (!isEnabled()) return mapOf("ok" to false', control)
+        self.assertIn('if (!isEnabled()) return PhoneTraceSelfCheck.refused("unavailable")', control)
+
     def test_calendar_request_only_uses_read_permission(self):
         plugin = (PHONE / "PhonePlugin.kt").read_text(encoding="utf-8")
         self.assertIn("arrayOf(CalendarPermission.READ)", plugin)
