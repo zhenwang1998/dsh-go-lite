@@ -6,6 +6,12 @@ name: Android validation build
 on:
   pull_request:
     branches: [main]
+    paths:
+      - '.github/workflows/android-validation.yml'
+      - 'app/**'
+      - 'tooling/**'
+      - 'runtime/**'
+      - 'packages/**'
 
 permissions:
   contents: read
