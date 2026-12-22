@@ -15,10 +15,10 @@ App 以 APK 分发、不上商店，更新靠 App 自己查 GitHub Releases、�
 | 版本名 | `app/pubspec.yaml` 的 `version: X.Y.Z[-pre]`，即 versionName；后面的 `+1` 只是占位 | `1.2.0` |
 | 构建号 | Android versionCode，由 `tooling/build-apk.sh` 按构建时间生成，见「构建号」 | `10251234` |
 | tag | `v` + 版本名（不带 `+N`） | `v1.2.0`、`v1.3.0-beta.1` |
-| APK | `dsh-go-<版本名>-<flavor>.apk`，正式版 flavor 固定为 `arm64`；文件名不带 `+N`（GitHub 会改写 `+`） | `dsh-go-1.2.0-arm64.apk` |
+| APK | `dsh-go-lite-<版本名>-<flavor>.apk`，正式版 flavor 固定为 `arm64`；文件名不带 `+N`（GitHub 会改写 `+`） | `dsh-go-lite-1.2.0-arm64.apk` |
 | iOS 安装包 | `dsh-go-<版本名>-ios-unsigned.ipa`：iOS 编译工作流 `ios-unsigned-ipa` 产物里的 `DSH-Go-unsigned.ipa`（必须是发版提交上的那次运行，且「Archive as for TestFlight, and look inside」这一步通过；归档检查失败时 IPA 照样会上传，那份不能用），上传 Release 时改成这个名字；只挂在 GitHub Release，不进 `SHA256SUMS` 和 `update.json` | `dsh-go-1.2.0-ios-unsigned.ipa` |
-| 增量补丁 | `dsh-go-<版本名>-from-<旧版本名>-arm64.dshdelta`，只发不到整包 60 % 的 | `dsh-go-1.2.0-from-1.1.0-arm64.dshdelta` |
-| 校验和 | `SHA256SUMS`，`sha256sum` 的标准输出，APK 和补丁都在里面 | `<hex>  dsh-go-1.2.0-arm64.apk` |
+| 增量补丁 | `dsh-go-lite-<版本名>-from-<旧版本名>-arm64.dshdelta`，只发不到整包 60 % 的 | `dsh-go-lite-1.2.0-from-1.1.0-arm64.dshdelta` |
+| 校验和 | `SHA256SUMS`，`sha256sum` 的标准输出，APK 和补丁都在里面 | `<hex>  dsh-go-lite-1.2.0-arm64.apk` |
 | 清单 | `update.json`（schema 1），镜像和自托管源都读它 | 见下 |
 | 更新说明 | Release 正文（Markdown），App 弹窗里原样渲染 | |
 
@@ -34,12 +34,12 @@ App 以 APK 分发、不上商店，更新靠 App 自己查 GitHub Releases、�
   "notes": "## 新功能\n…",
   "page": "https://github.com/zhenwang1998/dsh-go-lite/releases/tag/v1.2.0",
   "assets": {
-    "arm64": { "name": "dsh-go-1.2.0-arm64.apk", "size": 180107933, "sha256": "…" }
+    "arm64": { "name": "dsh-go-lite-1.2.0-arm64.apk", "size": 180107933, "sha256": "…" }
   },
   "patches": {
     "arm64": [
       { "from": "<1.1.0 APK 的 SHA-256>", "fromVersion": "1.1.0+10201200",
-        "name": "dsh-go-1.2.0-from-1.1.0-arm64.dshdelta", "size": 13278848, "sha256": "…" }
+        "name": "dsh-go-lite-1.2.0-from-1.1.0-arm64.dshdelta", "size": 13278848, "sha256": "…" }
     ]
   }
 }

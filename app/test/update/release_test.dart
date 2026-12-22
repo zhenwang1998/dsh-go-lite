@@ -38,6 +38,24 @@ void main() {
       expect(release.apks, hasLength(2));
     });
 
+    test('new Lite asset names are recognized alongside legacy names', () {
+      final json = jsonDecode(fixture('github_release.json')) as Map<String, Object?>;
+      final assets = (json['assets']! as List).cast<Map<String, Object?>>().map((asset) {
+        final copy = Map<String, Object?>.from(asset);
+        final name = copy['name'] as String? ?? '';
+        if (name.startsWith('dsh-go-')) {
+          final renamed = name.replaceFirst('dsh-go-', 'dsh-go-lite-');
+          copy['name'] = renamed;
+          final url = copy['browser_download_url'] as String?;
+          if (url != null) copy['browser_download_url'] = url.replaceFirst('/dsh-go-', '/dsh-go-lite-');
+        }
+        return copy;
+      }).toList();
+      final lite = parseGithubRelease({...json, 'assets': assets});
+      expect(lite.apkFor(ApkFlavor.arm64)!.name, 'dsh-go-lite-1.2.0-arm64.apk');
+      expect(lite.apkFor(ApkFlavor.x64)!.name, 'dsh-go-lite-1.2.0-x64.apk');
+    });
+
     test('a release without this flavor has no asset for it', () {
       final json = jsonDecode(fixture('github_release.json')) as Map<String, Object?>;
       json['assets'] = (json['assets']! as List).where((a) => !(a as Map)['name'].toString().contains('x64')).toList();
@@ -84,7 +102,7 @@ void main() {
       expect(release.tag, 'v1.3.0');
       expect(release.apkFor(ApkFlavor.arm64)!.url.toString(), 'https://update.example.com/dsh/files/a.apk');
       expect(release.apkFor(ApkFlavor.arm64)!.sha256, 'a' * 64);
-      expect(release.apkFor(ApkFlavor.x64)!.name, 'dsh-go-1.3.0-x64.apk');
+      expect(release.apkFor(ApkFlavor.x64)!.name, 'dsh-go-lite-1.3.0-x64.apk');
       expect(release.apkFor(ApkFlavor.x64)!.url.host, 'cdn.example.com');
       expect(release.apks, hasLength(2));
     });
@@ -125,8 +143,8 @@ void main() {
   group('names and checksums', () {
     test('asset name follows the convention, without the build number', () {
       final version = AppVersion.tryParse('1.3.0-beta.2+40')!;
-      expect(apkAssetName(version, ApkFlavor.arm64), 'dsh-go-1.3.0-beta.2-arm64.apk');
-      expect(apkAssetName(version, ApkFlavor.x64), 'dsh-go-1.3.0-beta.2-x64.apk');
+      expect(apkAssetName(version, ApkFlavor.arm64), 'dsh-go-lite-1.3.0-beta.2-arm64.apk');
+      expect(apkAssetName(version, ApkFlavor.x64), 'dsh-go-lite-1.3.0-beta.2-x64.apk');
     });
 
     test('flavor from appFlavor or the native ABI', () {

@@ -161,22 +161,20 @@ jobs:
           VERSION_NAME: ${{ steps.version.outputs.name }}
         run: tooling/build-apk.sh --keep-daemon --build-name "$VERSION_NAME"
 
-      - name: Rename to the release asset names
+      - name: Prepare release assets and update manifest
         id: assets
         env:
           VERSION_NAME: ${{ steps.version.outputs.name }}
         run: |
           set -euo pipefail
-          out=app/build/app/outputs/flutter-apk
-          rm -f "$out"/dsh-go-*.apk "$out/SHA256SUMS"
-          release_apk="dsh-go-$VERSION_NAME-arm64.apk"
-          mv "$out/app-arm64-release.apk" "$out/$release_apk"
-          (cd "$out" && sha256sum "$release_apk" > SHA256SUMS)
+          rm -rf dist
+          python3 tooling/release_assets.py --version "$VERSION_NAME" \
+            --notes "docs/release-notes-$VERSION_NAME.md" --delta-from 0 --out dist
           {
-            echo "release=$release_apk"
-            echo "out=$out"
+            echo "release=dsh-go-lite-$VERSION_NAME-arm64.apk"
+            echo "out=dist"
           } >> "$GITHUB_OUTPUT"
-          cat "$out/SHA256SUMS"
+          cat dist/SHA256SUMS
 
       - name: Validate 16 KB native alignment
         env:
@@ -188,12 +186,13 @@ jobs:
         env:
           OUT: ${{ steps.assets.outputs.out }}
           RELEASE_APK: ${{ steps.assets.outputs.release }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
         run: |
           set -euo pipefail
           apk="$OUT/$RELEASE_APK"
           expected_package='io.github.ccch1mneyyy.dsh_app'
           expected_label='DSH Go Lite'
-          expected_version='2.2.1'
+          expected_version="$VERSION_NAME"
           expected_fingerprint='7D:DF:CE:EA:A1:FE:B1:DC:ED:E0:20:C8:FF:FA:B5:EB:F6:7A:D4:A9:45:D7:8C:C4:D4:00:26:62:0F:C1:82:53'
           normalize() { tr -d ': ' | tr '[:lower:]' '[:upper:]'; }
           badging=$(aapt2 dump badging "$apk")
@@ -221,8 +220,9 @@ jobs:
         with:
           name: apk-${{ steps.version.outputs.name }}
           path: |
-            ${{ steps.assets.outputs.out }}/dsh-go-*.apk
+            ${{ steps.assets.outputs.out }}/dsh-go-lite-*.apk
             ${{ steps.assets.outputs.out }}/SHA256SUMS
+            ${{ steps.assets.outputs.out }}/update.json
           retention-days: 14
 
       - name: Attach them to the release
@@ -234,7 +234,7 @@ jobs:
           RELEASE_APK: ${{ steps.assets.outputs.release }}
         run: |
           set -euo pipefail
-          assets=("$OUT/$RELEASE_APK" "$OUT/SHA256SUMS")
+          assets=("$OUT/$RELEASE_APK" "$OUT/SHA256SUMS" "$OUT/update.json")
           gh release upload "v$VERSION_NAME" \
             "${assets[@]}" \
             --repo "$GITHUB_REPOSITORY"
