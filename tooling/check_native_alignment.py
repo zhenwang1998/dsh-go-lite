@@ -42,13 +42,15 @@ def _elf_issues(data: bytes, label: str) -> list[str]:
     if klass == 2:
         if len(data) < 64:
             return [f"{label}: truncated ELF64 header"]
-        phoff, phentsize, phnum = struct.unpack_from(order + "QHH", data, 32)
+        phoff, = struct.unpack_from(order + "Q", data, 32)
+        phentsize, phnum = struct.unpack_from(order + "HH", data, 54)
         expected = 56
         fmt = order + "IIQQQQQQ"
     else:
         if len(data) < 52:
             return [f"{label}: truncated ELF32 header"]
-        phoff, phentsize, phnum = struct.unpack_from(order + "IHH", data, 28)
+        phoff, = struct.unpack_from(order + "I", data, 28)
+        phentsize, phnum = struct.unpack_from(order + "HH", data, 42)
         expected = 32
         fmt = order + "IIIIIIII"
     if phentsize != expected or phnum == 0 or phoff + phentsize * phnum > len(data):
@@ -84,9 +86,11 @@ def _check_zip_entry(name: str, stream, label: str) -> list[str]:
         if klass in (1, 2) and endian in (1, 2):
             order = "<" if endian == 1 else ">"
             if klass == 2:
-                phoff, phentsize, phnum = struct.unpack_from(order + "QHH", head, 32)
+                phoff, = struct.unpack_from(order + "Q", head, 32)
+                phentsize, phnum = struct.unpack_from(order + "HH", head, 54)
             else:
-                phoff, phentsize, phnum = struct.unpack_from(order + "IHH", head, 28)
+                phoff, = struct.unpack_from(order + "I", head, 28)
+                phentsize, phnum = struct.unpack_from(order + "HH", head, 42)
             need = phoff + phentsize * phnum
             if need > len(head):
                 head += stream.read(need - len(head))
@@ -115,6 +119,10 @@ def _zip_alignment(archive: zipfile.ZipFile, path: Path) -> list[str]:
     with path.open("rb") as stream:
         for entry in archive.infolist():
             if entry.is_dir() or entry.compress_type != zipfile.ZIP_STORED:
+                continue
+            # Android's 16 KB requirement page-aligns uncompressed native
+            # libraries. Stored resources and assets keep ordinary alignment.
+            if not entry.filename.endswith(".so"):
                 continue
             stream.seek(entry.header_offset)
             header = stream.read(30)

@@ -142,7 +142,7 @@ jobs:
           zipalign=$(ls -1d "$sdk"/build-tools/36.0.0/zipalign | head -1)
           "$aapt2" dump badging "$apk" > "$RUNNER_TEMP/apk-badging.txt"
           "$apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/apk-signature.txt"
-          python3 tooling/check_native_alignment.py --zipalign --require-zipalign "$apk" > "$RUNNER_TEMP/alignment.txt"
+          python3 tooling/check_native_alignment.py --zipalign --require-zipalign "$apk" > "$RUNNER_TEMP/alignment.txt" 2>&1
           sha256sum "$apk" > "$RUNNER_TEMP/apk-sha256.txt"
           cat "$RUNNER_TEMP/apk-badging.txt" | grep -E "^(package|application-label|sdkVersion|targetSdkVersion):" || true
           cat "$RUNNER_TEMP/apk-signature.txt"
