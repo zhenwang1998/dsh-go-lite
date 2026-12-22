@@ -105,14 +105,14 @@ The temporary validation keystore is generated per job, written under `RUNNER_TE
 
 ## 10. Release validation APK build result
 
-**PASSED** on hosted x64 validation run `50948218352`:
+**PASSED** on hosted x64 validation run `50951482552`:
 
 - Variant: `arm64-v8a` release, temporarily test-signed
 - APK path in artifact: `validation-output/app-arm64-release.apk`
 - APK size: `276,029,951` bytes
 - Build: `tooling/build-apk.sh --keep-daemon --build-name 2.2.0`
 - Runtime build: `runtime/build-runtime.sh arm64-v8a`
-- APK SHA-256: `c3163df047f47185480cc86bd9dde8445e06d9aa899e8a26fd886108880e0df2`
+- APK SHA-256: `e745beb92dce140f935ae7c09f99df630380930ecfc5fa8848f310ef5e28894a`
 
 The validation APK is **not** production-signed and is not a public release.
 
@@ -152,7 +152,7 @@ From `aapt2 dump badging` of the validation artifact:
 |---|---|
 | Package | `io.github.ccch1mneyyy.dsh_app` |
 | Version name | `2.2.0` |
-| Version code | `12220955` (run `50948218352`) |
+| Version code | `12221027` (run `50951482552`) |
 | Application label | `DSH Go Lite` |
 | ABI | `arm64-v8a` |
 | minSdk | 26 |
@@ -171,16 +171,16 @@ From `aapt2 dump badging` of the validation artifact:
 - v3.1/v4: false
 - Signers: 1
 - Signer DN: `CN=DSH Go Lite validation, OU=CI, O=DSH Go Lite, C=US`
-- Signer certificate SHA-256: `4813fedad490bc6ed46033e51becd70c78712056db961405d9649a3bbe5255f3`
+- Signer certificate SHA-256: `0c1e731015d21888aebc25abefee6605bb4e9f69a36a0437b3cc5bab45f8f1c8`
 
 This is a temporary validation certificate, not a production signing certificate.
 
 ## 15. APK SHA-256
 
-Validation run `50948218352`:
+Validation run `50951482552`:
 
 ```text
-c3163df047f47185480cc86bd9dde8445e06d9aa899e8a26fd886108880e0df2  app-arm64-release.apk
+e745beb92dce140f935ae7c09f99df630380930ecfc5fa8848f310ef5e28894a  app-arm64-release.apk
 ```
 
 The APK is retained only as a short-lived CI artifact; no public release was created.
@@ -284,8 +284,8 @@ Local checks:
 
 - Python tooling suite: **207 passed, 1 skipped**.
 - Native alignment tests: **6 passed** (including new parser and ZIP-scope regressions).
-- Successful hosted validation build: run `50948218352` (head `1455d960d`).
-- Final validation run with the report step: run `50951239737` (head `f2a4a54a6`), recorded in PR #8 checks.
+- Successful hosted validation build with the machine-readable report: run `50951482552` (head `ebd2d746a`).
+- The workflow report is uploaded as `android-validation-apk` / `validation-output/report.json`.
 
 PR CI and the final validation run are recorded in PR #8. Skipped jobs are not counted as passed.
 
