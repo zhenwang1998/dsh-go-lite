@@ -153,6 +153,48 @@ jobs:
             echo "size=$(stat -c %s "$apk")"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Write machine-readable validation report
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p validation-output
+          python3 - <<'PY'
+          import json, os, re, hashlib, pathlib
+          apk = pathlib.Path("validation-output/app-arm64-release.apk")
+          if not apk.is_file():
+              print("no APK to report")
+              raise SystemExit(0)
+          badging = pathlib.Path(os.environ["RUNNER_TEMP"]) / "apk-badging.txt"
+          signature = pathlib.Path(os.environ["RUNNER_TEMP"]) / "apk-signature.txt"
+          alignment = pathlib.Path(os.environ["RUNNER_TEMP"]) / "alignment.txt"
+          text = badging.read_text(errors="replace") if badging.is_file() else ""
+          package = re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'", text, re.M)
+          label = re.search(r"^application-label:'([^']+)'", text, re.M)
+          signer = re.search(r"Signer #1 certificate DN: (.+)", signature.read_text(errors="replace") if signature.is_file() else "")
+          cert = re.search(r"Signer #1 certificate SHA-256 digest: ([0-9a-f]+)", signature.read_text(errors="replace") if signature.is_file() else "")
+          report = {
+              "schema": 1,
+              "product": "DSH Go Lite",
+              "signingKind": "temporary-validation",
+              "packageName": package.group(1) if package else None,
+              "versionCode": package.group(2) if package else None,
+              "versionName": package.group(3) if package else None,
+              "applicationLabel": label.group(1) if label else None,
+              "abi": "arm64-v8a",
+              "apk": "validation-output/app-arm64-release.apk",
+              "apkSizeBytes": apk.stat().st_size,
+              "apkSha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
+              "signerDn": signer.group(1) if signer else None,
+              "signerCertificateSha256": cert.group(1) if cert else None,
+              "signatureSchemes": "v2+v3",
+              "nativeAlignment": (alignment.read_text(errors="replace").strip() if alignment.is_file() else "not run"),
+              "workflowRun": os.environ.get("GITHUB_RUN_ID"),
+              "headSha": os.environ.get("GITHUB_SHA"),
+          }
+          pathlib.Path("validation-output/report.json").write_text(json.dumps(report, indent=2) + "\n")
+          print(json.dumps(report, indent=2))
+          PY
+
       - name: Remove temporary signing material
         if: always()
         run: |
@@ -169,5 +211,6 @@ jobs:
             ${{ runner.temp }}/apk-signature.txt
             ${{ runner.temp }}/alignment.txt
             ${{ runner.temp }}/apk-sha256.txt
+            validation-output/report.json
           if-no-files-found: error
           retention-days: 14
