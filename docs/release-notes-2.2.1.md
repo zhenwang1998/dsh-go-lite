@@ -16,11 +16,11 @@ This is the first official DSH Go Lite release signed with the project's product
 
 ## Installation
 
-Download `dsh-go-2.2.1-arm64.apk` from the release assets. The APK is signed for upgrade compatibility with future DSH Go Lite releases using the same production signing identity. `SHA256SUMS` contains the APK SHA-256 checksum.
+Download `dsh-go-lite-2.2.1-arm64.apk` from the release assets. The APK is signed for upgrade compatibility with future DSH Go Lite releases using the same production signing identity. `SHA256SUMS` contains the APK SHA-256 checksum.
 
 ## Validation status
 
-- Production signing certificate verification and APK signature verification are required before publication and are recorded by the release workflow.
+- Production signing certificate verification and APK signature verification were completed before publication and are recorded by the release workflow.
 - Physical-device validation has **not** been completed for this release.
 - Real 16 KB Android runtime validation has **not** been completed; static ELF/ZIP alignment checks are not a runtime test.
 - ABI: `arm64-v8a`. Package: `io.github.ccch1mneyyy.dsh_app`.
