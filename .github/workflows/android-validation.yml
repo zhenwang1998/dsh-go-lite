@@ -1,0 +1,135 @@
+name: Android validation build
+
+# Hosted x64 validation only. Production releases still use release-apk.yml on
+# the self-hosted release runner and production secrets. This workflow never
+# receives production signing credentials and never publishes a release.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  TZ: Asia/Shanghai
+  GRADLE_OPTS: -Xmx2560m -XX:MaxMetaspaceSize=768m -XX:ReservedCodeCacheSize=256m -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=2
+
+jobs:
+  validation-apk:
+    name: Build temporary-signed validation APK
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.3
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter 3.47.7
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: 9.3.1
+
+      - name: Install pinned Android SDK components
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:?ANDROID_HOME is required}"
+          sdkmanager --sdk_root="$sdk" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+          yes | sdkmanager --sdk_root="$sdk" --licenses >/dev/null || true
+
+      - name: Verify pinned release toolchain
+        run: python3 tooling/check_release_toolchain.py
+
+      - name: Resolve Flutter dependencies
+        working-directory: app
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build the arm64 runtime
+        run: bash runtime/build-runtime.sh arm64-v8a
+
+      - name: Generate a temporary validation signing key
+        id: signing
+        run: |
+          set -euo pipefail
+          store="$RUNNER_TEMP/validation.jks"
+          password="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          umask 077
+          keytool -genkeypair -keystore "$store" -storepass "$password" -keypass "$password" \
+            -alias validation -keyalg RSA -keysize 2048 -validity 2 \
+            -dname "CN=DSH Go Lite validation, OU=CI, O=DSH Go Lite, C=US"
+          cat > app/android/key.properties <<EOF
+          storeFile=$store
+          storePassword=$password
+          keyAlias=validation
+          keyPassword=$password
+          EOF
+          chmod 600 app/android/key.properties "$store"
+          echo "store=$store" >> "$GITHUB_OUTPUT"
+          echo "Temporary validation key generated (not a production key)."
+
+      - name: Build the temporary-signed arm64 release APK
+        run: tooling/build-apk.sh --keep-daemon --build-name 2.2.0
+
+      - name: Verify APK identity, signature and integrity
+        id: verify
+        run: |
+          set -euo pipefail
+          apk=app/build/app/outputs/flutter-apk/app-arm64-release.apk
+          test -f "$apk"
+          sdk="${ANDROID_HOME:?ANDROID_HOME is required}"
+          aapt2=$(ls -1d "$sdk"/build-tools/36.0.0/aapt2 | head -1)
+          apksigner=$(ls -1d "$sdk"/build-tools/36.0.0/apksigner | head -1)
+          zipalign=$(ls -1d "$sdk"/build-tools/36.0.0/zipalign | head -1)
+          "$aapt2" dump badging "$apk" > "$RUNNER_TEMP/apk-badging.txt"
+          "$apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/apk-signature.txt"
+          python3 tooling/check_native_alignment.py --zipalign --require-zipalign "$apk" > "$RUNNER_TEMP/alignment.txt"
+          sha256sum "$apk" > "$RUNNER_TEMP/apk-sha256.txt"
+          cat "$RUNNER_TEMP/apk-badging.txt" | grep -E "^(package|application-label|sdkVersion|targetSdkVersion):" || true
+          cat "$RUNNER_TEMP/apk-signature.txt"
+          cat "$RUNNER_TEMP/alignment.txt"
+          cat "$RUNNER_TEMP/apk-sha256.txt"
+          {
+            echo "apk=$apk"
+            echo "size=$(stat -c %s "$apk")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Remove temporary signing material
+        if: always()
+        run: |
+          rm -f "${{ steps.signing.outputs.store }}" app/android/key.properties
+
+      - name: Upload validation APK and evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-validation-apk
+          path: |
+            app/build/app/outputs/flutter-apk/app-arm64-release.apk
+            ${{ runner.temp }}/apk-badging.txt
+            ${{ runner.temp }}/apk-signature.txt
+            ${{ runner.temp }}/alignment.txt
+            ${{ runner.temp }}/apk-sha256.txt
+          if-no-files-found: error
+          retention-days: 14
