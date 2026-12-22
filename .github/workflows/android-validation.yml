@@ -64,6 +64,7 @@ jobs:
           echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
           echo "$sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+          echo "$sdk/build-tools/36.0.0" >> "$GITHUB_PATH"
 
       - name: Install pinned Android SDK components
         run: |
@@ -112,6 +113,23 @@ jobs:
       - name: Build the temporary-signed arm64 release APK
         run: tooling/build-apk.sh --keep-daemon --build-name 2.2.0
 
+      - name: Align and re-sign the validation APK with the temporary key
+        run: |
+          set -euo pipefail
+          apk=app/build/app/outputs/flutter-apk/app-arm64-release.apk
+          test -f "$apk"
+          store=$(sed -n 's/^storeFile=//p' app/android/key.properties)
+          password=$(sed -n 's/^storePassword=//p' app/android/key.properties)
+          echo "::add-mask::$password"
+          export KS_PASS="$password" KEY_PASS="$password"
+          zipalign_bin="$(command -v zipalign)"
+          apksigner_bin="$(command -v apksigner)"
+          "$zipalign_bin" -P 16 -f 4 "$apk" "$RUNNER_TEMP/aligned-unsigned.apk"
+          "$apksigner_bin" sign --ks "$store" --ks-pass env:KS_PASS --key-pass env:KEY_PASS             --ks-key-alias validation --out "$RUNNER_TEMP/aligned-signed.apk" "$RUNNER_TEMP/aligned-unsigned.apk"
+          cp "$RUNNER_TEMP/aligned-signed.apk" "$apk"
+          mkdir -p validation-output
+          cp "$apk" validation-output/app-arm64-release.apk
+
       - name: Verify APK identity, signature and integrity
         id: verify
         run: |
@@ -146,7 +164,7 @@ jobs:
         with:
           name: android-validation-apk
           path: |
-            app/build/app/outputs/flutter-apk/app-arm64-release.apk
+            validation-output/app-arm64-release.apk
             ${{ runner.temp }}/apk-badging.txt
             ${{ runner.temp }}/apk-signature.txt
             ${{ runner.temp }}/alignment.txt
