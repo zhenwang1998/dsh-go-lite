@@ -9,12 +9,14 @@ import zipfile
 from check_native_alignment import PAGE, check_apk, check_elf_file
 
 
-def elf64(align: int) -> bytes:
+def elf64(align: int, shoff: int = 0) -> bytes:
     header = bytearray(64)
     header[:4] = b"\x7fELF"
     header[4] = 2
     header[5] = 1
-    struct.pack_into("<QHH", header, 32, 64, 56, 1)
+    struct.pack_into("<Q", header, 32, 64)
+    struct.pack_into("<Q", header, 40, shoff)
+    struct.pack_into("<HH", header, 54, 56, 1)
     program = struct.pack("<IIQQQQQQ", 1, 5, 0, 0, 0, 1, 1, align)
     return bytes(header + program)
 
@@ -24,6 +26,12 @@ class AlignmentTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "ok.so"
             path.write_bytes(elf64(PAGE))
+            self.assertEqual(check_elf_file(path), [])
+
+    def test_elf64_program_header_table_is_read_from_e_phentsize(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "shoff.so"
+            path.write_bytes(elf64(PAGE, shoff=0x12345678))
             self.assertEqual(check_elf_file(path), [])
 
     def test_elf64_4k_load_segment_is_reported(self):
@@ -45,6 +53,15 @@ class AlignmentTest(unittest.TestCase):
             issues = check_apk(path)
             self.assertTrue(any("PT_LOAD" in issue for issue in issues), issues)
             self.assertTrue(any("ZIP data offset" in issue for issue in issues), issues)
+
+    def test_stored_non_native_asset_does_not_need_page_alignment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "app.apk"
+            with zipfile.ZipFile(path, "w") as archive:
+                info = zipfile.ZipInfo("assets/example.png")
+                info.compress_type = zipfile.ZIP_STORED
+                archive.writestr(info, b"png")
+            self.assertEqual(check_apk(path), [])
 
     def test_compressed_native_library_still_checks_elf(self):
         with tempfile.TemporaryDirectory() as directory:

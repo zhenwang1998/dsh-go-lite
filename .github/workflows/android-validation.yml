@@ -1,0 +1,222 @@
+name: Android validation build
+
+# Hosted x64 validation only. Production releases still use release-apk.yml on
+# the self-hosted release runner and production secrets. This workflow never
+# receives production signing credentials and never publishes a release.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-validation.yml'
+      - 'app/**'
+      - 'tooling/**'
+      - 'runtime/**'
+      - 'packages/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  TZ: Asia/Shanghai
+  GRADLE_OPTS: -Xmx2560m -XX:MaxMetaspaceSize=768m -XX:ReservedCodeCacheSize=256m -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=2
+
+jobs:
+  validation-apk:
+    name: Build temporary-signed validation APK
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.3
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter 3.47.7
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: 9.3.1
+
+      - name: Install Android command-line tools
+        run: |
+          set -euo pipefail
+          sdk="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$sdk/cmdline-tools"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/cmdline-tools.zip"             https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
+          unzip -q "$RUNNER_TEMP/cmdline-tools.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/cmdline-tools" "$sdk/cmdline-tools/latest"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          echo "$sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+          echo "$sdk/build-tools/36.0.0" >> "$GITHUB_PATH"
+
+      - name: Install pinned Android SDK components
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:?ANDROID_HOME is required}"
+          yes | sdkmanager --sdk_root="$sdk" --licenses >/dev/null || true
+          sdkmanager --sdk_root="$sdk" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+
+      - name: Verify pinned release toolchain
+        run: |
+          python3 tooling/check_release_toolchain.py
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/ndk" || true
+          find "$ANDROID_HOME/ndk" -maxdepth 2 -name source.properties -print -exec cat {} \; || true
+
+      - name: Point the runtime build at the pinned NDK
+        run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Resolve Flutter dependencies
+        working-directory: app
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build the arm64 runtime
+        run: bash runtime/build-runtime.sh arm64-v8a
+
+      - name: Generate a temporary validation signing key
+        id: signing
+        run: |
+          set -euo pipefail
+          store="$RUNNER_TEMP/validation.jks"
+          password="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          umask 077
+          keytool -genkeypair -keystore "$store" -storepass "$password" -keypass "$password" \
+            -alias validation -keyalg RSA -keysize 2048 -validity 2 \
+            -dname "CN=DSH Go Lite validation, OU=CI, O=DSH Go Lite, C=US"
+          cat > app/android/key.properties <<EOF
+          storeFile=$store
+          storePassword=$password
+          keyAlias=validation
+          keyPassword=$password
+          EOF
+          chmod 600 app/android/key.properties "$store"
+          echo "store=$store" >> "$GITHUB_OUTPUT"
+          echo "Temporary validation key generated (not a production key)."
+
+      - name: Build the temporary-signed arm64 release APK
+        run: tooling/build-apk.sh --keep-daemon --build-name 2.2.0
+
+      - name: Align and re-sign the validation APK with the temporary key
+        run: |
+          set -euo pipefail
+          apk=app/build/app/outputs/flutter-apk/app-arm64-release.apk
+          test -f "$apk"
+          store=$(sed -n 's/^storeFile=//p' app/android/key.properties)
+          password=$(sed -n 's/^storePassword=//p' app/android/key.properties)
+          echo "::add-mask::$password"
+          export KS_PASS="$password" KEY_PASS="$password"
+          zipalign_bin="$(command -v zipalign)"
+          apksigner_bin="$(command -v apksigner)"
+          "$zipalign_bin" -P 16 -f 4 "$apk" "$RUNNER_TEMP/aligned-unsigned.apk"
+          "$apksigner_bin" sign --ks "$store" --ks-pass env:KS_PASS --key-pass env:KEY_PASS             --ks-key-alias validation --out "$RUNNER_TEMP/aligned-signed.apk" "$RUNNER_TEMP/aligned-unsigned.apk"
+          cp "$RUNNER_TEMP/aligned-signed.apk" "$apk"
+          mkdir -p validation-output
+          cp "$apk" validation-output/app-arm64-release.apk
+
+      - name: Verify APK identity, signature and integrity
+        id: verify
+        run: |
+          set -euo pipefail
+          apk=app/build/app/outputs/flutter-apk/app-arm64-release.apk
+          test -f "$apk"
+          sdk="${ANDROID_HOME:?ANDROID_HOME is required}"
+          aapt2=$(ls -1d "$sdk"/build-tools/36.0.0/aapt2 | head -1)
+          apksigner=$(ls -1d "$sdk"/build-tools/36.0.0/apksigner | head -1)
+          zipalign=$(ls -1d "$sdk"/build-tools/36.0.0/zipalign | head -1)
+          "$aapt2" dump badging "$apk" > "$RUNNER_TEMP/apk-badging.txt"
+          "$apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/apk-signature.txt"
+          python3 tooling/check_native_alignment.py --zipalign --require-zipalign "$apk" > "$RUNNER_TEMP/alignment.txt" 2>&1
+          sha256sum "$apk" > "$RUNNER_TEMP/apk-sha256.txt"
+          cat "$RUNNER_TEMP/apk-badging.txt" | grep -E "^(package|application-label|sdkVersion|targetSdkVersion):" || true
+          cat "$RUNNER_TEMP/apk-signature.txt"
+          cat "$RUNNER_TEMP/alignment.txt"
+          cat "$RUNNER_TEMP/apk-sha256.txt"
+          {
+            echo "apk=$apk"
+            echo "size=$(stat -c %s "$apk")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Write machine-readable validation report
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p validation-output
+          python3 - <<'PY'
+          import json, os, re, hashlib, pathlib
+          apk = pathlib.Path("validation-output/app-arm64-release.apk")
+          if not apk.is_file():
+              print("no APK to report")
+              raise SystemExit(0)
+          badging = pathlib.Path(os.environ["RUNNER_TEMP"]) / "apk-badging.txt"
+          signature = pathlib.Path(os.environ["RUNNER_TEMP"]) / "apk-signature.txt"
+          alignment = pathlib.Path(os.environ["RUNNER_TEMP"]) / "alignment.txt"
+          text = badging.read_text(errors="replace") if badging.is_file() else ""
+          package = re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'", text, re.M)
+          label = re.search(r"^application-label:'([^']+)'", text, re.M)
+          signer = re.search(r"Signer #1 certificate DN: (.+)", signature.read_text(errors="replace") if signature.is_file() else "")
+          cert = re.search(r"Signer #1 certificate SHA-256 digest: ([0-9a-f]+)", signature.read_text(errors="replace") if signature.is_file() else "")
+          report = {
+              "schema": 1,
+              "product": "DSH Go Lite",
+              "signingKind": "temporary-validation",
+              "packageName": package.group(1) if package else None,
+              "versionCode": package.group(2) if package else None,
+              "versionName": package.group(3) if package else None,
+              "applicationLabel": label.group(1) if label else None,
+              "abi": "arm64-v8a",
+              "apk": "validation-output/app-arm64-release.apk",
+              "apkSizeBytes": apk.stat().st_size,
+              "apkSha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
+              "signerDn": signer.group(1) if signer else None,
+              "signerCertificateSha256": cert.group(1) if cert else None,
+              "signatureSchemes": "v2+v3",
+              "nativeAlignment": (alignment.read_text(errors="replace").strip() if alignment.is_file() else "not run"),
+              "workflowRun": os.environ.get("GITHUB_RUN_ID"),
+              "headSha": os.environ.get("GITHUB_SHA"),
+          }
+          pathlib.Path("validation-output/report.json").write_text(json.dumps(report, indent=2) + "\n")
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Remove temporary signing material
+        if: always()
+        run: |
+          rm -f "${{ steps.signing.outputs.store }}" app/android/key.properties
+
+      - name: Upload validation APK and evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-validation-apk
+          path: |
+            validation-output/app-arm64-release.apk
+            ${{ runner.temp }}/apk-badging.txt
+            ${{ runner.temp }}/apk-signature.txt
+            ${{ runner.temp }}/alignment.txt
+            ${{ runner.temp }}/apk-sha256.txt
+            validation-output/report.json
+          if-no-files-found: error
+          retention-days: 14
