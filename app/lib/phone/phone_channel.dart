@@ -1031,7 +1031,7 @@ enum PhoneUnlock {
   /// Password, verification-code and payment-code inputs.
   secretFields,
 
-  /// DSH Go's own screens.
+  /// DSH Go Lite's own screens.
   ownApp,
 }
 

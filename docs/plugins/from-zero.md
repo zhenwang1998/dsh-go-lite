@@ -362,7 +362,7 @@ npm view @your-scope/dsh-text-metrics name version repository dist.integrity --j
 
 App 的插件市场展示第三方**社区目录**，读取以下 **format-1 索引**：
 
-- **社区目录默认源（DSH Market Pro）**：`https://dsh-market-pro.com/index.json`（App 内置 Fastly / jsDelivr 镜像兜底与本地 ETag 缓存）。该项目由 Bruce Van 以 MIT 协议开源维护，非 DeepSeek 或 DSH Go 官方，收录不代表安全审查；分类清晰、国内可经镜像访问，同时收录 npm 与 Git 源（Git 源安装需主机可访问 GitHub）。
+- **社区目录默认源（DSH Market Pro）**：`https://dsh-market-pro.com/index.json`（App 内置 Fastly / jsDelivr 镜像兜底与本地 ETag 缓存）。该项目由 Bruce Van 以 MIT 协议开源维护，非 DeepSeek 或 DSH Go Lite 官方，收录不代表安全审查；分类清晰、国内可经镜像访问，同时收录 npm 与 Git 源（Git 源安装需主机可访问 GitHub）。
 - **社区目录备选源（dshfind，可一键切换）**：`https://api.dshfind.com/market/dsh-index.json`。覆盖全量 npm 包，但国内直连可能受阻。如需进入 dshfind，可给公开 GitHub 仓库添加 `dsh-plugin` topic 并核对 npm 包的 `repository` 回链（发现任务在后续刷新时处理，不承诺固定几分钟到账；仓库发现逻辑也会识别 npm 的 `dsh-plugin` / `dsh-bundle` 关键词）。2026 年 10 月的收录条件：被识别为插件、未被标记风险、带 bundle、已发布到 npm、仓库回链匹配、包名和版本有效，排除 `@deepseek-ai/*`；版本兼容性由安装端另行检查，风险标记由市场给出、作者无法自行设置。
 
 用精确包名核对任意一个 format-1 索引（默认查 DSH Market Pro，可按需切换 `DSH_MARKET_INDEX_URL`）：

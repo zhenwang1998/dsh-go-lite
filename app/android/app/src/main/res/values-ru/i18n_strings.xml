@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="self_update_confirm_title">Установить это обновление DSH Go?</string>
-    <string name="self_update_confirm">Канал: %1$s (UID %2$d)\nВерсия: %3$s (%4$d)\nSHA-256: %5$s\n\nРазрешить только это проверенное обновление DSH Go. Приложение закроется, текущие задачи могут быть прерваны. Данные приложения сохранятся. Проверка подписи и политики безопасности системы остаются в силе; система может отклонить установку.</string>
+    <string name="self_update_confirm_title">Установить это обновление DSH Go Lite?</string>
+    <string name="self_update_confirm">Канал: %1$s (UID %2$d)\nВерсия: %3$s (%4$d)\nSHA-256: %5$s\n\nРазрешить только это проверенное обновление DSH Go Lite. Приложение закроется, текущие задачи могут быть прерваны. Данные приложения сохранятся. Проверка подписи и политики безопасности системы остаются в силе; система может отклонить установку.</string>
     <string name="self_update_allow_once">Установить обновление</string>
     <string name="self_update_wait_title">Завершить ожидание установки?</string>
     <string name="self_update_wait_confirm">Предыдущий запрос всё ещё может выполняться в системном установщике. Очистка этой локальной записи не отменит его. Сначала убедитесь, что установка не идёт. Очистка записи ничего не устанавливает и не повторяет.</string>
@@ -136,7 +136,7 @@
     <string name="pet_probe_public">Ход завершён</string>
     <string name="pet_ask">Спросить</string>
     <string name="pet_new_chat">Новый чат</string>
-    <string name="pet_screenshot">Скриншот и вопрос DSH-Go</string>
+    <string name="pet_screenshot">Скриншот и вопрос DSH Go Lite</string>
     <string name="pet_wheel_screenshot">Скриншот</string>
     <string name="pet_wheel_stop">Стоп</string>
     <string name="pet_wheel_hosts">Хосты</string>
@@ -161,8 +161,8 @@
     <string name="pet_companion_task_done">Там всё готово, посмотрим?</string>
     <string name="pet_companion_task_error">Там возникла проблема, давай посмотрим вместе.</string>
     <string name="pet_screenshot_unsupported">Для скриншотов требуется Android 11 или новее.</string>
-    <string name="pet_screenshot_accessibility">Сначала включите спецвозможности DSH-Go в настройках управления телефоном.</string>
-    <string name="pet_screenshot_secure">Этот экран запрещает скриншоты. DSH-Go не обходит такую защиту.</string>
+    <string name="pet_screenshot_accessibility">Сначала включите спецвозможности DSH Go Lite в настройках управления телефоном.</string>
+    <string name="pet_screenshot_secure">Этот экран запрещает скриншоты. DSH Go Lite не обходит такую защиту.</string>
     <string name="pet_screenshot_busy">Уже создаётся другой скриншот. Попробуйте чуть позже.</string>
     <string name="pet_screenshot_timeout">Время создания скриншота истекло. Попробуйте ещё раз.</string>
     <string name="pet_screenshot_failed">Не удалось снять этот экран. Попробуйте ещё раз.</string>

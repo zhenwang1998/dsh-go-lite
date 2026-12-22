@@ -171,7 +171,7 @@ void main() {
       final simple = DesktopWindow.linuxAutoStartEntry('/opt/dsh-go/dsh_go');
       expect(simple, contains('[Desktop Entry]\n'));
       expect(simple, contains('Type=Application\n'));
-      expect(simple, contains('Name=DSH Go\n'));
+      expect(simple, contains('Name=DSH Go Lite\n'));
       expect(simple, contains('Exec="/opt/dsh-go/dsh_go" --minimized\n'));
       expect(simple, contains('Terminal=false\n'));
       expect(simple, contains('X-GNOME-Autostart-enabled=true\n'));

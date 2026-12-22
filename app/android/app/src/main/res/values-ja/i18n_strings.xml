@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="self_update_confirm_title">この DSH Go アップデートをインストールしますか？</string>
-    <string name="self_update_confirm">チャネル：%1$s（UID %2$d）\nバージョン：%3$s（%4$d）\nSHA-256：%5$s\n\n検証済みのこの DSH Go アップデートのみを許可します。アプリは終了し、実行中のタスクは中断される場合があります。既存のアプリデータは保持されます。システムの署名検証とセキュリティポリシーは引き続き適用され、システムがインストールを拒否する場合があります。</string>
+    <string name="self_update_confirm_title">この DSH Go Lite アップデートをインストールしますか？</string>
+    <string name="self_update_confirm">チャネル：%1$s（UID %2$d）\nバージョン：%3$s（%4$d）\nSHA-256：%5$s\n\n検証済みのこの DSH Go Lite アップデートのみを許可します。アプリは終了し、実行中のタスクは中断される場合があります。既存のアプリデータは保持されます。システムの署名検証とセキュリティポリシーは引き続き適用され、システムがインストールを拒否する場合があります。</string>
     <string name="self_update_allow_once">このアップデートをインストール</string>
     <string name="self_update_wait_title">インストールの待機を終了しますか？</string>
     <string name="self_update_wait_confirm">以前のリクエストがシステムインストーラーで実行中の可能性があります。このローカル記録を消去してもインストールはキャンセルされません。進行中のインストールがないことを確認してください。記録の消去によってインストールや再試行は行われません。</string>
@@ -124,7 +124,7 @@
     <string name="pet_probe_public">ターンが完了しました</string>
     <string name="pet_ask">質問する</string>
     <string name="pet_new_chat">新しいチャット</string>
-    <string name="pet_screenshot">スクショして DSH-Go に聞く</string>
+    <string name="pet_screenshot">スクショして DSH Go Lite に聞く</string>
     <string name="pet_wheel_screenshot">スクショ質問</string>
     <string name="pet_wheel_stop">停止</string>
     <string name="pet_wheel_hosts">ホスト</string>
@@ -149,8 +149,8 @@
     <string name="pet_companion_task_done">あっち終わったよ、見てみる？</string>
     <string name="pet_companion_task_error">あっちで少し問題が起きたみたい、一緒に見てみよう。</string>
     <string name="pet_screenshot_unsupported">スクリーンショットには Android 11 以降が必要です。</string>
-    <string name="pet_screenshot_accessibility">先にアプリのスマホ操作設定で DSH-Go のユーザー補助を有効にしてください。</string>
-    <string name="pet_screenshot_secure">この画面はスクリーンショットを禁止しています。DSH-Go は保護を回避しません。</string>
+    <string name="pet_screenshot_accessibility">先にアプリのスマホ操作設定で DSH Go Lite のユーザー補助を有効にしてください。</string>
+    <string name="pet_screenshot_secure">この画面はスクリーンショットを禁止しています。DSH Go Lite は保護を回避しません。</string>
     <string name="pet_screenshot_busy">別のスクリーンショットを処理中です。少し待って再試行してください。</string>
     <string name="pet_screenshot_timeout">スクリーンショットがタイムアウトしました。もう一度お試しください。</string>
     <string name="pet_screenshot_failed">この画面を撮影できませんでした。もう一度お試しください。</string>

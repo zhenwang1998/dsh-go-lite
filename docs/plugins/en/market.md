@@ -14,7 +14,7 @@ The package is the base. Build and publish steps are in [From zero to market](fr
 
 ## 2. Enter third-party community catalogs (DSH Market Pro & dshfind)
 
-The app's plugin market shows third-party community catalogs. It reads **DSH Market Pro** by default and keeps **dshfind** available for one-tap switching. Both are independently maintained third-party format-1 indexes — **not affiliated with DeepSeek or DSH Go, and listing does not imply a security audit**.
+The app's plugin market shows third-party community catalogs. It reads **DSH Market Pro** by default and keeps **dshfind** available for one-tap switching. Both are independently maintained third-party format-1 indexes — **not affiliated with DeepSeek or DSH Go Lite, and listing does not imply a security audit**.
 
 - **DSH Market Pro (default community source)**:
   - Format-1 index: `https://dsh-market-pro.com/index.json` (the app adds Fastly/jsDelivr mirror fallbacks and local ETag file caching).

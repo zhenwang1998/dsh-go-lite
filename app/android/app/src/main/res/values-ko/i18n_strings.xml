@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="self_update_confirm_title">이 DSH Go 업데이트를 설치할까요?</string>
-    <string name="self_update_confirm">채널: %1$s (UID %2$d)\n버전: %3$s (%4$d)\nSHA-256: %5$s\n\n검증된 이 DSH Go 업데이트만 허용합니다. 앱이 종료되며 실행 중인 작업이 중단될 수 있습니다. 기존 앱 데이터는 유지됩니다. 시스템 서명 및 보안 정책은 그대로 적용되며 시스템이 설치를 거부할 수도 있습니다.</string>
+    <string name="self_update_confirm_title">이 DSH Go Lite 업데이트를 설치할까요?</string>
+    <string name="self_update_confirm">채널: %1$s (UID %2$d)\n버전: %3$s (%4$d)\nSHA-256: %5$s\n\n검증된 이 DSH Go Lite 업데이트만 허용합니다. 앱이 종료되며 실행 중인 작업이 중단될 수 있습니다. 기존 앱 데이터는 유지됩니다. 시스템 서명 및 보안 정책은 그대로 적용되며 시스템이 설치를 거부할 수도 있습니다.</string>
     <string name="self_update_allow_once">이 업데이트 설치</string>
     <string name="self_update_wait_title">설치 대기를 종료할까요?</string>
     <string name="self_update_wait_confirm">이전 요청이 시스템 설치 관리자에서 아직 실행 중일 수 있습니다. 이 로컬 기록을 지워도 설치가 취소되지는 않습니다. 진행 중인 설치가 없는지 먼저 확인하세요. 기록을 지워도 설치나 재시도는 실행되지 않습니다.</string>
@@ -124,7 +124,7 @@
     <string name="pet_probe_public">대화가 완료되었습니다</string>
     <string name="pet_ask">질문하기</string>
     <string name="pet_new_chat">새 대화</string>
-    <string name="pet_screenshot">스크린샷 찍고 DSH-Go에 물어보기</string>
+    <string name="pet_screenshot">스크린샷 찍고 DSH Go Lite에 물어보기</string>
     <string name="pet_wheel_screenshot">스크린샷</string>
     <string name="pet_wheel_stop">중지</string>
     <string name="pet_wheel_hosts">호스트</string>
@@ -149,8 +149,8 @@
     <string name="pet_companion_task_done">저쪽 작업이 끝났어요. 확인해 볼까요?</string>
     <string name="pet_companion_task_error">저쪽 작업에 문제가 생겼어요. 같이 볼까요?</string>
     <string name="pet_screenshot_unsupported">스크린샷은 Android 11 이상이 필요합니다.</string>
-    <string name="pet_screenshot_accessibility">먼저 앱의 휴대폰 제어 설정에서 DSH-Go 접근성을 켜 주세요.</string>
-    <string name="pet_screenshot_secure">이 화면은 스크린샷을 차단합니다. DSH-Go는 보호를 우회하지 않습니다.</string>
+    <string name="pet_screenshot_accessibility">먼저 앱의 휴대폰 제어 설정에서 DSH Go Lite 접근성을 켜 주세요.</string>
+    <string name="pet_screenshot_secure">이 화면은 스크린샷을 차단합니다. DSH Go Lite는 보호를 우회하지 않습니다.</string>
     <string name="pet_screenshot_busy">다른 스크린샷이 진행 중입니다. 잠시 후 다시 시도하세요.</string>
     <string name="pet_screenshot_timeout">스크린샷 시간이 초과되었습니다. 다시 시도하세요.</string>
     <string name="pet_screenshot_failed">이 화면을 캡처하지 못했습니다. 다시 시도하세요.</string>
