@@ -13,7 +13,7 @@
 | targetSdk | 28（为允许 rootfs 内二进制执行而保留） | `app/android/app/build.gradle.kts` |
 | compileSdk | 跟随 Flutter | `app/android/app/build.gradle.kts` |
 | ABI flavor | `arm64`（arm64-v8a）、`x64`（x86_64） | `productFlavors` |
-| 版本 | `2.2.0+1`（版本码由构建脚本按分钟生成） | `app/pubspec.yaml`、`tooling/build-apk.sh` |
+| 版本 | `2.2.1+1`（版本码由构建脚本按分钟生成） | `app/pubspec.yaml`、`tooling/build-apk.sh` |
 | Kotlin 源文件 | main 470、test 507、androidTest 11 | `app/android/app/src/` |
 | 核心原生依赖 | ONNX Runtime 1.27.0、ML Kit 中文 OCR 16.0.1、xz 1.10、Shizuku API/Provider 13.1.5、libadb-android 3.1.1、Conscrypt 2.8.0、BouncyCastle 1.81、AndroidX WebKit 1.15.0、Media3 ExoPlayer 1.8.0 | `app/android/app/build.gradle.kts` |
 

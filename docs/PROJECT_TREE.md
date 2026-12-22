@@ -19,7 +19,7 @@ dsh-go-lite/
 │   ├── test/                应用单测与 golden
 │   ├── integration_test/    集成测试
 │   ├── tool/                代码生成与素材工具
-│   └── pubspec.yaml         Flutter 依赖与版本（2.2.0+1）
+│   └── pubspec.yaml         Flutter 依赖与版本（2.2.1+1）
 ├── packages/                纯 Dart 包（1,306 文件，1,084 个 .dart）
 │   ├── dsh_client/          DSH Web API 客户端：RPC、Mux、Transcript、各域 API
 │   ├── dsh_remote/          远程传输：SSH 之外的中继/WebRTC/Noise/备份/远程 WebUI
@@ -105,7 +105,7 @@ dsh-go-lite/
 - 包名/命名空间：`io.github.ccch1mneyyy.dsh_app`
 - `minSdk = 26`（Android 8.0）、`targetSdk = 28`（为允许 rootfs 内二进制执行而保留）、`compileSdk` 跟随 Flutter
 - ABI flavor：`arm64`（arm64-v8a）、`x64`（x86_64）
-- 版本名：`2.2.0`（版本码由构建脚本按分钟生成）
+- 版本名：`2.2.1`（版本码由构建脚本按分钟生成）
 
 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/` 下共 470 个 `.kt`（另有 507 个单测、11 个 androidTest）：
 
