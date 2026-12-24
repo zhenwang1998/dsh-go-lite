@@ -120,7 +120,7 @@ bash tooling/build-apk.sh -f arm64
 ```
 
 - `arm64` 是正式设备构建；`x64` 用于模拟器。
-- Debug 构建不需要生产签名；Release 构建缺少完整签名密钥时会 fail closed，不会回退 debug key。
+- Debug 构建不需要生产签名；Release 构建缺少完整签名密钥时会 fail closed，不会回退 debug key；本地签名通过 `app/android/key.properties` 提供，且绝不能提交该文件。
 - 签名与发版流程见 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [docs/release.md](docs/release.md)。
 
 ## 🔐 信任与边界

@@ -120,7 +120,7 @@ bash tooling/build-apk.sh -f arm64
 ```
 
 - `arm64` is the official device build; `x64` is for emulators.
-- Debug builds work without production signing. Release builds require a complete signing key and fail closed without one.
+- Debug builds work without production signing. Release builds require a complete signing key and fail closed without one; provide it through `app/android/key.properties` and never commit that file.
 - See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/release.md](docs/release.md) for signing and release procedures.
 
 ## 🔐 Trust & boundaries
