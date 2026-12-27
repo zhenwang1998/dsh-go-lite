@@ -132,7 +132,10 @@ void main() {
       expect((footY(tester, deepy) - composer.top).abs(), lessThanOrEqualTo(0.5));
       expect((footX(tester, deepy) - (composer.left + composer.width / 4)).abs(), lessThanOrEqualTo(0.5));
       expect(container.read(petLayerShownProvider), isTrue);
-      expect(container.read(petHeadroomProvider), closeTo((48 - 26) * petScaleOn(tester, deepy), 0.5));
+      expect(
+        container.read(petHeadroomProvider),
+        closeTo((deepy.baseline - deepy.contentBox.top) * petScaleOn(tester, deepy), 0.5),
+      );
     });
 
     testWidgets('canvas top-left lands on a device pixel', (tester) async {

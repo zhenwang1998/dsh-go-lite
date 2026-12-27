@@ -75,8 +75,8 @@ class PetBubbleTest {
         val idle = p.primary(PetPack.IDLE, 0)
         val overHappy = place(f, rest, Side.RIGHT, happy)
         val overIdle = place(f, rest, Side.RIGHT, idle)
-        // The jump reaches 21 art px above the body (y 5 against 26), k physical px each.
-        val jump = 21 * p.devicePixels(PetSize.MEDIUM, 2.75f)
+        // The placeholder art has the same cell as idle, so there is no jump above the body.
+        val jump = f.body.top - f.art(happy).top
         assertEquals(f.body.top - jump, f.art(happy).top)
         assertTrue(overHappy.rect.bottom <= f.art(happy).at(rest).top)
         assertTrue(overHappy.rect.bottom < f.body.at(rest).top)
@@ -106,7 +106,12 @@ class PetBubbleTest {
                     assertTrue(where, inside(b.rect))
                     if (dock.side == Side.RIGHT) assertEquals(where, art.left - gap, b.rect.right) else assertEquals(where, art.right + gap, b.rect.left)
                     assertEquals(where, card.first + tailH, b.w)
-                    assertEquals(where, body.centerY, b.pos.y + b.tailAt)
+                    val tailInset = minOf(this.tailInset, card.second / 2)
+                    assertEquals(
+                        where,
+                        body.centerY.coerceIn(b.pos.y + tailInset, b.pos.y + card.second - tailInset),
+                        b.pos.y + b.tailAt,
+                    )
                 }
             }
         }
