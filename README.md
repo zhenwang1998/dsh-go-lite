@@ -32,7 +32,7 @@ Android-first · Local-first · Core-first</p>
 > **One APK. A real agent workspace. No mandatory account.**  
 > DSH Go Lite puts the DSH Engine, tool calling, MCP, skills, sub-agents, workspaces, terminal, Android phone control, and a pixel pet into a native Android client.
 
-The first official **production-signed** release is **v2.2.1** — [download it](https://github.com/zhenwang1998/dsh-go-lite/releases/latest) · [release notes](docs/release-notes-2.2.1.md).
+The latest **production-signed** release is **v3.0.0** — [download it](https://github.com/zhenwang1998/dsh-go-lite/releases/latest) · [release notes](docs/release-notes-3.0.0.md).
 
 ## ✨ The essence
 
@@ -89,21 +89,21 @@ flowchart LR
 - iOS, Windows, Linux and HarmonyOS client targets.
 - The retired `dl.chimneys.ai` default update feed.
 
-## 📦 Release v2.2.1
+## 📦 Release v3.0.0
 
 | | |
 |---|---|
-| Release | [**DSH Go Lite 2.2.1**](https://github.com/zhenwang1998/dsh-go-lite/releases/tag/v2.2.1) |
-| APK | `dsh-go-lite-2.2.1-arm64.apk` |
+| Release | [**DSH Go Lite 3.0.0**](https://github.com/zhenwang1998/dsh-go-lite/releases/tag/v3.0.0) |
+| APK | `dsh-go-lite-3.0.0-arm64.apk` |
 | ABI / package | `arm64-v8a` · `io.github.zhenwang1998.dsh_app` |
-| Version | `2.2.1` (`12230002`) |
-| Size | `276,042,958` bytes |
-| SHA-256 | `6aca24b4d3b63859067a7ac9cb8ac061f1f1d5da71b262e396931ab0fabdcd49` |
+| Version | `3.0.0` (`12280153`) |
+| Size | `273,156,910` bytes |
+| SHA-256 | `5c9061b0eba91ac67e0322a19895a5693958beffdb220a91014797aee9dbbdb0` |
 | Signing | **Production-signed**, v1/v2/v3, one signer |
 | Certificate SHA-256 | `7D:DF:CE:EA:A1:FE:B1:DC:ED:E0:20:C8:FF:FA:B5:EB:F6:7A:D4:A9:45:D7:8C:C4:D4:00:26:62:0F:C1:82:53` |
 
 > [!IMPORTANT]
-> This is the **first official production-signed DSH Go Lite release**. Verify the certificate fingerprint above before installing. Physical-device validation and real 16 KB Android runtime validation are still **pending**; static ELF/ZIP alignment checks passed.
+> Version 3.0.0 changes the Android package to `io.github.zhenwang1998.dsh_app`. It is a **fresh install** and cannot be installed over a 2.2.x build; uninstall the old app first. Verify the certificate fingerprint above before installing. Physical-device validation and real 16 KB Android runtime validation are still **pending**; static ELF/ZIP alignment checks passed.
 
 Release assets: APK, `SHA256SUMS`, `update.json`. The APK is production-signed and intended for upgrade continuity with later releases using the same certificate.
 

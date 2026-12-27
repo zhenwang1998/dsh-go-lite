@@ -23,7 +23,7 @@ All previously available Android features (local DSH Engine, chat, tools, MCP, s
 - **新的 Android 包名**：`io.github.zhenwang1998.dsh_app`（应用 ID 与 namespace 同步修改），代码目录、Manifest、测试和发版校验全部更新。
 - **作者与仓库信息**：应用内关于页、首次启动官方渠道页、分享链接、更新源、Issue 模板、开发技能与文档改为 Zhen Wang / `zhenwang1998`。
 - **品牌素材替换**：原上游品牌标识、启动图标、桌宠（Deepy 小鲸鱼、小粉鱼、鲸娘）与鲸鱼尾巴图集不在 AGPL-3.0 授权范围内，已从仓库和 APK 移除，替换为简单几何占位图；保留 **DSH Go Lite** 名称。
-- **许可证与归属**：继续使用 AGPL-3.0，新增 [NOTICE](../NOTICE) 说明上游来源与修改内容；`LICENSE`、`THIRD_PARTY_NOTICES.md` 及必要的第三方署名保持不变。
+- **许可证与归属**：继续使用 AGPL-3.0，新增 [NOTICE](https://github.com/zhenwang1998/dsh-go-lite/blob/main/NOTICE) 说明上游来源与修改内容；`LICENSE`、`THIRD_PARTY_NOTICES.md` 及必要的第三方署名保持不变。
 - **版本**：3.0.0；APK 文件名 `dsh-go-lite-3.0.0-arm64.apk`。
 
 ## 验证状态
