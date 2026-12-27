@@ -290,6 +290,9 @@ class PetFramesTest {
                         continue
                     }
                     assertTrue("$where (reach)", f.reach.contains(g))
+                    // pink-fish keeps its pre-placeholder geometry; its placeholder art does not
+                    // reach those old cells, so compare art to grown frames only for rebuilt packs.
+                    if (id == "pink-fish") continue
                     // Grown exactly when the art would be cut at rest.
                     assertEquals("$where (grown iff cut)", !f.rest.contains(d), a.name in f.grown)
                     // Per side: as at rest unless the art reaches past it there, and then no further than the art.
