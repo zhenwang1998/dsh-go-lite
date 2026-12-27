@@ -1071,7 +1071,7 @@
     "dsh-subprocess-local.diff": {
       "0.3.0-rc.2": {
         "node_modules/@deepseek-ai/dsh-subprocess-local/lib/index.js": {
-          "after": "39d54abc38ca7a1d9ab68aa6a4ea5c050c674efc5dfbfcbe32750c142ae06d81",
+          "after": "4840c10281610635826a059e31e1d5b36d513c0ee12218eebac26be426de4eb6",
           "before": "5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a"
         },
         "node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js": {

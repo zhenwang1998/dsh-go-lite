@@ -22,7 +22,10 @@ export function managerCommand(name, { env = process.env } = {}) {
   if (bundled) return { name, file: process.execPath, args: [bundled] };
   const rawPath = env[pathKeyOf(env)] ?? '';
   const pathDirs = splitPathEnv(rawPath);
-  const home = homedir();
+  // User-level installs a minimal GUI PATH can omit. System-wide locations
+  // belong on PATH (a login-shell probe normally supplies them); scanning
+  // them here would silently run a host manager the caller's PATH excluded.
+  const home = env.HOME || env.USERPROFILE || homedir();
   const fallbackDirs = rawPath === '' ? [] : (process.platform === 'win32'
     ? [
       env.APPDATA && join(env.APPDATA, 'npm'),
@@ -30,14 +33,11 @@ export function managerCommand(name, { env = process.env } = {}) {
       env.LOCALAPPDATA && join(env.LOCALAPPDATA, 'pnpm'),
       env.VOLTA_HOME && join(env.VOLTA_HOME, 'bin'),
       join(home, '.volta', 'bin'),
-      'C:\\Program Files\\nodejs',
     ]
     : [
       join(home, '.local', 'share', 'pnpm'),
       join(home, 'Library', 'pnpm'),
       join(home, '.volta', 'bin'),
-      '/opt/homebrew/bin',
-      '/usr/local/bin',
     ]).filter(Boolean);
   for (const directory of dedupePathEntries([...pathDirs, ...fallbackDirs])) {
     for (const suffix of process.platform === 'win32' ? ['.exe', '.cmd', '.bat', ''] : ['']) {
