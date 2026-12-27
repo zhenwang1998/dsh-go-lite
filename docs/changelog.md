@@ -4,6 +4,16 @@
 
 > 历史说明：以下 2.2.0 及更早版本记录保留上游历史。其中 GitHub 登录、创意工坊、社区/论坛、品牌彩蛋、Gateway Relay、WebRTC 与云端账号/设备中心等能力已在 DSH Go Lite 清理中移除或不再作为当前功能承诺；当前能力以根目录 [README](../README.md) 为准。
 
+## 3.0.1 · 2026-12-28
+
+### 中文
+
+**运行时修复。** SDK / CLI 安装器查找包管理器时不再扫描调用方 PATH 之外的系统级目录（如 `/usr/local/bin`、`Program Files\nodejs`），避免静默使用宿主 npm/pnpm；仍支持随 Node 附带的管理器及用户目录中的 pnpm/Volta。Direct 模式启动终端时不再使用宿主 systemd scope，修复 PTY 启动请求被重映射进 guest 后提前退出的问题。包名与签名不变，可直接覆盖安装 3.0.0。
+
+### English
+
+**Runtime fixes.** SDK/CLI package-manager lookup no longer scans system-wide directories outside the caller's PATH (such as `/usr/local/bin` or `Program Files\nodejs`), preventing the installer from silently using a host npm/pnpm, while bundled managers and user-level pnpm/Volta installs remain supported. Direct mode no longer starts terminals through a host systemd scope, fixing terminal launches whose bootstrap was remapped into the guest and exited early. The package ID and signing are unchanged, so 3.0.1 installs over 3.0.0.
+
 ## 3.0.0 · 2026-12-28
 
 ### 中文
