@@ -2,7 +2,7 @@
 
 [English](benchmark.en.md) · [评测流程](README.md)
 
-本文说明当前单步基准。启动等待接缝变化前的四份历史资源保存在[固定提交 b4870a01](https://github.com/ccch1mneyyy/dsh-Go/tree/b4870a01768e46016852cb8c54b162a70755e24e/app/android/app/src/test/resources/phone)，不能把当前同名资源当作那次测量。
+本文说明当前单步基准。启动等待接缝变化前的四份历史资源保存在[固定提交 b4870a01](https://github.com/zhenwang1998/dsh-go-lite/tree/b4870a01768e46016852cb8c54b162a70755e24e/app/android/app/src/test/resources/phone)，不能把当前同名资源当作那次测量。
 
 这组 JVM 基准把确定的设备屏幕、无障碍事件和模型指令脚本交给生产 `PhoneCore`，记录可重复的计数。25 个场景覆盖搜索、填表、开关、翻页、弹窗、慢换页、持续事件、同名按钮、键盘、确认拒绝、交还用户、列表收集、后台路由和文字回退边界。默认运行旧等待策略；没有真机提速或成功率结论。
 
@@ -13,7 +13,7 @@
 ```bash
 cd app/android
 gradle :app:testArm64DebugUnitTest \
-  --tests 'io.github.ccch1mneyyy.dsh_app.phone.benchmark.PhoneDeviceBenchmarkTest' \
+  --tests 'io.github.zhenwang1998.dsh_app.phone.benchmark.PhoneDeviceBenchmarkTest' \
   -x :app:compileFlutterBuildArm64Debug
 ```
 
@@ -84,4 +84,4 @@ gradle :app:testArm64DebugUnitTest \
 
 基底 `EventClock` 直接绑定 Android 的 `SystemClock`、`Looper` 与 `Object.wait`，普通动作使用其首事件 1500 ms、静默间隔 300 ms、总上限 3000 ms 的离散事件语义。事件与截止时刻相同时，模拟器先交付该时刻事件；真实 Android 调度不保证这个顺序。模拟器没有执行 Android `EventClock`、Binder、真实输入回读、识别引擎、截图、实际后台屏或平台线程调度，不能由此推出真机速度或错误率。
 
-等待策略与请求策略是模拟驱动的可替换参数，生产 `RuntimeWaiter` 与批量 `run` 回归单测见 `app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/phone/benchmark/`。
+等待策略与请求策略是模拟驱动的可替换参数，生产 `RuntimeWaiter` 与批量 `run` 回归单测见 `app/android/app/src/test/kotlin/io/github/zhenwang1998/dsh_app/phone/benchmark/`。

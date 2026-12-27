@@ -44,7 +44,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ccch1mneyyy/dsh-Go.git",
+    "url": "git+https://github.com/zhenwang1998/dsh-go-lite.git",
     "directory": "runtime/media/dsh-media"
   },
   "dependencies": {

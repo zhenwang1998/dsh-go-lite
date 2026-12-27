@@ -316,7 +316,7 @@
   "botsPetPinkFish": "Pez rosa",
   "botsPetNone": "Ninguna",
   "botsPets": "Mascotas",
-  "botsPetSource": "De DSH-TUI",
+  "botsPetSource": "De DSH Go Lite",
   "botsPetImport": "Importar",
   "botsPetImportHint": "Trae tu propia mascota píxel: un zip con pack.json y hojas de fotogramas PNG; el formato está en docs/design/pets.md del repositorio. Mantén pulsada una mascota importada para eliminarla.",
   "botsPetMake": "Crear mascota con IA",

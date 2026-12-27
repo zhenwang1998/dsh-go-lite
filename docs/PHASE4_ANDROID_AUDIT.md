@@ -33,7 +33,7 @@ Protected files `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `ASSETS.md` are present
 - Android Gradle Plugin: `9.1.0`; Kotlin Android plugin: `2.4.0` (`app/android/settings.gradle.kts`).
 - Gradle wrapper URL: `gradle-9.3.1-all.zip` (`app/android/gradle/wrapper/gradle-wrapper.properties`); the wrapper scripts and JAR are intentionally not tracked (`app/android/.gitignore:1-6`).
 - JDK/Java level: 17 (`app/android/app/build.gradle.kts:112-115`, Kotlin `jvmTarget` 17).
-- Namespace and application ID: `io.github.ccch1mneyyy.dsh_app` (`app/android/app/build.gradle.kts:104,122`).
+- Namespace and application ID: `io.github.zhenwang1998.dsh_app` (`app/android/app/build.gradle.kts:104,122`).
 - `minSdk = 26`, `targetSdk = 28` (`app/android/app/build.gradle.kts:129-133`).
 - `compileSdk` and `ndkVersion` are derived from the Flutter SDK (`app/android/app/build.gradle.kts:105,110`), not pinned in this repository.
 - Flavors: `arm64` and `x64`; release build script defaults to `arm64` (`app/android/app/build.gradle.kts:138-150`, `tooling/build-apk.sh`).
@@ -76,7 +76,7 @@ Protected files `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `ASSETS.md` are present
 
 #### B-05 — P2 — Product identity still uses "DSH Go" and the legacy application ID
 
-- **Evidence:** `app/android/app/build.gradle.kts:122-127` uses `io.github.ccch1mneyyy.dsh_app` and the release label `DSH Go`; `app/lib/state/app_info.dart:20` also says `DSH Go`.
+- **Evidence:** `app/android/app/build.gradle.kts:122-127` uses `io.github.zhenwang1998.dsh_app` and the release label `DSH Go`; `app/lib/state/app_info.dart:20` also says `DSH Go`.
 - **Impact:** Not an Android crash, but the Phase 4 product name is "DSH Go Lite". Changing application ID or label affects upgrades, side-by-side installs, signing, deep links, and user data. It must not be done as part of this audit.
 - **Recommended action:** Treat product naming/identity migration as a separate, explicitly approved release task with a migration plan; do not change it in Phase 4B cleanup.
 - **Regression risk:** High for identity changes; low for leaving it unchanged in Phase 4A.
@@ -105,7 +105,7 @@ The Android JVM job passes in the current main CI, which confirms the checked-in
 
 ### Startup path observed
 
-1. `MainActivity.onCreate` calls `LaunchStart.onActivityCreate` before `super.onCreate` (`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt:56-58`).
+1. `MainActivity.onCreate` calls `LaunchStart.onActivityCreate` before `super.onCreate` (`app/android/app/src/main/kotlin/io/github/zhenwang1998/dsh_app/MainActivity.kt:56-58`).
 2. `LaunchStart` starts a background device probe, then on the main thread checks auto-start policy and starts `DshService` if the local runtime is installed (`LaunchStart.kt:61-89`).
 3. `DshFlutterEngine.getOrCreate` creates one cached Flutter engine, registers the native plugins, starts the Dart entry point, and stores the engine (`DshFlutterEngine.kt:23-88`).
 4. Registered native plugins include `PhonePlugin`, `PetOverlayPlugin`, `SpeechPlugin`, `SpeechVoicePlugin`, `RuntimePlugin`, `VoicePlugin`, `NotifyPlugin`, and the other Android plugins (`DshFlutterEngine.kt:29-56`).
@@ -337,7 +337,7 @@ The manifest declares the following active permissions (`AndroidManifest.xml:4-6
 
 ### Stable data identity
 
-- Application ID and namespace remain `io.github.ccch1mneyyy.dsh_app` (`app/android/app/build.gradle.kts:104,122`); side/run variants add `.test`/`.run` suffixes (`build.gradle.kts:23-36,123`).
+- Application ID and namespace remain `io.github.zhenwang1998.dsh_app` (`app/android/app/build.gradle.kts:104,122`); side/run variants add `.test`/`.run` suffixes (`build.gradle.kts:23-36,123`).
 - Existing workspace, runtime, conversation, provider, and secure-storage paths were not changed by this audit.
 - API keys remain in `flutter_secure_storage`; no key migration was introduced.
 - `AppMode` currently contains only `work`; stored legacy mode names that no longer exist fall back to `work` (`app/lib/state/app_mode_state.dart`). `SlimFeature` uses `asNameMap()` and ignores unknown stored names. No new migration code is present for removed companion/tavern preferences, so old keys are simply unread.

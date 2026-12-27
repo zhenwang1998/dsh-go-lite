@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
-PHONE = ROOT / "app" / "android" / "app" / "src" / "main" / "kotlin" / "io" / "github" / "ccch1mneyyy" / "dsh_app" / "phone"
+PHONE = ROOT / "app" / "android" / "app" / "src" / "main" / "kotlin" / "io" / "github" / "zhenwang1998" / "dsh_app" / "phone"
 
 
 class PhoneAuthorizationSourceTest(unittest.TestCase):

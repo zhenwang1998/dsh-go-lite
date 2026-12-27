@@ -74,11 +74,11 @@ const cron = (node, exec) => {
 };
 
 const launchd = node => {
-  const file = join(homedir(), 'Library', 'LaunchAgents', `io.github.ccch1mneyyy.${NAME}.plist`);
+  const file = join(homedir(), 'Library', 'LaunchAgents', `io.github.zhenwang1998.${NAME}.plist`);
   const text = script => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>Label</key><string>io.github.ccch1mneyyy.${NAME}</string>
+  <key>Label</key><string>io.github.zhenwang1998.${NAME}</string>
   <key>ProgramArguments</key><array><string>${xml(node)}</string><string>${xml(script)}</string></array>
   <key>RunAtLoad</key><true/>
 </dict></plist>

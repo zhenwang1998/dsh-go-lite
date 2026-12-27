@@ -41,9 +41,9 @@ void main() {
       expect(deepy.scale, 5);
       expect(deepy.pixelArt, isTrue);
       expect(deepy.canvas, const Size(52, 52));
-      expect(deepy.anchorX, 28);
-      expect(deepy.baseline, 48);
-      expect(deepy.contentBox, const Rect.fromLTWH(12, 26, 36, 22));
+      expect(deepy.anchorX, 26);
+      expect(deepy.baseline, 50);
+      expect(deepy.contentBox, const Rect.fromLTWH(16, 26, 20, 24));
     });
 
     test('cells sit in a grid of cols, cropped to box', () {
@@ -146,8 +146,8 @@ void main() {
       expect(girl.name, '鲸娘');
       expect(girl.scale, 1);
       expect(girl.canvas, const Size(69, 66));
-      expect(girl.anchorX, 35.5);
-      expect(girl.baseline, 60);
+      expect(girl.anchorX, 34.5);
+      expect(girl.baseline, 50);
       expect(girl.roam.name, 'swim');
       expect(girl.roamFacing, PetFacing.front);
       expect(girl.mirrorWalking(right: true), isFalse);

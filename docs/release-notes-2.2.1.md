@@ -23,7 +23,7 @@ Download `dsh-go-lite-2.2.1-arm64.apk` from the release assets. The APK is signe
 - Production signing certificate verification and APK signature verification were completed before publication and are recorded by the release workflow.
 - Physical-device validation has **not** been completed for this release.
 - Real 16 KB Android runtime validation has **not** been completed; static ELF/ZIP alignment checks are not a runtime test.
-- ABI: `arm64-v8a`. Package: `io.github.ccch1mneyyy.dsh_app`.
+- ABI: `arm64-v8a`.
 
 No GitHub account, token, or cloud product account is required to check for or download this release.
 

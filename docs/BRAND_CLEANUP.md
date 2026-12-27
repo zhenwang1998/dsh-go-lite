@@ -1,5 +1,8 @@
 # 品牌清理评估表
 
+> 2026-12-28 更新：3.0.0 已完成 B002（包名）、B003（品牌图形/启动图标）、B006–B009（桌宠与鲸鱼素材）等替换，原品牌美术已从仓库和 APK 移除并换成占位图，详见 [ASSETS.md](../ASSETS.md) 与 [NOTICE](../NOTICE)。许可证与必要的第三方署名保持不变。
+
+
 > 目标：让 DSH Go Lite 拥有独立名称、Logo、视觉、文案和社区入口，同时完整保留 AGPL-3.0、MIT 及第三方许可要求的版权、许可证和署名。
 >
 > **本阶段只评估，不清理、不删除任何品牌素材或文案。** 品牌清理与代码许可证清理不是一回事，详见文末「法律边界」。
@@ -21,7 +24,7 @@
 | 编号 | 项目 | 位置 / 范围 | 问题 | 许可 / 版权 | 风险 | 建议 | 状态 |
 |---|---|---|---|---|---|---|---|
 | B001 | 产品名称「DSH Go」 | `app/android/app/build.gradle.kts`（`appLabel`）、`app/lib/state/app_info.dart`（`name`/`wordmark`）、`app/lib/l10n/`、`README*.md`、`docs/` | 独立产品不应继续使用「DSH Go」作为品牌名 | `ASSETS.md` 明确名称不在 AGPL 范围 | 高 | 改为 DSH Go Lite 或项目所有者确定的新名称；保留必要上游来源说明 | PENDING |
-| B002 | Android 包名 / namespace | `app/android/app/build.gradle.kts`、`AndroidManifest.xml`、`io.github.ccch1mneyyy.dsh_app`（约 1,006 个文件引用） | 含原 GitHub 用户名；影响安装身份、升级、数据迁移与大量引用 | 代码为 AGPL；包名属于技术标识，不是可自由沿用的品牌 | 高 | **INVESTIGATE**：改名影响面大，建议功能确定后单独做迁移方案 | INVESTIGATE |
+| B002 | Android 包名 / namespace | `app/android/app/build.gradle.kts`、`AndroidManifest.xml`、`io.github.zhenwang1998.dsh_app`（约 1,006 个文件引用） | 含原 GitHub 用户名；影响安装身份、升级、数据迁移与大量引用 | 代码为 AGPL；包名属于技术标识，不是可自由沿用的品牌 | 高 | **INVESTIGATE**：改名影响面大，建议功能确定后单独做迁移方案 | INVESTIGATE |
 | B003 | 启动图标与品牌图形 | `app/assets/brand/glyph-*.svg`、`tile.svg`、`app/lib/ui/shell/brand_glyph.g.dart`、`app/android/.../res/mipmap-*/ic_launcher*`、`drawable/ic_launcher_*`、OHOS 图标 | 原品牌鱼尾/气泡标识 | 不在 AGPL 范围，版权归原作者 | 高 | REPLACE：设计独立图标与品牌图形；延迟到 UI/品牌阶段 | PENDING |
 | B004 | 启动页 / 启动画面 | `app/android/.../res/drawable/launch_background.xml`、`drawable-v21/launch_background.xml`、`launch_icon_none.xml`、`app/lib/ui/launch/whale_painter.dart`、`app/lib/ui/shell/brand_mark.dart` | 启动页与鲸鱼绘制使用原品牌视觉 | 品牌图形不在 AGPL；代码本身 AGPL | 中 | REPLACE：改用 Lite 独立启动视觉；保留上游代码许可 | PENDING |
 | B005 | README / 宣传展示素材 | `README*.md`、`docs/assets/hero-*.webp`、`f-*.webp`、`pet-*.gif`、`social-preview.png`、`qr-*.webp` | 原品牌首图、功能图、桌宠动图、社交预览、社群二维码 | `ASSETS.md`：仅可随仓库查看/转载介绍，不得用于自己发布的产品 | 高 | REMOVE/REPLACE：Lite 文档与商店素材使用独立图文；不要复制 | PENDING |

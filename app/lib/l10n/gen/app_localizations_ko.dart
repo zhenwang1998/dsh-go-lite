@@ -5390,7 +5390,7 @@ class L10nKo extends L10n {
   String get botsPets => '펫';
 
   @override
-  String get botsPetSource => 'DSH-TUI 제공';
+  String get botsPetSource => 'DSH Go Lite 제공';
 
   @override
   String get botsPetImport => '가져오기';
@@ -16349,7 +16349,7 @@ class L10nKo extends L10n {
   String get hubAbout => 'DSH Go Lite 정보';
 
   @override
-  String get hubAboutAuthor => 'DSH Go Lite 원작자';
+  String get hubAboutAuthor => 'DSH Go Lite 작성자';
 
   @override
   String get hubAboutWebsite => '개인 웹사이트';
@@ -16502,10 +16502,10 @@ class L10nKo extends L10n {
   String get easterEggBadgeVoyagerTitle => '원양 탐험가';
 
   @override
-  String get easterEggBadgeVoyagerDesc => 'chimneys.ai 해안을 다녀왔거나 먼 곳의 호스트를 연결했어요';
+  String get easterEggBadgeVoyagerDesc => 'DSH Go Lite 해안을 다녀왔거나 먼 곳의 호스트를 연결했어요';
 
   @override
-  String get easterEggBadgeVoyagerHint => '힌트: 위의 chimneys.ai를 둘러보거나 원격 호스트를 연결해 보세요';
+  String get easterEggBadgeVoyagerHint => '힌트: 위의 DSH Go Lite를 둘러보거나 원격 호스트를 연결해 보세요';
 
   @override
   String get easterEggBadgeWorkshopTitle => '워크숍 크리에이터';

@@ -95,7 +95,7 @@ flowchart LR
 |---|---|
 | Release | [**DSH Go Lite 2.2.1**](https://github.com/zhenwang1998/dsh-go-lite/releases/tag/v2.2.1) |
 | APK | `dsh-go-lite-2.2.1-arm64.apk` |
-| ABI / 包名 | `arm64-v8a` · `io.github.ccch1mneyyy.dsh_app` |
+| ABI / 包名 | `arm64-v8a` · `io.github.zhenwang1998.dsh_app` |
 | 版本 | `2.2.1`（`12230002`） |
 | 大小 | `276,042,958` bytes |
 | SHA-256 | `6aca24b4d3b63859067a7ac9cb8ac061f1f1d5da71b262e396931ab0fabdcd49` |
@@ -143,7 +143,7 @@ bash tooling/build-apk.sh -f arm64
 
 ## 📜 许可证与归属
 
-根目录代码使用 **AGPL-3.0**。品牌名称、标志与美术素材由 [ASSETS.md](ASSETS.md) 单独约束；第三方组件与声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。DSH Go Lite 是独立项目，不是 DeepSeek 官方产品，并保留对 `ccch1mneyyy` 与 DSH 项目的上游归属。
+根目录代码使用 **AGPL-3.0**。本版本基于 `ccch1mneyyy/dsh-Go` 修改，上游版权与来源声明保留在 [NOTICE](NOTICE)，修改内容也在其中注明。品牌与美术素材说明见 [ASSETS.md](ASSETS.md)；第三方组件与声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。DSH Go Lite 是独立项目，不是 DeepSeek 官方产品。
 
 <p align="center"><a href="https://github.com/deepseek-ai/deepseek-harness"><img alt="Powered by DSH" src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white"></a></p>
 

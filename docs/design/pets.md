@@ -1,7 +1,8 @@
 # dsh-go 宠物系统设计
 
 > 2026-10-25。本文是宠物系统实现规格的正式版，相对规格改过的地方集中列在 §12。
-> 素材：Deepy 小鲸鱼（Clawd on Desk 主题包）、鲸娘（序列帧），源文件在 `app/tool/pet_src/`，作者与授权见仓库根目录的 `ASSETS.md`。
+> 素材：Deepy 小鲸鱼、鲸娘（简单几何占位图），源文件在 `app/tool/pet_src/`，说明见仓库根目录的 `ASSETS.md`。
+> 3.0.0 起内置素材已替换为占位图；下文关于原素材画面与测量值的描述仅作格式和设计历史说明。
 
 ## 0. 结论
 
@@ -214,9 +215,9 @@ app/assets/pets/<id>/<anim>.png     # 序列帧图，默认单行横条；帧多
   "schema": 1,
   "id": "deepy-whale",
   "name": "Deepy 小鲸鱼",
-  "author": "DSH-TUI",
-  "license": "DSH-TUI 吉祥物，作者授权 dsh-go 使用",
-  "source": "DSH-TUI（Clawd on Desk 主题包 v1.0.0）",
+  "author": "Zhen Wang",
+  "license": "CC0-1.0 (simple placeholder art)",
+  "source": "Placeholder generated for DSH Go Lite",
   "pixelArt": true,
   "scale": 5,
   "canvas": {"w": 52, "h": 52},

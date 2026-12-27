@@ -139,7 +139,7 @@ The existing fail-closed Gradle behavior remains unchanged: missing key fields f
 - `gh release list` returned no public releases.
 - No existing public DSH Go Lite APK or signing certificate is available to verify.
 - No prior Lite signing certificate can be compared with this validation certificate.
-- Application ID remains `io.github.ccch1mneyyy.dsh_app`.
+- Application ID remains `io.github.zhenwang1998.dsh_app`.
 - A temporary validation certificate cannot establish production signing continuity.
 - The project is **not yet establishing or continuing a production DSH Go Lite signing identity**; that requires the repository owner's production key and first official release.
 - An upstream DSH Go signing key is not assumed reusable.
@@ -150,7 +150,7 @@ From `aapt2 dump badging` of the validation artifact:
 
 | Field | Value |
 |---|---|
-| Package | `io.github.ccch1mneyyy.dsh_app` |
+| Package | `io.github.zhenwang1998.dsh_app` |
 | Version name | `2.2.0` |
 | Version code | `12221027` (run `50951482552`) |
 | Application label | `DSH Go Lite` |

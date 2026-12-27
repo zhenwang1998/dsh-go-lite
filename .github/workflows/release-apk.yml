@@ -190,7 +190,7 @@ jobs:
         run: |
           set -euo pipefail
           apk="$OUT/$RELEASE_APK"
-          expected_package='io.github.ccch1mneyyy.dsh_app'
+          expected_package='io.github.zhenwang1998.dsh_app'
           expected_label='DSH Go Lite'
           expected_version="$VERSION_NAME"
           expected_fingerprint='7D:DF:CE:EA:A1:FE:B1:DC:ED:E0:20:C8:FF:FA:B5:EB:F6:7A:D4:A9:45:D7:8C:C4:D4:00:26:62:0F:C1:82:53'

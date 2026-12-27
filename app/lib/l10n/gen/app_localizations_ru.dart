@@ -5888,7 +5888,7 @@ class L10nRu extends L10n {
   String get botsPets => 'Питомцы';
 
   @override
-  String get botsPetSource => 'Из DSH-TUI';
+  String get botsPetSource => 'Из DSH Go Lite';
 
   @override
   String get botsPetImport => 'Импорт';
@@ -17956,10 +17956,10 @@ class L10nRu extends L10n {
   String get easterEggBadgeVoyagerTitle => 'Гость дальних берегов';
 
   @override
-  String get easterEggBadgeVoyagerDesc => 'Побывал у берегов chimneys.ai или подключил далёкий хост';
+  String get easterEggBadgeVoyagerDesc => 'Побывал у берегов DSH Go Lite или подключил далёкий хост';
 
   @override
-  String get easterEggBadgeVoyagerHint => 'Подсказка: откройте chimneys.ai выше или добавьте удалённый хост';
+  String get easterEggBadgeVoyagerHint => 'Подсказка: откройте DSH Go Lite выше или добавьте удалённый хост';
 
   @override
   String get easterEggBadgeWorkshopTitle => 'Творец Мастерской';

@@ -4,13 +4,31 @@
 
 > 历史说明：以下 2.2.0 及更早版本记录保留上游历史。其中 GitHub 登录、创意工坊、社区/论坛、品牌彩蛋、Gateway Relay、WebRTC 与云端账号/设备中心等能力已在 DSH Go Lite 清理中移除或不再作为当前功能承诺；当前能力以根目录 [README](../README.md) 为准。
 
+## 3.0.0 · 2026-12-28
+
+### 中文
+
+**品牌与安装身份更新。** 3.0.0 把 Android 包名改为 `io.github.zhenwang1998.dsh_app`，作者信息改为 Zhen Wang（`zhenwang1998`），仓库链接、更新源与分享链接统一指向 `zhenwang1998/dsh-go-lite`。包名变化意味着这是独立安装：**不能覆盖安装 2.2.x**，请先卸载旧版本；后续 3.x 版本继续使用同一生产签名密钥。
+
+**移除并替换上游品牌素材。** 不在 AGPL-3.0 授权范围内的原品牌标识、启动图标、桌宠（Deepy 小鲸鱼、小粉鱼、鲸娘）和鲸鱼尾巴图集已从仓库和 APK 移除，换成简单几何占位图；应用名称保留 **DSH Go Lite**。源码仍为 AGPL-3.0，上游来源与修改说明见根目录 [NOTICE](../NOTICE)，`LICENSE` 与 `THIRD_PARTY_NOTICES.md` 保留。
+
+**原有能力不变。** 本地 DSH Engine、对话、工具、MCP、技能、子代理、工作区、终端、手机操控、语音、本地插件、本地分享、SSH 与匿名 GitHub Releases 更新继续可用。
+
+### English
+
+**Identity and install update.** Version 3.0.0 changes the Android package to `io.github.zhenwang1998.dsh_app`, presents Zhen Wang (`zhenwang1998`) as the author, and points repository, update and share links at `zhenwang1998/dsh-go-lite`. The package change makes this a fresh install: **it cannot be installed over 2.2.x**; uninstall the old app first. Later 3.x releases keep the same production signing key.
+
+**Upstream brand artwork removed and replaced.** Brand glyphs, launcher icons, pet artwork (Deepy, Pink Fish, Whale Girl) and whale-tail sprites that are not covered by the AGPL-3.0 grant have been removed from the repository and APK and replaced with simple geometric placeholders. The app name remains **DSH Go Lite**. The source stays AGPL-3.0; the upstream source and modification notice is in [NOTICE](../NOTICE), with `LICENSE` and `THIRD_PARTY_NOTICES.md` retained.
+
+**Existing capabilities unchanged.** The local DSH Engine, chat, tools, MCP, skills, sub-agents, workspaces, terminal, phone control, speech, local plugins, local sharing, SSH and anonymous GitHub Releases updates remain available.
+
 ## 2.2.0 · 2026-12-20
 
 ### 中文
 
 这是 `2.1.2` 之后的一次重量级跨网协同与插件生态升级：为蜂巢带来零依赖自建盲中继、WebRTC P2P 直连升级、无需安装 DSH 的内置 DSH Remote 接入以及桌面端 SSH 蜂巢；原生插件协议升级至 **NA v1.5**，全面打通全接缝本体 UI 插槽、外部 Agent 对话页原生 UI 平权、离线轻沙箱画布与声明式主题包；并打通手机操控与插件 MCP 的多后端共享。
 
-如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下！
+如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/zhenwang1998/dsh-go-lite) 支持一下！
 
 #### 新功能
 
@@ -37,7 +55,7 @@
 
 This release follows `2.1.2` with major cross-network Agent Hive upgrades and a leap forward for the native plugin ecosystem: zero-dependency self-hosted blind relays with WebRTC P2P direct upgrades, built-in DSH Remote support without installing DSH, desktop SSH Hive hosting, the **NA v1.5** plugin expansion (full UI seams, external-agent UI parity, hooks/KV storage, offline sandbox canvases, and declarative theme packs), and multi-backend MCP sharing.
 
-If DSH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
+If DSH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/zhenwang1998/dsh-go-lite)!
 
 #### New Features
 
@@ -66,7 +84,7 @@ If DSH Go helps your workflow, please consider [giving the repository a Star on 
 
 这是 `2.1.1` 之后的一次体验精修与底层解耦更新：为 Windows 桌面端补齐一键安装器、四步首启向导与应用内自更新，彻底将 Agent 扫描与连接控制面从 `dsh web` 解耦，带来手机与桌面双端一致的默认启动项与蜂巢群管改名能力，并全新升级了单环水晶成员轮盘。
 
-如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下！
+如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/zhenwang1998/dsh-go-lite) 支持一下！
 
 #### 新功能
 
@@ -89,7 +107,7 @@ If DSH Go helps your workflow, please consider [giving the repository a Star on 
 
 This release follows `2.1.1` with major Desktop ergonomics, DSH decoupling, Hive management upgrades, and a redesigned radial member picker: a one-click Windows installer with a 4-step setup wizard and in-app auto-updater, per-host default startup agents across mobile and desktop, Hive room/member management with live custom renaming, and a crisp v2 single-ring Liquid Glass member dial.
 
-If DSH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
+If DSH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/zhenwang1998/dsh-go-lite)!
 
 #### New Features
 
@@ -114,7 +132,7 @@ If DSH Go helps your workflow, please consider [giving the repository a Star on 
 
 这是 `2.1.0` 之后的一次功能增强与全端稳定性更新：把自定义模型渠道与本地协议互转网关带给全部 Agent 后端，新增日/俄/西/韩四语界面与六语 README，大幅升级 Windows 桌面端剪贴板粘贴、文件拖拽上传与本机/WSL Agent CLI 扫描体验，并集中修复蜂巢协作、托管主机、远程 SSH 及 Android / iOS / 鸿蒙三端的多项核心稳定性问题。
 
-如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下！
+如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/zhenwang1998/dsh-go-lite) 支持一下！
 
 #### 新功能
 
@@ -142,7 +160,7 @@ If DSH Go helps your workflow, please consider [giving the repository a Star on 
 
 This release follows `2.1.0` with major workflow upgrades and cross-platform stability fixes: custom Model Channels with a local loopback protocol-translation gateway for all Agent backends, 4 new built-in UI languages (Japanese, Russian, Spanish, Korean) with six-language READMEs, clipboard paste & drag-and-drop uploads plus upgraded local/WSL CLI discovery on Windows Desktop, and targeted stability fixes across Agent Hive, managed hosts, SSH remotes, Android, iOS, and HarmonyOS.
 
-If DSH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
+If DSH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/zhenwang1998/dsh-go-lite)!
 
 #### New Features
 
@@ -174,7 +192,7 @@ If DSH Go helps your workflow, please consider [giving the repository a Star on 
 
 **什么是蜂巢 / 蜂群模式？** 在 `2.0.0` 打通多 Agent 后端的基础上，`2.1.0` 让不同引擎的 Agent 不再各自为战：无论是 **DSH**、**Claude Code**、**Codex** 还是各类 **ACP 智能体**，在蜂巢里彼此地位平等、没有固定中心总管——它们可以在同一台主机上，也可以**跨手机与多台电脑**直接互相提问、留言，甚至被你拉进同一个群里组成「蜂群」协同攻坚，而你在手机或电脑上能实时看到全过程、随时插话或拍板。
 
-如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下！
+如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/zhenwang1998/dsh-go-lite) 支持一下！
 
 #### 新功能
 
@@ -198,7 +216,7 @@ Welcome to **DSH Go `2.1.0`**! This release introduces two major milestones: **A
 
 **What is Agent Hive?** Building on `2.0.0`'s multi-backend foundation, `2.1.0` lets **DSH**, **Claude Code**, **Codex**, and **ACP agents** work together as peers with no single boss agent — on the same computer or **across your phone and multiple computers**. Agents can ask each other questions, leave notes, or join a shared room to tackle a goal as a coordinated swarm while you follow every step, steer the conversation, and stay in control of approvals.
 
-If DSH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
+If DSH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/zhenwang1998/dsh-go-lite)!
 
 #### New Features
 
@@ -222,7 +240,7 @@ If DSH Go helps your workflow, please consider [giving the repository a Star on 
 
 欢迎来到 **DSH Go `2.0.0`**！这是自项目诞生以来最具里程碑意义的一次大版本跨越：DSH Go 正式从「手机上的 DSH」进化为**随身多 Agent 控制台**——一套统一、丝滑的原生交互，同时驾驭 **DSH**、**Claude Code**、**Codex** 与各类 **ACP 智能体**，甚至无需在电脑预装 DSH 即可通过 SSH 一键部署后台独立主机；与此同时，内置引擎升级至 **DSH `0.3.0-rc.2`**，全平台灵动岛与通知体系、悬浮桌宠交互、第二轮全栈续航温控以及马达分级触感均迎来全面焕新。
 
-如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下，每一颗 Star 都是我们继续打磨的动力！
+如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/zhenwang1998/dsh-go-lite) 支持一下，每一颗 Star 都是我们继续打磨的动力！
 
 #### 新功能
 
@@ -261,13 +279,13 @@ If DSH Go helps your workflow, please consider [giving the repository a Star on 
 - **远程主机与多后端兼容加固。** Windows 远程主机托管启动全面改走 Git Bash，彻底规避命令行转义异常；旧版 Claude Code 兼容借用 MCP 服务，且单个后端启动失败不再影响整台主机运行；鸿蒙远程后台保活补齐 `submode` 并默认开启。
 - **日常对话与伴生细节修复。** 新建对话不再被失效的默认预设卡住，请求失败时可展开查看原始错误信息；切换模型后即时清理旧的伴生辅助能力缓存；读取不到自定义渠道时给出更准确的提示；strict 模式下新建记忆不再因空字符串可选参数失败。
 
-再次感谢大家一路以来的反馈与陪伴！如果你喜欢 `2.0.0` 带来的新体验，别忘了去 [GitHub 点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 或分享给身边的朋友～
+再次感谢大家一路以来的反馈与陪伴！如果你喜欢 `2.0.0` 带来的新体验，别忘了去 [GitHub 点一颗 Star](https://github.com/zhenwang1998/dsh-go-lite) 或分享给身边的朋友～
 
 ### English
 
 Welcome to **DSH Go `2.0.0`** — our biggest milestone release yet! DSH Go evolves from a mobile DSH client into a **unified mobile multi-agent workstation**: drive **DSH**, **Claude Code**, **Codex**, and **ACP agents** from the same native chat experience, and even deploy a standalone background Agent Host onto any computer over SSH without installing DSH first. Alongside multi-backend agents, `2.0.0` upgrades the bundled engine to **DSH `0.3.0-rc.2`** and delivers major upgrades across Live Activities & notifications, floating status pets, Round 2 thermal/battery performance, and hardware-aware haptics.
 
-If DSH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go) — every Star keeps us building!
+If DSH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/zhenwang1998/dsh-go-lite) — every Star keeps us building!
 
 #### New Features
 
@@ -306,13 +324,13 @@ If DSH Go helps your workflow, please consider [giving the repository a Star on 
 - **Remote & multi-backend reliability.** Windows SSH host bootstrap now runs cleanly through Git Bash; older Claude Code versions can use the borrowed MCP server without a failing backend taking down the host; HarmonyOS remote background keep-alive adds submode support and defaults to on.
 - **Everyday chat & companion fixes.** New chats are no longer blocked by stale default presets and let you expand raw error details on failure; switching models clears stale auxiliary capability caches; clearer custom provider errors; strict-mode memory creation handles empty optional parameters cleanly.
 
-Thank you for all your feedback and support — if you enjoy `2.0.0`, please [star us on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
+Thank you for all your feedback and support — if you enjoy `2.0.0`, please [star us on GitHub](https://github.com/zhenwang1998/dsh-go-lite)!
 
 ## 1.9.2 · 2026-12-14
 
 ### 中文
 
-这是 `1.9.1` 之后的修复版：远程连接切换网络后能自己恢复；升级后因残留锁起不来的剩余几种情况也能自动处理；MCP 服务器和连接器账号的设置全部搬进了 App。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下！
+这是 `1.9.1` 之后的修复版：远程连接切换网络后能自己恢复；升级后因残留锁起不来的剩余几种情况也能自动处理；MCP 服务器和连接器账号的设置全部搬进了 App。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/zhenwang1998/dsh-go-lite) 支持一下！
 
 #### 新功能
 
@@ -325,7 +343,7 @@ Thank you for all your feedback and support — if you enjoy `2.0.0`, please [st
 
 ### English
 
-A fix release following `1.9.1`: remote connections now recover on their own after a network switch, the remaining stale-lock cases that kept the engine from starting after an upgrade are handled automatically, and MCP server and connector account settings now live entirely in the app. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
+A fix release following `1.9.1`: remote connections now recover on their own after a network switch, the remaining stale-lock cases that kept the engine from starting after an upgrade are handled automatically, and MCP server and connector account settings now live entirely in the app. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/zhenwang1998/dsh-go-lite)!
 
 #### New Features
 
@@ -340,7 +358,7 @@ A fix release following `1.9.1`: remote connections now recover on their own aft
 
 ### 中文
 
-这是 `1.9.0` 之后的快速增强与稳定版本：在 App 原生界面补齐了自定义 MCP 服务器管理与 7 大官方连接器支持，并全面加固了升级至 DSH `0.3.0-rc.1` 后的配置迁移、安全恢复与手机操控体验。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下！
+这是 `1.9.0` 之后的快速增强与稳定版本：在 App 原生界面补齐了自定义 MCP 服务器管理与 7 大官方连接器支持，并全面加固了升级至 DSH `0.3.0-rc.1` 后的配置迁移、安全恢复与手机操控体验。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/zhenwang1998/dsh-go-lite) 支持一下！
 
 #### 新功能
 
@@ -355,7 +373,7 @@ A fix release following `1.9.1`: remote connections now recover on their own aft
 
 ### English
 
-A fast feature and stability update following `1.9.0`, bringing full native management for custom MCP servers and 7 official connectors alongside smoother DSH `0.3.0-rc.1` upgrade migration, one-tap safe recovery, and phone control resilience. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
+A fast feature and stability update following `1.9.0`, bringing full native management for custom MCP servers and 7 official connectors alongside smoother DSH `0.3.0-rc.1` upgrade migration, one-tap safe recovery, and phone control resilience. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/zhenwang1998/dsh-go-lite)!
 
 #### New Features
 
@@ -372,7 +390,7 @@ A fast feature and stability update following `1.9.0`, bringing full native mana
 
 ### 中文
 
-这是一次重磅大版本升级：DSH Go 正式全面适配 **DSH `0.3.0-rc.1`** 引擎，带来时间线与时间脉络、连接器与 MCP、远程执行主机、可视化交互卡片与 HTML 小应用、全屏编辑与按住说话、自定义对话字号以及「来过的日子」年度热力图等数十项新功能与深度体验打磨。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下，让更多人发现它！
+这是一次重磅大版本升级：DSH Go 正式全面适配 **DSH `0.3.0-rc.1`** 引擎，带来时间线与时间脉络、连接器与 MCP、远程执行主机、可视化交互卡片与 HTML 小应用、全屏编辑与按住说话、自定义对话字号以及「来过的日子」年度热力图等数十项新功能与深度体验打磨。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/zhenwang1998/dsh-go-lite) 支持一下，让更多人发现它！
 
 #### 新功能
 
@@ -393,7 +411,7 @@ A fast feature and stability update following `1.9.0`, bringing full native mana
 
 ### English
 
-This major release upgrades DSH Go across all platforms to **DSH `0.3.0-rc.1`**, bringing Timeline & Activity Stream controls, Connectors & MCP management, remote execution hosts, streaming interactive cards and in-chat HTML mini-apps, full-screen composer editing, push-to-talk dictation, custom chat font sizing, and a past-year conversation heatmap. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go) so more people can discover it!
+This major release upgrades DSH Go across all platforms to **DSH `0.3.0-rc.1`**, bringing Timeline & Activity Stream controls, Connectors & MCP management, remote execution hosts, streaming interactive cards and in-chat HTML mini-apps, full-screen composer editing, push-to-talk dictation, custom chat font sizing, and a past-year conversation heatmap. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/zhenwang1998/dsh-go-lite) so more people can discover it!
 
 #### New Features
 
@@ -416,7 +434,7 @@ This major release upgrades DSH Go across all platforms to **DSH `0.3.0-rc.1`**,
 
 ### 中文
 
-这一版迎来重磅升级：伙伴串门现在支持跨手机真实对聊并写进各自记忆，还带来「精简模式」、纸面鲸屿分享卡片、双源插件市场与双列创意工坊改版、对话轨迹直跳轮次、轻点消息查看时间以及官方渠道安全提示。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下，让更多人发现它！
+这一版迎来重磅升级：伙伴串门现在支持跨手机真实对聊并写进各自记忆，还带来「精简模式」、纸面鲸屿分享卡片、双源插件市场与双列创意工坊改版、对话轨迹直跳轮次、轻点消息查看时间以及官方渠道安全提示。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/zhenwang1998/dsh-go-lite) 支持一下，让更多人发现它！
 
 #### 新功能
 
@@ -425,7 +443,7 @@ This major release upgrades DSH Go across all platforms to **DSH `0.3.0-rc.1`**,
 - **纸面鲸屿卡片与更精致的 3D 盒庭界面。** 鲸屿分享卡片全新重绘为 3:4 纸面海报：双线边框与四角星标、衬线体小屋名与光影地平线、透明底立体盒庭剪影、每座主题小屋专属短句、带仓库二维码的齿孔邮票，以及底部 `@handle | 日期 | 相伴天数` 落款；内置 6 种主题纸色，分享面板中可自由切换。3D 盒庭界面同步精修为统一衬线标题、单行底部控件（机位预设与三款手绘光影图标）、浅色 Star 按钮与更柔和的加载过渡，截卡后自动恢复实时画面的泛光分辨率。
 - **双源插件市场与创意工坊双列改版。** 插件市场升级为互不阻塞的 **DSH Go 市场** 与 **社区目录** 双视图，覆盖 10 大分类、18 个多选标签并收录 113 款插件；新增安装量统计、点赞、多维度排序（默认 / 热门 / 最多安装 / 最多赞 / 最新）以及无需登录即可匿名参与的「大家怎么看」口碑短签，详情页清晰展示原生适配能力与风险标注。创意工坊焕新为双列视觉网格，支持分类排序、创作者里程碑徽章、**主题包免落盘全 App 实时预览**（退出自动还原、满意一键安装）以及离线也可导出的**桌搭分享码**。
 - **对话轨迹直跳聊天轮次与点消息看时间。** 对话详情的「轨迹」升级为轮次目录：每张轮次卡片显示开始时间，已结束轮次默认折叠、仅展开进行中的一轮；点卡片可直接跳回聊天里那一轮（支持自动加载更早历史并以落点高亮提示），点击右侧箭头区域可独立展开或收起步骤。聊天中轻点任意消息即可在下方展开它的发送时间（AI 回复同步显示模型名），再点收起，且不影响双击选词、长按选字与链接/按钮点击。
-- **官方下载渠道与防投毒提示页。** 首次启动与升级后新增「认准官方下载渠道」安全提示页，明确列出唯一官方 GitHub 仓库（`github.com/ccch1mneyyy/dsh-go`）、官方网站（`go.chimneys.ai`）与作者本人主页，提醒防范盗版站点与篡改安装包。
+- **官方下载渠道与防投毒提示页。** 首次启动与升级后新增「认准官方下载渠道」安全提示页，明确列出唯一官方 GitHub 仓库（`github.com/zhenwang1998/dsh-go-lite`）、官方网站（`go.chimneys.ai`）与作者本人主页，提醒防范盗版站点与篡改安装包。
 
 #### 体验优化与稳定加固
 
@@ -434,7 +452,7 @@ This major release upgrades DSH Go across all platforms to **DSH `0.3.0-rc.1`**,
 
 ### English
 
-This release introduces real cross-phone companion conversations with shared visit memories, alongside Slim Mode, redesigned paper-style Whale Island share cards, a dual-source Plugin Market and 2-column Creative Workshop, turn-jumping from Session Trajectory, tap-to-view message timestamps, and an official-channels safety notice. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go) so more people can discover it!
+This release introduces real cross-phone companion conversations with shared visit memories, alongside Slim Mode, redesigned paper-style Whale Island share cards, a dual-source Plugin Market and 2-column Creative Workshop, turn-jumping from Session Trajectory, tap-to-view message timestamps, and an official-channels safety notice. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/zhenwang1998/dsh-go-lite) so more people can discover it!
 
 #### New Features
 
@@ -443,7 +461,7 @@ This release introduces real cross-phone companion conversations with shared vis
 - **Paper-style Whale Island cards & refined 3D stage.** Share cards are redrawn as 3:4 paper posters with double frames and corner stars, a serif room title over a lighting horizon, a transparent-background 3D diorama cut-out, a per-room verse, a perforated QR-code stamp, and `@handle | date | days together` along the bottom, with 6 room-themed paper colourways selectable in the share sheet. The 3D stage adopts matching serif typography, a single-row dock (camera presets and three drawn lighting glyphs), a lighter Star button, and a calmer loading state, while restoring live bloom buffer sizing right after card capture.
 - **Dual-source Plugin Market & 2-column Creative Workshop.** The Plugin Market now separates **DSH Go Market** and **Community Catalog** into independent, non-blocking views across 10 categories, 18 multi-select tags, and 113 plugins, adding install counts, likes, sorting (Default / Popular / Most installed / Most liked / Newest), anonymous community tags (no login needed), and clear native capability badges and risk indicators. Creative Workshop gets a 2-column visual grid with category/sort filters, creator milestone badges, **zero-persistence full-app live theme preview** (auto-reverts on exit, or install directly), and offline-ready **setup share codes**.
 - **Jump from Trajectory to any chat turn & tap messages for timestamps.** Session Detail's Trajectory now acts as a turn directory: each card shows its start time, completed turns start collapsed while the active turn stays expanded, tapping a card jumps straight to that turn in chat (loading older history when needed with a brief arrival highlight), and the right-hand chevron expands or collapses steps independently. Tap any chat message to reveal or hide its timestamp (and model name for replies) without interfering with double-tap word selection, long-press selection, links, or code actions.
-- **Official download channels notice.** First launch and post-upgrade flows now display an official-channels safety page listing the sole official GitHub repository (`github.com/ccch1mneyyy/dsh-go`), official website (`go.chimneys.ai`), and author profiles to guard against fake sites and tampered builds.
+- **Official download channels notice.** First launch and post-upgrade flows now display an official-channels safety page listing the sole official GitHub repository (`github.com/zhenwang1998/dsh-go-lite`), official website (`go.chimneys.ai`), and author profiles to guard against fake sites and tampered builds.
 
 #### Improvements & Fixes
 
@@ -454,7 +472,7 @@ This release introduces real cross-phone companion conversations with shared vis
 
 ### 中文
 
-1.8.0 的修复版：只配了第三方模型也能用门廊和酒馆了，动态壁纸和伙伴小屋的显示也顺手理顺。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go)。
+1.8.0 的修复版：只配了第三方模型也能用门廊和酒馆了，动态壁纸和伙伴小屋的显示也顺手理顺。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/zhenwang1998/dsh-go-lite)。
 
 #### 修复
 
@@ -466,7 +484,7 @@ This release introduces real cross-phone companion conversations with shared vis
 
 ### English
 
-A fix release for 1.8.0: the Porch and the Tavern now work with only a third-party model set up, and the video wallpaper and companion room read cleanly. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go).
+A fix release for 1.8.0: the Porch and the Tavern now work with only a third-party model set up, and the video wallpaper and companion room read cleanly. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/zhenwang1998/dsh-go-lite).
 
 #### Fixes
 
@@ -480,7 +498,7 @@ A fix release for 1.8.0: the Porch and the Tavern now work with only a third-par
 
 ### 中文
 
-这是一次分量很足的大版本更新，带来伙伴「门廊」、3D 鲸屿藏品、小屋全记录玻璃球、Ubuntu 目录共享以及一轮覆盖超长对话、酒馆、高刷续航与界面质感的深度优化。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下，让更多人发现它！
+这是一次分量很足的大版本更新，带来伙伴「门廊」、3D 鲸屿藏品、小屋全记录玻璃球、Ubuntu 目录共享以及一轮覆盖超长对话、酒馆、高刷续航与界面质感的深度优化。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/zhenwang1998/dsh-go-lite) 支持一下，让更多人发现它！
 
 #### 新功能
 
@@ -497,11 +515,11 @@ A fix release for 1.8.0: the Porch and the Tavern now work with only a third-par
 - **聊天渐进模糊、自定义壁纸材质融合与全新动效细节。** 聊天顶 / 底栏（含新对话空态）改用 Impeller 连续着色器与羽化对齐，滚动时彻底消除消息边缘的模糊硬分界线；修复伙伴小屋底栏切换时液态滑块失效的问题；开启自定义壁纸时自动柔化卡片、行内代码、表格表头、提问输入框与工具/审批井表面，自然透出壁纸色调并保持清晰对比度；在 **设置 → 性能 → 动效细节** 新增可自由开关的克制动效，包括文字扫光、长按发送键弹簧展开玻璃工具栏、可选文字乱序解码（默认关闭）以及回底未读数字滚动与手绘打钩反馈；升级运行时安装页呼吸进度光环，并在升级或重置时隐藏首次引导步骤条。
 - **伙伴记忆、用量统计与多端稳定性加固。** 支持损坏记忆日志逐行恢复，在存储紧张、系统校时、编辑屏幕话术或流式生成中途停止（Gemini / OpenAI / Anthropic）时完整保留记忆与用量记录；优化 `tawcroot` 启动回退与缓存清理、ChatGPT 令牌刷新恢复、手机操控后台收尾清理，以及鸿蒙端本地附件持久化与桌面小组件状态同步。
 
-喜欢 1.8.0 的新功能和优化的话，别忘了去 [GitHub 点颗 Star](https://github.com/ccch1mneyyy/dsh-go) 或安利给身边的朋友，你的每一次支持都是我们持续打磨 DSH Go 的动力！
+喜欢 1.8.0 的新功能和优化的话，别忘了去 [GitHub 点颗 Star](https://github.com/zhenwang1998/dsh-go-lite) 或安利给身边的朋友，你的每一次支持都是我们持续打磨 DSH Go 的动力！
 
 ### English
 
-This is a major release packing nearly 200 updates — introducing the Companion Porch, 3D Whale Island collectibles, the adjustable full-log glass ball, Android Ubuntu SAF directory sharing, and a deep round of full-stack performance and visual polish. If DSH Go helps you out, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go) — it really helps more people discover the project!
+This is a major release packing nearly 200 updates — introducing the Companion Porch, 3D Whale Island collectibles, the adjustable full-log glass ball, Android Ubuntu SAF directory sharing, and a deep round of full-stack performance and visual polish. If DSH Go helps you out, please consider [giving the repository a Star on GitHub](https://github.com/zhenwang1998/dsh-go-lite) — it really helps more people discover the project!
 
 #### New
 
@@ -518,7 +536,7 @@ This is a major release packing nearly 200 updates — introducing the Companion
 - **Continuous progressive blur, wallpaper surface harmony & Motion details.** Switches chat top/bottom progressive blur (including the new-chat composer) to an Impeller continuous shader with aligned feathering to eliminate hard scroll seams; restores liquid pill sliding across companion room tabs; softens cards, inline code, table headers, recessed inputs, and tool/approval wells to blend harmoniously over custom wallpapers while keeping text crisp; adds configurable **Settings → Performance → Motion details** (Text Shimmer, long-press Send Expandable Toolbar, opt-in Text Scramble, rolling unread counters, and drawn-check feedback); and upgrades the runtime setup screen with a smooth breathing progress halo while hiding the first-run step bar during upgrades and resets.
 - **Companion memory, usage tracking & platform stability.** Adds line-by-line recovery for damaged memory journals and preserves memory logs, spoken screen history, and engine-reported usage across tight storage, clock adjustments, screen-line edits, and interrupted Gemini/OpenAI/Anthropic streams; refines `tawcroot` fallback and boot-cache teardown, ChatGPT token-rejection recovery, phone-control background cleanup, and HarmonyOS local attachment persistence and widget snapshot sync.
 
-If you enjoy 1.8.0, [starring DSH Go on GitHub](https://github.com/ccch1mneyyy/dsh-go) or sharing it with friends means a lot and keeps development going strong!
+If you enjoy 1.8.0, [starring DSH Go on GitHub](https://github.com/zhenwang1998/dsh-go-lite) or sharing it with friends means a lot and keeps development going strong!
 
 ## 1.7.0 · 2026-12-06
 
@@ -1320,7 +1338,7 @@ DSH Go 1.0.0 来了，这是第一个公开版本。它让你在 Android 手机�
 - **匿名使用统计**：只发送每天的使用次数和 App、系统版本等基本信息，不含对话、文件和账号；默认开启，在 设置 › 隐私与分享 随时关闭。
 - **图像与视频生成即将上线**：App 这边已经就绪，生成插件发布后即可在对话里使用。
 
-此前 0.9.x 各版本的详细改动见[更新日志](https://github.com/ccch1mneyyy/dsh-go/blob/HEAD/docs/changelog.md)。
+此前 0.9.x 各版本的详细改动见[更新日志](https://github.com/zhenwang1998/dsh-go-lite/blob/HEAD/docs/changelog.md)。
 
 ### English
 
@@ -1340,7 +1358,7 @@ What DSH Go does today:
 - **Anonymous usage stats:** only daily usage counts and basics like the app and Android version, never chats, files or accounts. On by default; turn it off any time in Settings › Privacy and sharing.
 - **Image and video generation is on its way:** the app side is ready, and it opens up in chats once the generation plugin is released.
 
-For the detailed history of the 0.9.x releases, see the [changelog](https://github.com/ccch1mneyyy/dsh-go/blob/HEAD/docs/changelog.md).
+For the detailed history of the 0.9.x releases, see the [changelog](https://github.com/zhenwang1998/dsh-go-lite/blob/HEAD/docs/changelog.md).
 
 ## 0.9.10 · 2026-10-30
 

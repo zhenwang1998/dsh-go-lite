@@ -9880,7 +9880,7 @@ abstract class L10n {
   /// No description provided for @botsPetSource.
   ///
   /// In zh, this message translates to:
-  /// **'来自 DSH-TUI'**
+  /// **'来自 DSH Go Lite'**
   String get botsPetSource;
 
   /// No description provided for @botsPetImport.
@@ -29858,7 +29858,7 @@ abstract class L10n {
   /// No description provided for @hubAboutAuthor.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go Lite 原作者'**
+  /// **'作者'**
   String get hubAboutAuthor;
 
   /// No description provided for @hubAboutWebsite.
@@ -30146,13 +30146,13 @@ abstract class L10n {
   /// No description provided for @easterEggBadgeVoyagerDesc.
   ///
   /// In zh, this message translates to:
-  /// **'造访过 chimneys.ai 海岸，或连接过远方主机'**
+  /// **'造访过 DSH Go Lite 海岸，或连接过远方主机'**
   String get easterEggBadgeVoyagerDesc;
 
   /// No description provided for @easterEggBadgeVoyagerHint.
   ///
   /// In zh, this message translates to:
-  /// **'线索：点开上方 chimneys.ai 逛逛，或连接一台远程主机'**
+  /// **'线索：点开上方 DSH Go Lite 逛逛，或连接一台远程主机'**
   String get easterEggBadgeVoyagerHint;
 
   /// No description provided for @easterEggBadgeWorkshopTitle.

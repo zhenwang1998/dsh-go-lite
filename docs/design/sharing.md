@@ -14,7 +14,7 @@
 | 载体 | 格式 | 用途 |
 |---|---|---|
 | App 深链 | `dshgo://share/<kind>?p=<code>` / `dshgo://share/profile?gist=<id>&c=<sum>` | App 间直接拉起导入（`kind`: `plugin` / `profile`） |
-| 网页落地页 | `https://ccch1mneyyy.github.io/dsh-go/share/#p=<code>`（兼容旧 `go.chimneys.ai/share/`、`go.dshtui.com/share/`） | 聊天软件转发预览并唤起 App |
+| 网页落地页 | `https://zhenwang1998.github.io/dsh-go-lite/share/#p=<code>`（兼容旧 `go.chimneys.ai/share/`、`go.dshtui.com/share/`） | 聊天软件转发预览并唤起 App |
 | 本地文件 | `*.dshgo`（`application/vnd.dshgo+json`） | 分享面板存文件、微信等工具转发 |
 
 - **安全不变量**：配置导出必须经 `settings_sanitizer.dart` 剥离全部 API Key / token / 凭据；对话分享导出必经脱敏器；导入覆盖本机配置前先建 `restore_point.dart` 还原点。

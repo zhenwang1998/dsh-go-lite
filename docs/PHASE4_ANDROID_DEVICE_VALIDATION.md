@@ -173,7 +173,7 @@ Status: **BLOCKED** — no installable build. F040 production code was not chang
 
 Static inspection only; no new permission was introduced.
 
-- Application ID: `io.github.ccch1mneyyy.dsh_app` (`app/android/app/build.gradle.kts`).
+- Application ID: `io.github.zhenwang1998.dsh_app` (`app/android/app/build.gradle.kts`).
 - `READ_CALENDAR` remains declared; `WRITE_CALENDAR` is not present.
 - Existing permissions and service declarations were not changed by Phase 4D.
 - Accessibility service, overlay service, foreground services, exported components, and their declared permissions were not changed.

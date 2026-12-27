@@ -18,14 +18,14 @@ class ProductIdentityTest(unittest.TestCase):
         self.assertIn('manifestPlaceholders["appLabel"]', build)
         self.assertIn('else -> "DSH Go Lite"', build)
         self.assertIn('sideBuild -> "DSH Go Lite 测试"', build)
-        self.assertIn('applicationId = "io.github.ccch1mneyyy.dsh_app"', build)
+        self.assertIn('applicationId = "io.github.zhenwang1998.dsh_app"', build)
         manifest = (MAIN / "AndroidManifest.xml").read_text(encoding="utf-8")
         self.assertIn('android:label="${appLabel}"', manifest)
         self.assertIn('android:icon="@mipmap/ic_launcher"', manifest)
         self.assertIn('android:roundIcon="@mipmap/ic_launcher_round"', manifest)
 
     def test_native_and_flutter_central_names(self):
-        strings = (MAIN / "kotlin" / "io" / "github" / "ccch1mneyyy" / "dsh_app" / "i18n" / "AppStrings.kt").read_text(encoding="utf-8")
+        strings = (MAIN / "kotlin" / "io" / "github" / "zhenwang1998" / "dsh_app" / "i18n" / "AppStrings.kt").read_text(encoding="utf-8")
         self.assertIn('const val APP_NAME = "DSH Go Lite"', strings)
         app_info = (LIB / "state" / "app_info.dart").read_text(encoding="utf-8")
         self.assertIn("static const name = 'DSH Go Lite';", app_info)

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "name": "Deepy 小鲸鱼",
-  "author": "Deepy whale fan theme",
+  "author": "Zhen Wang",
   "version": "1.0.0",
-  "description": "Pixel whale desktop pet for DeepSeek-powered agents — squishy, bouncy, 20 animations. Unofficial fan theme.",
+  "description": "Simple placeholder pet for DSH Go Lite.",
   "customization": {
     "petTint": true
   },
@@ -20,8 +20,8 @@
       "width": 32,
       "height": 22
     },
-    "centerX": 27,
-    "baselineY": 48.5,
+    "centerX": 26,
+    "baselineY": 50.5,
     "visibleHeightRatio": 0.4,
     "baselineBottomRatio": 0.05
   },

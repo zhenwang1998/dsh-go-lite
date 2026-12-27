@@ -5686,7 +5686,7 @@ class L10nEs extends L10n {
   String get botsPets => 'Mascotas';
 
   @override
-  String get botsPetSource => 'De DSH-TUI';
+  String get botsPetSource => 'De DSH Go Lite';
 
   @override
   String get botsPetImport => 'Importar';
@@ -17256,7 +17256,7 @@ class L10nEs extends L10n {
   String get hubAbout => 'Acerca de DSH Go Lite';
 
   @override
-  String get hubAboutAuthor => 'Autor original de DSH Go Lite';
+  String get hubAboutAuthor => 'Autor de DSH Go Lite';
 
   @override
   String get hubAboutWebsite => 'Sitio web personal';
@@ -17421,10 +17421,10 @@ class L10nEs extends L10n {
   String get easterEggBadgeVoyagerTitle => 'Viajero de alta mar';
 
   @override
-  String get easterEggBadgeVoyagerDesc => 'Visitaste la costa de chimneys.ai o conectaste un host lejano';
+  String get easterEggBadgeVoyagerDesc => 'Visitaste la costa de DSH Go Lite o conectaste un host lejano';
 
   @override
-  String get easterEggBadgeVoyagerHint => 'Pista: abre chimneys.ai arriba o conecta un host remoto';
+  String get easterEggBadgeVoyagerHint => 'Pista: abre DSH Go Lite arriba o conecta un host remoto';
 
   @override
   String get easterEggBadgeWorkshopTitle => 'Creador del Taller';

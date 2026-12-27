@@ -1,4 +1,4 @@
-// About DSH Go Lite: app information, the original author and personal profiles,
+// About DSH Go Lite: app information, the author and their GitHub profile,
 // then the brand mark, slogan and unofficial-app disclaimer.
 
 import 'dart:async';
@@ -66,26 +66,9 @@ class AboutPage extends ConsumerWidget {
             _authorLink(
               context,
               ref,
-              'about-author-website',
-              l10n.hubAboutWebsite,
-              AppInfo.authorWebsiteHost,
-              AppInfo.authorWebsiteUrl,
-            ),
-            _authorLink(
-              context,
-              ref,
-              'about-author-bilibili',
-              l10n.hubAboutBilibili,
-              AppInfo.authorBilibiliName,
-              AppInfo.authorBilibiliUrl,
-            ),
-            _authorLink(context, ref, 'about-author-x', l10n.hubAboutX, AppInfo.authorXHandle, AppInfo.authorXUrl),
-            _authorLink(
-              context,
-              ref,
               'about-author-github',
               l10n.hubAboutGithub,
-              '@${AppInfo.author}',
+              '@${AppInfo.authorGithubHandle}',
               AppInfo.authorGithubUrl,
             ),
           ],

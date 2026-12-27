@@ -56,7 +56,7 @@ This report records both what was changed and what could not be verified. No pro
 | CMake | `3.22.1` |
 | minSdk / targetSdk | `26` / `28` |
 | Node.js | `24.22.3` |
-| Application ID | `io.github.ccch1mneyyy.dsh_app` (unchanged) |
+| Application ID | `io.github.zhenwang1998.dsh_app` (unchanged) |
 
 - README lists these requirements explicitly.
 - `.github/workflows/ci.yml` verifies Flutter/JDK/Gradle with `python3 tooling/check_release_toolchain.py --skip-android-sdk` before Android JVM tests.
@@ -118,7 +118,7 @@ python3 tooling/release_assets.py --notes <notes.md> --delta-from 0
 ### Update replacement safety
 
 - Automatic update replacement was **not** enabled. No signing compatibility between upstream DSH Go and Lite was assumed.
-- The update installer's existing signature validation and package identity checks were not weakened. The application ID remains `io.github.ccch1mneyyy.dsh_app`.
+- The update installer's existing signature validation and package identity checks were not weakened. The application ID remains `io.github.zhenwang1998.dsh_app`.
 - Until a Lite release is published and its signing certificate is verified compatible with an installed release, update replacement must remain disabled/unproven. Existing installed data must not be replaced by an unverified upstream APK.
 - Update checks may still report “no release” while the Lite repository has no releases. This is expected and safer than falling back upstream.
 
@@ -316,7 +316,7 @@ A full tracked-tree `git grep` found no active production configuration that tar
 
 The local `publish-release.sh` dry run (`--github --dry-run --no-dl --no-latest --skip-verify`) printed `GitHub zhenwang1998/dsh-go-lite`, `--repo zhenwang1998/dsh-go-lite`, `routes: github`, and `dry run: nothing is uploaded`; it exited `0`. No public release or asset upload was performed.
 
-Automatic update replacement remains disabled/unproven: no Lite release exists, no signing continuity has been established, and the application ID remains `io.github.ccch1mneyyy.dsh_app`.
+Automatic update replacement remains disabled/unproven: no Lite release exists, no signing continuity has been established, and the application ID remains `io.github.zhenwang1998.dsh_app`.
 
 ### 11.7 16 KB native alignment — actual result
 

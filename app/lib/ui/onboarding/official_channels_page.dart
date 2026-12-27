@@ -1,6 +1,6 @@
 // First-launch & post-upgrade anti-piracy notice: lists the only official
-// download channels (GitHub repository and author profiles) alongside the
-// author's own profiles, and warns against third-party downloads or repacks.
+// download channels (GitHub repository) alongside the author's GitHub profile,
+// and warns against third-party downloads or repacks.
 
 import 'dart:async';
 
@@ -71,25 +71,9 @@ class OfficialChannelsPage extends ConsumerWidget {
               _channelTile(
                 context,
                 ref,
-                key: 'official-channel-bilibili',
-                title: l10n.hubAboutBilibili,
-                subtitle: AppInfo.authorBilibiliName,
-                url: AppInfo.authorBilibiliUrl,
-              ),
-              _channelTile(
-                context,
-                ref,
-                key: 'official-channel-x',
-                title: l10n.hubAboutX,
-                subtitle: AppInfo.authorXHandle,
-                url: AppInfo.authorXUrl,
-              ),
-              _channelTile(
-                context,
-                ref,
                 key: 'official-channel-author-github',
                 title: l10n.hubAboutGithub,
-                subtitle: '@${AppInfo.author}',
+                subtitle: '@${AppInfo.authorGithubHandle}',
                 url: AppInfo.authorGithubUrl,
               ),
             ],

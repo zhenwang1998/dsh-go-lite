@@ -43,7 +43,7 @@ from lite_release import PRODUCT_NAME, REPO
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FLAVORS = ("arm64", "x64")
 FLAVOR_ABI = {"arm64": "arm64-v8a", "x64": "x86_64"}
-CHANNEL_PACKAGES = {"release": "io.github.ccch1mneyyy.dsh_app", "run": "io.github.ccch1mneyyy.dsh_app.run"}
+CHANNEL_PACKAGES = {"release": "io.github.zhenwang1998.dsh_app", "run": "io.github.zhenwang1998.dsh_app.run"}
 CHANNEL_PREFIX = {"release": "dsh-go-lite", "run": "dsh-run"}
 CHANNEL_TITLE = {"release": PRODUCT_NAME, "run": "DSH Run"}
 VERSION_RE = re.compile(r"^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+(\d+))?$")

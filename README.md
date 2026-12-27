@@ -95,7 +95,7 @@ flowchart LR
 |---|---|
 | Release | [**DSH Go Lite 2.2.1**](https://github.com/zhenwang1998/dsh-go-lite/releases/tag/v2.2.1) |
 | APK | `dsh-go-lite-2.2.1-arm64.apk` |
-| ABI / package | `arm64-v8a` · `io.github.ccch1mneyyy.dsh_app` |
+| ABI / package | `arm64-v8a` · `io.github.zhenwang1998.dsh_app` |
 | Version | `2.2.1` (`12230002`) |
 | Size | `276,042,958` bytes |
 | SHA-256 | `6aca24b4d3b63859067a7ac9cb8ac061f1f1d5da71b262e396931ab0fabdcd49` |
@@ -143,7 +143,7 @@ bash tooling/build-apk.sh -f arm64
 
 ## 📜 License & attribution
 
-Root code is licensed under **AGPL-3.0**. Brand assets, names and logos are governed separately by [ASSETS.md](ASSETS.md); third-party components and notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). DSH Go Lite is an independent project, not an official DeepSeek product, and retains upstream attribution to `ccch1mneyyy` and the DSH project.
+Root code is licensed under **AGPL-3.0**. This release is a modified version of `ccch1mneyyy/dsh-Go`; the upstream copyright and source attribution are retained in [NOTICE](NOTICE), and the modifications are marked there. Brand assets are described in [ASSETS.md](ASSETS.md); third-party components and notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). DSH Go Lite is an independent project, not an official DeepSeek product.
 
 <p align="center"><a href="https://github.com/deepseek-ai/deepseek-harness"><img alt="Powered by DSH" src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white"></a></p>
 

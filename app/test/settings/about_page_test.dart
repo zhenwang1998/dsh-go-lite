@@ -21,10 +21,7 @@ class _FixedUpdate extends AppUpdateController {
 }
 
 const _profiles = [
-  ('about-author-website', 'https://chimneys.ai'),
-  ('about-author-bilibili', 'https://b23.tv/9WBns6Y'),
-  ('about-author-x', 'https://x.com/cccch1mneyyyy'),
-  ('about-author-github', 'https://github.com/ccch1mneyyy'),
+  ('about-author-github', 'https://github.com/zhenwang1998'),
 ];
 
 void main() {
@@ -101,14 +98,8 @@ void main() {
         final authorHeading = find.text(l10n.hubAboutAuthor);
         await scrollIntoView(tester, authorHeading);
         expect(authorHeading, findsOneWidget);
-        expect(find.text('ccch1mneyyy'), findsOneWidget);
-        expect(find.text('chimneys.ai'), findsOneWidget);
-        expect(find.text('ccchimneyyy'), findsOneWidget);
-        expect(find.text('@cccch1mneyyyy'), findsOneWidget);
-        expect(find.text('@ccch1mneyyy'), findsOneWidget);
-        expect(find.text(l10n.hubAboutWebsite), findsOneWidget);
-        expect(find.text(l10n.hubAboutBilibili), findsOneWidget);
-        expect(find.text(l10n.hubAboutX), findsOneWidget);
+        expect(find.text('Zhen Wang'), findsOneWidget);
+        expect(find.text('@zhenwang1998'), findsOneWidget);
         expect(find.text(l10n.hubAboutGithub), findsOneWidget);
 
         for (final (key, _) in _profiles) {
@@ -134,7 +125,7 @@ void main() {
     expect(opened.map((uri) => uri.toString()), _profiles.map((profile) => profile.$2));
   });
 
-  testWidgets('no browser copies the original B23 URL and reports it', (tester) async {
+  testWidgets('no browser copies the GitHub URL and reports it', (tester) async {
     String? clipboard;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       if (call.method == 'Clipboard.setData') clipboard = (call.arguments as Map)['text'] as String?;
@@ -143,8 +134,8 @@ void main() {
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
     opener = (_) async => false;
     await pump(tester);
-    await tap(tester, 'about-author-bilibili');
-    expect(clipboard, 'https://b23.tv/9WBns6Y');
+    await tap(tester, 'about-author-github');
+    expect(clipboard, 'https://github.com/zhenwang1998');
     expect(find.text('没能打开浏览器，网址已复制'), findsOneWidget);
   });
 
@@ -156,7 +147,7 @@ void main() {
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
     opener = (_) async => throw PlatformException(code: 'no-browser');
     await pump(tester, locale: AppLocale.en);
-    await tap(tester, 'about-author-x');
+    await tap(tester, 'about-author-github');
     expect(find.text(lookupL10n(AppLocale.en).stateBrowserOpenFailed), findsOneWidget);
     expect(find.text(lookupL10n(AppLocale.en).shellBrowserUrlCopied), findsNothing);
     expect(tester.takeException(), isNull);

@@ -29,7 +29,7 @@ Phase 4D PR [#6](https://github.com/zhenwang1998/dsh-go-lite/pull/6) was verifie
 |---|---|
 | Product name | **DSH Go Lite** |
 | Description | Android Native AI Agent Client |
-| Application ID | `io.github.ccch1mneyyy.dsh_app` (unchanged) |
+| Application ID | `io.github.zhenwang1998.dsh_app` (unchanged) |
 | Repository | `zhenwang1998/dsh-go-lite` |
 | Update repository | `zhenwang1998/dsh-go-lite` |
 | Stable channel | `latest` |
@@ -99,7 +99,7 @@ The product is DSH Go Lite. The `DSH` wordmark glyph is retained as the engine/b
 
 - `gh release list` returned no public releases for the repository, although historical tags exist.
 - There is no published APK/signing certificate to compare against a new Phase 4E package.
-- Application ID remains `io.github.ccch1mneyyy.dsh_app`; no package-manager upgrade path can be verified without a prior signed package and a matching signing identity.
+- Application ID remains `io.github.zhenwang1998.dsh_app`; no package-manager upgrade path can be verified without a prior signed package and a matching signing identity.
 - Automatic update installation remains disabled; production signing and signing continuity are blocked.
 - No application ID change was made to force compatibility.
 

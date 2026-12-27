@@ -33,7 +33,7 @@ def load() -> dict:
     for key in ("downloadOrigin", "feedUrl"):
         if not isinstance(config.get(key), str):
             raise ValueError(f"{CONFIG}: {key} must be a string")
-        if config[key].startswith("https://dl.chimneys.ai") or config[key].startswith("https://github.com/ccch1mneyyy/dsh-go"):
+        if config[key].startswith("https://dl.chimneys.ai") or config[key].startswith("https://github.com/zhenwang1998/dsh-go-lite"):
             raise ValueError(f"{CONFIG}: {key} must not point at the retired upstream deployment")
     return config
 

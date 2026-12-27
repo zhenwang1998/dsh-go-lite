@@ -5372,7 +5372,7 @@ class L10nZh extends L10n {
   String get botsPets => '宠物';
 
   @override
-  String get botsPetSource => '来自 DSH-TUI';
+  String get botsPetSource => '来自 DSH Go Lite';
 
   @override
   String get botsPetImport => '导入';
@@ -16287,7 +16287,7 @@ class L10nZh extends L10n {
   String get hubAbout => '关于 DSH Go Lite';
 
   @override
-  String get hubAboutAuthor => 'DSH Go Lite 原作者';
+  String get hubAboutAuthor => '作者';
 
   @override
   String get hubAboutWebsite => '个人网站';
@@ -16439,10 +16439,10 @@ class L10nZh extends L10n {
   String get easterEggBadgeVoyagerTitle => '远海造访者';
 
   @override
-  String get easterEggBadgeVoyagerDesc => '造访过 chimneys.ai 海岸，或连接过远方主机';
+  String get easterEggBadgeVoyagerDesc => '造访过 DSH Go Lite 海岸，或连接过远方主机';
 
   @override
-  String get easterEggBadgeVoyagerHint => '线索：点开上方 chimneys.ai 逛逛，或连接一台远程主机';
+  String get easterEggBadgeVoyagerHint => '线索：点开上方 DSH Go Lite 逛逛，或连接一台远程主机';
 
   @override
   String get easterEggBadgeWorkshopTitle => '工坊创作者';

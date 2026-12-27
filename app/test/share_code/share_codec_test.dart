@@ -212,7 +212,7 @@ void main() {
       expect(ShareLink.parse(Uri.parse('dshgo://forum/auth?p=a.b')), isNull);
       expect(ShareLink.parse(Uri.parse('https://evil.example/dsh-go/share/#p=a.b')), isNull);
       expect(ShareLink.parse(Uri.parse('dshgo://share/plugin')), isNull);
-      expect(isLandingUri(Uri.parse('https://ccch1mneyyy.github.io/dsh-go/sharer/')), isFalse);
+      expect(isLandingUri(Uri.parse('https://zhenwang1998.github.io/dsh-go-lite/sharer/')), isFalse);
     });
 
     test('finds the link in a pasted message', () {

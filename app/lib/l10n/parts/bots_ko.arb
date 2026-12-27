@@ -316,7 +316,7 @@
   "botsPetPinkFish": "분홍 물고기",
   "botsPetNone": "표시 안 함",
   "botsPets": "펫",
-  "botsPetSource": "DSH-TUI 제공",
+  "botsPetSource": "DSH Go Lite 제공",
   "botsPetImport": "가져오기",
   "botsPetImportHint": "나만의 픽셀 펫을 불러올 수 있어요. pack.json과 PNG 프레임 시트가 담긴 ZIP 파일이며 형식은 저장소의 docs/design/pets.md를 참고하세요. 가져온 펫을 길게 눌러 삭제할 수 있어요.",
   "botsPetMake": "AI로 펫 만들기",

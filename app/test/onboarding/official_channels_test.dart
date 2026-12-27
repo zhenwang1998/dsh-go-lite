@@ -25,9 +25,7 @@ import 'parallel_setup_support.dart';
 
 const _expectedLinks = [
   ('official-channel-github', 'https://github.com/zhenwang1998/dsh-go-lite'),
-  ('official-channel-bilibili', 'https://b23.tv/9WBns6Y'),
-  ('official-channel-x', 'https://x.com/cccch1mneyyyy'),
-  ('official-channel-author-github', 'https://github.com/ccch1mneyyy'),
+  ('official-channel-author-github', 'https://github.com/zhenwang1998'),
 ];
 
 void main() {
@@ -252,16 +250,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('all 4 official and author channel links open expected URLs and continue fires callback', (tester) async {
+    testWidgets('official and author channel links open expected URLs and continue fires callback', (tester) async {
       var continued = 0;
       await pumpPage(tester, onContinue: () => continued++);
 
       expect(find.text('认准官方下载渠道'), findsOneWidget);
       expect(find.textContaining('盗版网站'), findsOneWidget);
       expect(find.text('github.com/zhenwang1998/dsh-go-lite'), findsOneWidget);
-      expect(find.text('ccchimneyyy'), findsOneWidget);
-      expect(find.text('@cccch1mneyyyy'), findsOneWidget);
-      expect(find.text('@ccch1mneyyy'), findsOneWidget);
+      expect(find.textContaining('Zhen Wang'), findsOneWidget);
+      expect(find.text('@zhenwang1998'), findsOneWidget);
 
       for (final (key, url) in _expectedLinks) {
         final finder = find.byKey(ValueKey(key));

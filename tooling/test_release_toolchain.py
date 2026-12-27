@@ -17,7 +17,7 @@ class ReleaseToolchainTest(unittest.TestCase):
         self.assertEqual(CONFIG["buildTools"], "36.0.0")
         self.assertEqual(CONFIG["ndk"], "28.2.13676358")
         self.assertEqual(CONFIG["cmake"], "3.22.1")
-        self.assertEqual(CONFIG["applicationId"], "io.github.ccch1mneyyy.dsh_app")
+        self.assertEqual(CONFIG["applicationId"], "io.github.zhenwang1998.dsh_app")
 
     def test_gradle_wrapper_pins_the_distribution_and_checksum(self):
         properties = (ROOT / "app/android/gradle/wrapper/gradle-wrapper.properties").read_text(encoding="utf-8")

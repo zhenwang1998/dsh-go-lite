@@ -7,21 +7,21 @@
 
 | 项 | 当前值 | 位置 |
 |---|---|---|
-| applicationId / namespace | `io.github.ccch1mneyyy.dsh_app` | `app/android/app/build.gradle.kts` |
+| applicationId / namespace | `io.github.zhenwang1998.dsh_app` | `app/android/app/build.gradle.kts` |
 | App 显示名 | `DSH Go Lite`（测试构建为 `DSH Go Lite 测试`，Run 构建为 `DSH Run`） | `app/android/app/build.gradle.kts` 的 `manifestPlaceholders["appLabel"]` |
 | minSdk | 26（Android 8.0） | `app/android/app/build.gradle.kts` |
 | targetSdk | 28（为允许 rootfs 内二进制执行而保留） | `app/android/app/build.gradle.kts` |
 | compileSdk | 跟随 Flutter | `app/android/app/build.gradle.kts` |
 | ABI flavor | `arm64`（arm64-v8a）、`x64`（x86_64） | `productFlavors` |
-| 版本 | `2.2.1+1`（版本码由构建脚本按分钟生成） | `app/pubspec.yaml`、`tooling/build-apk.sh` |
+| 版本 | `3.0.0+1`（版本码由构建脚本按分钟生成） | `app/pubspec.yaml`、`tooling/build-apk.sh` |
 | Kotlin 源文件 | main 470、test 507、androidTest 11 | `app/android/app/src/` |
 | 核心原生依赖 | ONNX Runtime 1.27.0、ML Kit 中文 OCR 16.0.1、xz 1.10、Shizuku API/Provider 13.1.5、libadb-android 3.1.1、Conscrypt 2.8.0、BouncyCastle 1.81、AndroidX WebKit 1.15.0、Media3 ExoPlayer 1.8.0 | `app/android/app/build.gradle.kts` |
 
 ## 2. Flutter 引擎与插件注册
 
-入口：`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/DshFlutterEngine.kt`
+入口：`app/android/app/src/main/kotlin/io/github/zhenwang1998/dsh_app/DshFlutterEngine.kt`
 
-`DshFlutterEngine` 是单例缓存引擎，注册了 34 个 Flutter 插件（另有 `io.github.ccch1mneyyy.dsh_app/remote_background` MethodChannel）：
+`DshFlutterEngine` 是单例缓存引擎，注册了 34 个 Flutter 插件（另有 `io.github.zhenwang1998.dsh_app/remote_background` MethodChannel）：
 
 - 核心：`RuntimePlugin`、`PhonePlugin`、`RootPlugin`、`NotifyPlugin`、`FilesPlugin`、`LinksPlugin`、`UpdatePlugin`、`VoicePlugin`、`SharePlugin`、`ShortcutsPlugin`
 - 系统/媒体：`DiagnosticsPlugin`、`MediaPlugin`、`MediaVideoPlugin`、`LauncherIconPlugin`、`DynamicColorPlugin`、`FeelPlugin`、`PerformancePlugin`、`PetOverlayPlugin`、`IslandsPlugin`、`NativeMediaPlugin`、`NativeFilesPlugin`、`WebFilesPlugin`、`UsagePlugin`
@@ -72,7 +72,7 @@
 
 **核心/共享：** `dsh/app`、`dsh/runtime`、`dsh/runtime/events`、`dsh/files`、`dsh/media`、`dsh/media_video`、`dsh/native-files`、`dsh/native-media`、`dsh/native-media/events`、`dsh/web-files`、`dsh/notify`、`dsh/notify/actions`、`dsh/notify/taps`、`dsh/links`、`dsh/share`、`dsh/shortcuts`、`dsh/launch`、`dsh/launch_clip`、`dsh/launcher_icon`、`dsh/picture_shortcut`、`dsh/islands`、`dsh/performance`、`dsh/performance/events`、`dsh/diagnostics`、`dsh/usage`、`dsh/voice`、`dsh/voice/events`、`dsh/speech`、`dsh/feel`
 
-**Android 专有/特权：** `dsh/phone`、`dsh/phone/events`、`dsh/phone/preview`、`dsh/phone/operator`、`dsh/phone/trace`、`dsh/phone/settings_observing`、`dsh/update`、`dsh/root`、`dsh/root/events`、`dsh/pet_overlay`、`dsh/dynamic_color`、`dsh/companion`、`dsh/companion/always_on`、`dsh/companion_embeddings`、`dsh/companion_maps`、`dsh/companion_reminders`、`dsh/companion_screen/state`、`dsh/companion_widget`、`dsh/companion_voice`、`io.github.ccch1mneyyy.dsh_app/remote_background`
+**Android 专有/特权：** `dsh/phone`、`dsh/phone/events`、`dsh/phone/preview`、`dsh/phone/operator`、`dsh/phone/trace`、`dsh/phone/settings_observing`、`dsh/update`、`dsh/root`、`dsh/root/events`、`dsh/pet_overlay`、`dsh/dynamic_color`、`dsh/companion`、`dsh/companion/always_on`、`dsh/companion_embeddings`、`dsh/companion_maps`、`dsh/companion_reminders`、`dsh/companion_screen/state`、`dsh/companion_widget`、`dsh/companion_voice`、`io.github.zhenwang1998.dsh_app/remote_background`
 
 > 仅 iOS/OHOS/桌面使用、Android 未注册的 Dart 通道包括 `dsh/guest`、`dsh/guest/events`、`dsh/phone_link`、`dsh/phone_link/events`、`dsh/startup`、`dsh/attachment-files`、`dsh/authorized-workspaces`、`dsh/paste`、`dsh/secrets`、`dsh/streaming_asr`、`dsh/windows` 等。删除非 Android 平台时需同步清理这些 Dart 通道与条件分支。
 

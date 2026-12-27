@@ -316,7 +316,7 @@
   "botsPetPinkFish": "ピンクの魚",
   "botsPetNone": "表示しない",
   "botsPets": "ペット",
-  "botsPetSource": "DSH-TUI より",
+  "botsPetSource": "DSH Go Lite より",
   "botsPetImport": "インポート",
   "botsPetImportHint": "独自のピクセルペットをインポートできます：pack.json と連番 PNG を含む zip（書式はリポジトリの docs/design/pets.md を参照）。インポートしたペットは長押しで削除できます。",
   "botsPetMake": "AI にペットを作ってもらう",

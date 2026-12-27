@@ -316,7 +316,7 @@
   "botsPetPinkFish": "Розовая рыбка",
   "botsPetNone": "Не показывать",
   "botsPets": "Питомцы",
-  "botsPetSource": "Из DSH-TUI",
+  "botsPetSource": "Из DSH Go Lite",
   "botsPetImport": "Импорт",
   "botsPetImportHint": "Импортируйте своего пиксельного питомца: ZIP-архив с pack.json и спрайт-листами PNG; формат описан в docs/design/pets.md в репозитории. Удерживайте импортированного питомца для удаления.",
   "botsPetMake": "Создать питомца с ИИ",

@@ -1,0 +1,25 @@
+DSH Go Lite
+Copyright (C) 2026 Zhen Wang
+
+This program is a modified version of the DSH Go project
+(https://github.com/ccch1mneyyy/dsh-Go), which is licensed under the
+GNU Affero General Public License, version 3 (AGPL-3.0).
+
+The original work is Copyright (C) ccch1mneyyy and its contributors.
+The upstream source remains available at the URL above.
+
+Modifications for DSH Go Lite 3.0.0 include:
+- changed the Android application ID / namespace to
+  io.github.zhenwang1998.dsh_app and updated the repository identity and
+  author profile links;
+- removed upstream brand artwork, mascot artwork and the whale-tail image
+  assets that are not covered by the AGPL-3.0 grant, and replaced them with
+  simple geometric placeholder artwork generated for this release;
+- updated the version to 3.0.0 and refreshed release metadata.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the LICENSE file for the full AGPL-3.0 terms.
+
+Third-party components retain their own licenses and notices; see
+THIRD_PARTY_NOTICES.md. Brand artwork terms are described in ASSETS.md.

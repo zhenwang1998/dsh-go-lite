@@ -14,7 +14,7 @@ import 'share_models.dart';
 /// The static landing page (site/share/) for local share codes
 /// (docs/design/sharing.md). App Links would also need the manifest and an
 /// assetlinks.json on that domain.
-const _shareHostOrigin = 'https://ccch1mneyyy.github.io/dsh-go';
+const _shareHostOrigin = 'https://zhenwang1998.github.io/dsh-go-lite';
 const shareLandingUrl = '$_shareHostOrigin/share/';
 
 /// Previous landing addresses that the app still reads.

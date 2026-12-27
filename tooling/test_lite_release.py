@@ -33,14 +33,14 @@ class LiteReleaseIdentityTest(unittest.TestCase):
         self.assertIn("import 'lite_release.g.dart';", text)
         self.assertIn("const updateRepo = liteReleaseSlug;", text)
         self.assertIn("const updateDownloadOrigin = liteReleaseDownloadOrigin;", text)
-        self.assertNotIn("ccch1mneyyy/dsh-go", text)
+        self.assertNotIn("ccch1mneyyy/dsh-Go", text)
         self.assertNotIn("const updateDownloadOrigin = 'https://dl.chimneys.ai'", text)
 
     def test_publish_script_reads_the_same_identity(self):
         text = (ROOT / "tooling" / "release" / "scripts" / "publish-release.sh").read_text(encoding="utf-8")
         self.assertIn("python3 -I ../lite_release.py --repo", text)
-        self.assertNotIn("REPO=ccch1mneyyy/dsh-go", text)
-        self.assertNotIn("ccch1mneyyy/dsh-go", text)
+        self.assertNotIn("REPO=zhenwang1998/dsh-go-lite", text)
+        self.assertNotIn("ccch1mneyyy/dsh-Go", text)
 
     def test_legacy_feed_is_not_a_default_configuration(self):
         wrangler = (ROOT / "tooling" / "release" / "wrangler.jsonc").read_text(encoding="utf-8")
