@@ -32,7 +32,7 @@ Android-first · Local-first · Core-first</p>
 > **一个 APK。一个真正的 Agent 工作区。不强制登录产品账号。**  
 > DSH Go Lite 把 DSH Engine、工具调用、MCP、技能、子代理、工作区、终端、Android 手机操控和像素宠物装进一个原生 Android 客户端。
 
-最新正式**生产签名**版本是 **v3.0.0** — [立即下载](https://github.com/zhenwang1998/dsh-go-lite/releases/latest) · [发布说明](docs/release-notes-3.0.0.md)。
+最新正式**生产签名**版本是 **v3.0.1** — [立即下载](https://github.com/zhenwang1998/dsh-go-lite/releases/latest) · [发布说明](docs/release-notes-3.0.1.md)。
 
 ## ✨ 精华
 
@@ -89,21 +89,21 @@ flowchart LR
 - iOS、Windows、Linux 与鸿蒙客户端。
 - 已退役的 `dl.chimneys.ai` 默认更新源。
 
-## 📦 版本 v3.0.0
+## 📦 版本 v3.0.1
 
 | | |
 |---|---|
-| Release | [**DSH Go Lite 3.0.0**](https://github.com/zhenwang1998/dsh-go-lite/releases/tag/v3.0.0) |
-| APK | `dsh-go-lite-3.0.0-arm64.apk` |
+| Release | [**DSH Go Lite 3.0.1**](https://github.com/zhenwang1998/dsh-go-lite/releases/tag/v3.0.1) |
+| APK | `dsh-go-lite-3.0.1-arm64.apk` |
 | ABI / 包名 | `arm64-v8a` · `io.github.zhenwang1998.dsh_app` |
-| 版本 | `3.0.0`（`12280153`） |
-| 大小 | `273,156,910` bytes |
-| SHA-256 | `5c9061b0eba91ac67e0322a19895a5693958beffdb220a91014797aee9dbbdb0` |
+| 版本 | `3.0.1`（`12280258`） |
+| 大小 | `273,173,650` bytes |
+| SHA-256 | `0bb88b859b3eb30c89dde54f91087cc940a46c04e28354ab596733f6d1a180e5` |
 | 签名 | **生产签名**，v1/v2/v3，单签名者 |
 | 证书 SHA-256 | `7D:DF:CE:EA:A1:FE:B1:DC:ED:E0:20:C8:FF:FA:B5:EB:F6:7A:D4:A9:45:D7:8C:C4:D4:00:26:62:0F:C1:82:53` |
 
 > [!IMPORTANT]
-> 3.0.0 把 Android 包名改为 `io.github.zhenwang1998.dsh_app`。这是**独立安装**，**不能覆盖安装 2.2.x**；请先卸载旧版本。安装前请核对上面的证书指纹。物理设备验证和真实 16 KB Android 运行时验证仍**待完成**；静态 ELF/ZIP 对齐检查已通过。
+> 3.0.1 沿用 3.0.0 的包名与生产签名，可直接覆盖安装 3.0.0。仍在使用 2.2.x 的用户需要先卸载旧版，因为包名已改变。安装前请核对上面的证书指纹。物理设备验证和真实 16 KB Android 运行时验证仍**待完成**；静态 ELF/ZIP 对齐检查已通过。
 
 Release 资产：APK、`SHA256SUMS`、`update.json`。APK 为生产签名，用于与后续同证书版本保持升级连续性。
 

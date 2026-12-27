@@ -32,7 +32,7 @@ Android-first · Local-first · Core-first</p>
 > **One APK. A real agent workspace. No mandatory account.**  
 > DSH Go Lite puts the DSH Engine, tool calling, MCP, skills, sub-agents, workspaces, terminal, Android phone control, and a pixel pet into a native Android client.
 
-The latest **production-signed** release is **v3.0.0** — [download it](https://github.com/zhenwang1998/dsh-go-lite/releases/latest) · [release notes](docs/release-notes-3.0.0.md).
+The latest **production-signed** release is **v3.0.1** — [download it](https://github.com/zhenwang1998/dsh-go-lite/releases/latest) · [release notes](docs/release-notes-3.0.1.md).
 
 ## ✨ The essence
 
@@ -89,21 +89,21 @@ flowchart LR
 - iOS, Windows, Linux and HarmonyOS client targets.
 - The retired `dl.chimneys.ai` default update feed.
 
-## 📦 Release v3.0.0
+## 📦 Release v3.0.1
 
 | | |
 |---|---|
-| Release | [**DSH Go Lite 3.0.0**](https://github.com/zhenwang1998/dsh-go-lite/releases/tag/v3.0.0) |
-| APK | `dsh-go-lite-3.0.0-arm64.apk` |
+| Release | [**DSH Go Lite 3.0.1**](https://github.com/zhenwang1998/dsh-go-lite/releases/tag/v3.0.1) |
+| APK | `dsh-go-lite-3.0.1-arm64.apk` |
 | ABI / package | `arm64-v8a` · `io.github.zhenwang1998.dsh_app` |
-| Version | `3.0.0` (`12280153`) |
-| Size | `273,156,910` bytes |
-| SHA-256 | `5c9061b0eba91ac67e0322a19895a5693958beffdb220a91014797aee9dbbdb0` |
+| Version | `3.0.1` (`12280258`) |
+| Size | `273,173,650` bytes |
+| SHA-256 | `0bb88b859b3eb30c89dde54f91087cc940a46c04e28354ab596733f6d1a180e5` |
 | Signing | **Production-signed**, v1/v2/v3, one signer |
 | Certificate SHA-256 | `7D:DF:CE:EA:A1:FE:B1:DC:ED:E0:20:C8:FF:FA:B5:EB:F6:7A:D4:A9:45:D7:8C:C4:D4:00:26:62:0F:C1:82:53` |
 
 > [!IMPORTANT]
-> Version 3.0.0 changes the Android package to `io.github.zhenwang1998.dsh_app`. It is a **fresh install** and cannot be installed over a 2.2.x build; uninstall the old app first. Verify the certificate fingerprint above before installing. Physical-device validation and real 16 KB Android runtime validation are still **pending**; static ELF/ZIP alignment checks passed.
+> Version 3.0.1 keeps the package and production signing introduced in 3.0.0, so it installs over 3.0.0. Users still on a 2.2.x build must uninstall the old app first because the package ID changed. Verify the certificate fingerprint above before installing. Physical-device validation and real 16 KB Android runtime validation are still **pending**; static ELF/ZIP alignment checks passed.
 
 Release assets: APK, `SHA256SUMS`, `update.json`. The APK is production-signed and intended for upgrade continuity with later releases using the same certificate.
 
