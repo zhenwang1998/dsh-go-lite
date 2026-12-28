@@ -29,65 +29,39 @@ Android-first · Local-first · Core-first</p>
 
 ---
 
-> **One APK. A real agent workspace. No mandatory account.**  
-> DSH Go Lite puts the DSH Engine, tool calling, MCP, skills, sub-agents, workspaces, terminal, Android phone control, and a pixel pet into a native Android client.
+> **One APK. A local agent workspace.**<br>
+> DSH Go Lite is built on the DSH Engine and centers on Android-native, local-first Agent capabilities; accounts, cloud hosting, and non-Android clients are gone.
+
+**Community QQ group: `1121760678`**
 
 The latest **production-signed** release is **v3.0.1** — [download it](https://github.com/zhenwang1998/dsh-go-lite/releases/latest) · [release notes](docs/release-notes-3.0.1.md).
 
-## ✨ The essence
+## 🧹 What we removed
 
-DSH Go Lite is not a chat wrapper. It is a **local agent workspace** that lives on your phone:
+- **Non-Android clients:** iOS, Windows, Linux, and HarmonyOS.
+- **Accounts and cloud:** product accounts, GitHub OAuth, Gist tokens, cloud pairing and cloud sync; Gateway Relay, share-worker, hosted sharing, device center, remote WebUI, and external Agent backends.
+- **Community and content ecosystem:** the online social ecosystem, Live2D companion marketplace, and Tavern.
+- **Upstream brand artwork:** upstream brand glyphs (fish-tail and bubble), launcher icons, pet artwork (Deepy, Pink Fish, and Whale Girl), and whale-tail sprites. These assets are not covered by the AGPL-3.0 grant and have been removed from the repository and APK; source and license notes remain in [NOTICE](NOTICE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [ASSETS.md](ASSETS.md).
+- **Old update feed:** the retired `dl.chimneys.ai` default update feed.
 
-| | What it means |
-|---|---|
-| **Android-first** | Native Flutter UI + Android Kotlin capabilities; phone control and overlay are first-class, not browser features. |
-| **Local-first** | The DSH Engine and agent workspace run on-device. Model keys stay local; only the model provider requests you configure leave the device. |
-| **Core-first** | DSH Engine, Bridge, tools, sessions and protected runtime behavior are the highest priority. Everything else exists to make that core usable. |
-| **No lock-in** | No product account, no GitHub login, no cloud pairing, no mandatory login to check for updates. |
+## 🔧 What we changed
 
-## 🧠 Inside the app
+- **Install identity:** the Android package and namespace are now `io.github.zhenwang1998.dsh_app`; 3.0.0 is a standalone install, and 3.0.1 installs over 3.0.0.
+- **Author and repository:** Zhen Wang (`zhenwang1998`), with app about pages, share links, update feed, issue templates, and docs updated.
+- **Brand look:** the removed upstream artwork is replaced with simple geometric placeholders; the name **DSH Go Lite** stays. The placeholder brand, launcher, pet, and whale artwork is provided under CC0-1.0.
+- **Updates:** this repository's GitHub Releases, anonymous, with `SHA256SUMS` and `update.json`.
+- **Community:** QQ group `1121760678`.
+- **License and attribution:** still AGPL-3.0; [NOTICE](NOTICE) records the upstream source and modifications; `LICENSE`, `THIRD_PARTY_NOTICES.md`, and required third-party notices are preserved.
+- **3.0.1 fixes:** SDK/CLI installs no longer scan system directories outside the caller's PATH; Direct-mode PTYs no longer use a host systemd scope.
 
-| | |
-|---|---|
-| **Agent core** | DSH Engine `0.3.0-rc.2` + local Node.js `24.22.3`; sessions, history, restores, branching, tool calls, approvals, MCP, skills, sub-agents, workspaces, attachments, terminal and scheduling. |
-| **Android-native** | Phone control with Accessibility / Shizuku / ADB, OCR, screen actions and approvals; speech input and TTS; pixel pet and floating overlay; local plugins; local sharing; SSH remote hosts. |
-| **Local runtime** | DSH Bridge (`/dsh-go/v1/*`), local Linux userland via proot, local files, local workspaces. No remote WebUI or cloud sync is required. |
-| **Privacy** | Sensitive tool calls ask for approval. Phone control, microphone, notifications and overlay permissions are requested only when the feature is used. |
-| **Updates** | Anonymous GitHub Releases, with `SHA256SUMS` and `update.json`; no account or token. |
+## ✨ What we kept
 
-### Architecture
-
-```mermaid
-flowchart LR
-    U[You] --> APP[DSH Go Lite<br/>Native Android UI]
-    APP --> BRIDGE[DSH Bridge<br/>HTTP / WebSocket]
-    BRIDGE --> ENGINE[DSH Engine<br/>Local Node runtime]
-    ENGINE --> AGENT[Tools · MCP · Skills · Sub-agents]
-    ENGINE --> WORK[Workspace · Files · Terminal]
-    APP --> PHONE[Phone Control<br/>Accessibility / Shizuku / ADB]
-    APP --> PET[Pixel Pet · Overlay]
-    APP --> SPEECH[Speech · TTS]
-    ENGINE <--> SSH[SSH Remote Host]
-```
-
-## 🧹 Sharpened, not bloated
-
-**Kept — the essence**
-
-- DSH Engine, Bridge and real Agent tool calling.
-- MCP, skills, sub-agents, workspaces, terminal and scheduling.
-- Android phone control, speech, pixel pet and overlay.
-- Local plugins, local sharing, SSH and anonymous updates.
-- Conversation-day/access features and local settings.
-
-**Cut — the distractions**
-
-- Product accounts, GitHub OAuth, Gist tokens and cloud pairing.
-- Gateway Relay, share-worker, hosted sharing and cloud sync.
-- Device center, remote WebUI and external Agent backends.
-- The online social ecosystem, Live2D companion marketplace and Tavern.
-- iOS, Windows, Linux and HarmonyOS client targets.
-- The retired `dl.chimneys.ai` default update feed.
+- DSH Engine `0.3.0-rc.2` + Bridge + local Node.js `24.22.3`, with real Agent tool calling.
+- Sessions, history, restores, branching, MCP, skills, sub-agents, workspaces, attachments, terminal, and scheduling.
+- Android-native capabilities: phone control (Accessibility / Shizuku / ADB, OCR, screen actions and approvals), speech input and TTS, pixel pet and overlay, local plugins, local sharing, and SSH remote hosts.
+- Local-first: the DSH Engine and Agent workspace run on-device; model keys stay local; only model provider requests you configure leave the device.
+- Privacy and permissions: sensitive tool calls require approval; phone-control, microphone, notification, and overlay permissions are requested only when the feature is used.
+- No mandatory account: no product account, GitHub login, cloud pairing, or login to check for updates.
 
 ## 📦 Release v3.0.1
 
