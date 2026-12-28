@@ -36,7 +36,9 @@ Android-first · Local-first · Core-first</p>
 
 The latest **production-signed** release is **v3.0.1** — [download it](https://github.com/zhenwang1998/dsh-go-lite/releases/latest) · [release notes](docs/release-notes-3.0.1.md).
 
-## 🧹 What we removed
+## 🧹 Discard the dross, keep the essence
+
+### What we removed
 
 - **Non-Android clients:** iOS, Windows, Linux, and HarmonyOS.
 - **Accounts and cloud:** product accounts, GitHub OAuth, Gist tokens, cloud pairing and cloud sync; Gateway Relay, share-worker, hosted sharing, device center, remote WebUI, and external Agent backends.
@@ -44,7 +46,7 @@ The latest **production-signed** release is **v3.0.1** — [download it](https:/
 - **Upstream brand artwork:** upstream brand glyphs (fish-tail and bubble), launcher icons, pet artwork (Deepy, Pink Fish, and Whale Girl), and whale-tail sprites. These assets are not covered by the AGPL-3.0 grant and have been removed from the repository and APK; source and license notes remain in [NOTICE](NOTICE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [ASSETS.md](ASSETS.md).
 - **Old update feed:** the retired `dl.chimneys.ai` default update feed.
 
-## 🔧 What we changed
+### What we changed
 
 - **Install identity:** the Android package and namespace are now `io.github.zhenwang1998.dsh_app`; 3.0.0 is a standalone install, and 3.0.1 installs over 3.0.0.
 - **Author and repository:** Zhen Wang (`zhenwang1998`), with app about pages, share links, update feed, issue templates, and docs updated.
@@ -54,7 +56,7 @@ The latest **production-signed** release is **v3.0.1** — [download it](https:/
 - **License and attribution:** still AGPL-3.0; [NOTICE](NOTICE) records the upstream source and modifications; `LICENSE`, `THIRD_PARTY_NOTICES.md`, and required third-party notices are preserved.
 - **3.0.1 fixes:** SDK/CLI installs no longer scan system directories outside the caller's PATH; Direct-mode PTYs no longer use a host systemd scope.
 
-## ✨ What we kept
+### What we kept
 
 - DSH Engine `0.3.0-rc.2` + Bridge + local Node.js `24.22.3`, with real Agent tool calling.
 - Sessions, history, restores, branching, MCP, skills, sub-agents, workspaces, attachments, terminal, and scheduling.

@@ -36,7 +36,9 @@ Android-first · Local-first · Core-first</p>
 
 最新正式**生产签名**版本是 **v3.0.1** — [立即下载](https://github.com/zhenwang1998/dsh-go-lite/releases/latest) · [发布说明](docs/release-notes-3.0.1.md)。
 
-## 🧹 我们删了什么
+## 🧹 去其糟粕，取其精华
+
+### 我们删了什么
 
 - **非 Android 客户端**：iOS、Windows、Linux、鸿蒙。
 - **账号与云端**：产品账号、GitHub OAuth、Gist token、云端配对与云同步；Gateway Relay、share-worker、托管分享、设备中心、远程 WebUI、外部 Agent 后端。
@@ -44,7 +46,7 @@ Android-first · Local-first · Core-first</p>
 - **上游品牌素材**：上游品牌图形（鱼尾与气泡）、启动图标、桌宠（Deepy 小鲸鱼 / 小粉鱼 / 鲸娘）和鲸鱼尾巴图集。这些素材不在 AGPL-3.0 授权范围内，已从仓库和 APK 移除；来源与许可说明保留在 [NOTICE](NOTICE)、[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 [ASSETS.md](ASSETS.md)。
 - **旧更新源**：已退役的 `dl.chimneys.ai` 默认更新源。
 
-## 🔧 我们改了什么
+### 我们改了什么
 
 - **安装身份**：Android 包名与 namespace 改为 `io.github.zhenwang1998.dsh_app`；3.0.0 起为独立安装，3.0.1 可直接覆盖 3.0.0。
 - **作者与仓库**：改为 Zhen Wang（`zhenwang1998`）；应用内关于页、分享链接、更新源、Issue 模板与文档同步更新。
@@ -54,7 +56,7 @@ Android-first · Local-first · Core-first</p>
 - **许可证与归属**：继续使用 AGPL-3.0；[NOTICE](NOTICE) 记录上游来源与修改内容；`LICENSE`、`THIRD_PARTY_NOTICES.md` 及必要的第三方署名保留。
 - **3.0.1 修复**：SDK/CLI 安装不再扫描调用方 PATH 之外的系统目录；Direct 模式 PTY 不再使用宿主 systemd scope。
 
-## ✨ 我们保留了什么
+### 我们保留了什么
 
 - DSH Engine `0.3.0-rc.2` + Bridge + 本地 Node.js `24.22.3`，真正的 Agent 工具调用。
 - 会话、历史、恢复、分支、MCP、技能、子代理、工作区、附件、终端与调度。
